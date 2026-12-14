@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SMUNNA TECH — Loja & Catálogo de Serviços</title>
+<style>
+:root {
+  --slate-900: #0f172a;
+  --slate-800: #1e293b;
+  --slate-600: #475569;
+  --slate-200: #e2e8f0;
+  --slate-100: #f1f5f9;
+  --primary: #2563eb;
+  --primary-hover: #1d4ed8;
+  --success: #16a34a;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: "Segoe UI", Inter, Arial, sans-serif; }
+body { background: var(--slate-100); color: var(--slate-900); }
+
+.header {
+  background: linear-gradient(135deg, var(--slate-900), var(--slate-800));
+  color: #fff;
+  padding: 36px 20px;
+  text-align: center;
+  border-bottom: 4px solid var(--primary);
+}
+.header h1 { font-size: 32px; font-weight: 800; letter-spacing: 0.5px; }
+.header p { color: #cbd5e1; margin-top: 8px; font-size: 15px; }
+
+.filters {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 26px auto;
+  padding: 0 20px;
+  max-width: 900px;
+}
+
+.filters input, .filters select {
+  padding: 12px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  min-width: 240px;
+  background: #fff;
+  font-size: 14px;
+}
+
+.container {
+  max-width: 1280px;
+  margin: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 22px;
+  padding: 10px 20px 40px;
+}
+
+.card {
+  background: #fff;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--slate-200);
+  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.06);
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 16px 32px rgba(15, 23, 42, 0.12);
+}
+
+.card img {
+  width: 100%;
+  height: 200px;
+  object-fit: cover;
+  background: #e2e8f0;
+}
+
+.card-body {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.badge-cat {
+  display: inline-block;
+  align-self: flex-start;
+  background: #eff6ff;
+  color: var(--primary);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+}
+
+.card-body h4 { font-size: 18px; margin-bottom: 8px; }
+.card-body p { color: var(--slate-600); font-size: 14px; line-height: 1.5; flex: 1; }
+
+.preco {
+  display: block;
+  font-size: 26px;
+  color: var(--primary);
+  font-weight: 800;
+  margin: 16px 0;
+}
+
+.btn-comprar {
+  width: 100%;
+  border: none;
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--primary);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s;
+}
+.btn-comprar:hover { background: var(--primary-hover); }
+
+.footer {
+  background: var(--slate-900);
+  color: #94a3b8;
+  text-align: center;
+  padding: 24px;
+  font-size: 14px;
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🛒 SMUNNA TECH — Loja & Serviços</h1>
+  <p>Equipamentos, peças e assistência técnica especializada</p>
+</div>
+
+<div class="filters">
+  <input type="text" id="buscar" placeholder="🔍 Buscar produto ou serviço..." oninput="filtrarProdutos()">
+  <select id="categoriaFiltro" onchange="filtrarProdutos()">
+    <option value="">Todas as Categorias</option>
+    <option value="produto">Produtos</option>
+    <option value="servico">Serviços</option>
+  </select>
+</div>
+
+<div class="container" id="produtos"></div>
+
+<div class="footer">
+  SMUNNA TECH • Atendimento Especializado em Informática e Tecnologia
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getFirestore, collection, getDocs, addDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBSQrG5bdCGC_6kUQxccgJxz2gtLiB2Kb4",
+  authDomain: "sistema-os-1284b.firebaseapp.com",
+  projectId: "sistema-os-1284b",
+  storageBucket: "sistema-os-1284b.appspot.com",
+  messagingSenderId: "1032102605721",
+  appId: "1:1032102605721:web:7eba5fc6e4eb9fc17ad908"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+let produtosLista = [];
+let produtosMap = {};
+
+async function carregarProdutos() {
+  const snapshot = await getDocs(collection(db, "produtos"));
+  produtosLista = [];
+  produtosMap = {};
+  snapshot.forEach(docSnap => {
+    const p = { id: docSnap.id, ...docSnap.data() };
+    if (p.ativo === false) return;
+    produtosLista.push(p);
+    produtosMap[p.id] = p;
+  });
+  filtrarProdutos();
+}
+
+window.filtrarProdutos = function() {
+  const container = document.getElementById("produtos");
+  const busca = document.getElementById("buscar").value.toLowerCase();
+  const cat = document.getElementById("categoriaFiltro").value;
+  container.innerHTML = "";
+
+  produtosLista.forEach(p => {
+    if (cat && p.categoria !== cat) return;
+    if (!`${p.nome} ${p.descricao}`.toLowerCase().includes(busca)) return;
+
+    const valor = Number(p.valor || 0);
+    const card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML = `
+      <img src="${p.foto || 'https://placehold.co/600x400/0f172a/ffffff?text=SMUNNA+TECH'}" alt="${p.nome}">
+      <div class="card-body">
+        <span class="badge-cat">${p.categoria === "servico" ? "Serviço" : "Produto"}</span>
+        <h4>${p.nome}</h4>
+        <p>${p.descricao || ""}</p>
+        <span class="preco">${valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</span>
+        <button type="button" class="btn-comprar" onclick="solicitarItem('${p.id}')">Solicitar Agora</button>
+      </div>
+    `;
+    container.appendChild(card);
+  });
+};
+
+window.solicitarItem = async function(id) {
+  const p = produtosMap[id];
+  if (!p) return;
+
+  try {
+    await addDoc(collection(db, "financeiro"), {
+      descricao: p.nome,
+      valor: Number(p.valor || 0),
+      status: "a receber",
+      data: new Date().toISOString(),
+      tipo: p.categoria || "produto"
+    });
+  } catch (e) {
+    console.error(e);
+  }
+
+  let fone = "";
+  try {
+    const cfg = JSON.parse(localStorage.getItem("smunna_tech_config") || "{}");
+    fone = (cfg.telefone || "").replace(/\D/g, "");
+  } catch (e) {}
+
+  const msg = encodeURIComponent(
+    `Olá! Tenho interesse no item da loja *SMUNNA TECH*:\n\n` +
+    `• Item: *${p.nome}*\n` +
+    `• Valor: *R$ ${Number(p.valor || 0).toFixed(2)}*\n\n` +
+    `Poderia me passar mais informações?`
+  );
+  window.open(fone ? `https://wa.me/55${fone}?text=${msg}` : `https://wa.me/?text=${msg}`, "_blank");
+};
+
+carregarProdutos();
+</script>
+</body>
+</html>
