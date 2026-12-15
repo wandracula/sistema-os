@@ -707,7 +707,7 @@
       <!-- ABA 3: FINANCEIRO -->
       <section id="sec-finance" class="section">
         <h1 class="section-title">Financeiro</h1>
-        <p class="section-sub">Somente acompanhamento</p>
+        <p class="section-sub">Caixa consolidado com Ordens de Serviço</p>
 
         <div class="filter-row" id="finPeriodFilters">
           <button class="chip-btn active" data-period="mes">Este Mês</button>
@@ -789,7 +789,7 @@
     const db = getFirestore(app);
     window.db = db;
 
-    const CACHE_KEY = "smunna_tech_mobile_cache_v3";
+    const CACHE_KEY = "smunna_tech_mobile_cache_v4";
     const LEGACY_LOCAL_KEY = "smunna_tech_sistema_v1";
     const MEI_LIMIT = 81000;
 
@@ -797,6 +797,7 @@
       visitas: [],
       financeiro: [],
       contratos: [],
+      ordens_servico: [],
       os: [],
       ordens: [],
       clientes: []
@@ -836,9 +837,15 @@
 
     function parseLocalDate(raw) {
       if (!raw) return null;
-      if (typeof raw === "object" && typeof raw.toDate === "function") {
-        const dt = raw.toDate();
-        return new Date(dt.getFullYear(), dt.getMonth(), dt.getDate());
+      if (typeof raw === "object") {
+        if (typeof raw.toDate === "function") {
+          const dt = raw.toDate();
+          return new Date(dt.getFullYear(), dt.getMonth(), dt.getDate());
+        }
+        if (typeof raw.seconds === "number") {
+          const dt = new Date(raw.seconds * 1000);
+          return new Date(dt.getFullYear(), dt.getMonth(), dt.getDate());
+        }
       }
       const str = String(raw).trim();
       if (/^\d{4}-\d{2}-\d{2}/.test(str)) {
@@ -855,7 +862,7 @@
 
     function formatDateBR(raw) {
       const dt = parseLocalDate(raw);
-      if (!dt) return raw || "Sem data";
+      if (!dt) return typeof raw === "string" ? raw : "Sem data";
       return dt.toLocaleDateString("pt-BR");
     }
 
@@ -864,8 +871,76 @@
       return new Date(now.getFullYear(), now.getMonth(), now.getDate());
     }
 
+    function getAllOs() {
+      const map = new Map();
+      [...appState.ordens_servico, ...appState.os, ...appState.ordens].forEach((item, idx) => {
+        if (!item) return;
+        const key = item.id || `os_idx_${idx}`;
+        map.set(key, item);
+      });
+      return Array.from(map.values());
+    }
+
+    function getOsAmount(os) {
+      const direct = parseMoney(os.valor_total ?? os.valorTotal ?? os.valor ?? os.total ?? 0);
+      if (direct > 0) return direct;
+      const serv = parseMoney(os.valor_servicos ?? os.valorServicos ?? 0);
+      const pecas = parseMoney(os.valor_pecas ?? os.valorPecas ?? 0);
+      return serv + pecas;
+    }
+
+    function isOsConcluidaOuPaga(os) {
+      if (!os) return false;
+      if (os.pago === true || os.concluida === true || os.faturada === true) return true;
+      const st = normalizeText(os.status || "");
+      return ["concluida", "concluido", "finalizada", "finalizado", "entregue", "paga", "pago", "faturada", "faturado"].includes(st);
+    }
+
+    function getConsolidatedFinance() {
+      const baseList = [...appState.financeiro];
+      const referencedIds = new Set();
+      const referencedNumbers = new Set();
+
+      baseList.forEach(tx => {
+        const ref = tx.referencia_id || tx.referenciaId || tx.os_id || tx.osId;
+        if (ref) referencedIds.add(String(ref));
+        const descNorm = normalizeText(tx.descricao || tx.titulo || "");
+        const match = descNorm.match(/\bos\s*#?\s*(\d+)\b/);
+        if (match) referencedNumbers.add(match[1]);
+      });
+
+      getAllOs().forEach(os => {
+        if (!isOsConcluidaOuPaga(os)) return;
+        const amount = getOsAmount(os);
+        if (amount <= 0) return;
+
+        const osId = String(os.id || "");
+        const osNum = String(os.numero || os.num || os.codigo || "").replace(/\D/g, "");
+        if ((osId && referencedIds.has(osId)) || (osNum && referencedNumbers.has(osNum))) {
+          return;
+        }
+
+        const cliente = os.cliente_nome || os.cliente || os.clienteNome || "";
+        const tituloBase = osNum ? `OS #${osNum}` : "Ordem de Serviço";
+        const desc = os.servico || os.defeito || os.descricao || os.equipamento || "";
+
+        baseList.push({
+          id: `os_${osId}`,
+          tipo: "entrada",
+          categoria: "Ordem de Serviço",
+          descricao: desc ? `${tituloBase} - ${desc}` : tituloBase,
+          cliente_nome: cliente,
+          valor: amount,
+          data_mov: os.data_conclusao || os.dataConclusao || os.data_pagamento || os.data_saida || os.data_entrada || os.data || os.createdAt || os.updatedAt || null,
+          _fromOs: true
+        });
+      });
+
+      return baseList;
+    }
+
     function getTxDateRaw(tx) {
-      return tx.data_mov || tx.dataMov || tx.data || tx.date || tx.createdAt || null;
+      return tx.data_mov || tx.dataMov || tx.data || tx.date || tx.created_at || tx.createdAt || null;
     }
 
     function getTxDirection(tx) {
@@ -988,6 +1063,7 @@
         if (Array.isArray(parsed.visitas)) appState.visitas = parsed.visitas;
         if (Array.isArray(parsed.financeiro)) appState.financeiro = parsed.financeiro;
         if (Array.isArray(parsed.contratos)) appState.contratos = parsed.contratos;
+        if (Array.isArray(parsed.ordens_servico)) appState.ordens_servico = parsed.ordens_servico;
         if (Array.isArray(parsed.os)) appState.os = parsed.os;
         if (Array.isArray(parsed.clientes)) appState.clientes = parsed.clientes;
       } catch {}
@@ -999,7 +1075,8 @@
           visitas: appState.visitas,
           financeiro: appState.financeiro,
           contratos: appState.contratos,
-          os: appState.os.length ? appState.os : appState.ordens,
+          ordens_servico: appState.ordens_servico,
+          os: appState.os,
           clientes: appState.clientes
         }));
       } catch {}
@@ -1076,7 +1153,9 @@
       let saidasMes = 0;
       let faturamentoAno = 0;
 
-      appState.financeiro.forEach(tx => {
+      const consolidated = getConsolidatedFinance();
+
+      consolidated.forEach(tx => {
         const val = Math.abs(parseMoney(tx.valor ?? tx.amount ?? 0));
         const dt = parseLocalDate(getTxDateRaw(tx));
         const dir = getTxDirection(tx);
@@ -1100,9 +1179,9 @@
       document.getElementById("kpiEntradasMes").textContent = formatBRL(entradasMes);
       document.getElementById("kpiSaidasMes").textContent = `Saídas: ${formatBRL(saidasMes)}`;
 
-      const osList = appState.os.length ? appState.os : appState.ordens;
+      const osList = getAllOs();
       const contratosAtivos = appState.contratos.filter(c => normalizeText(c.status || "ativo") === "ativo").length;
-      const osAbertas = osList.filter(o => !["concluida", "finalizada", "cancelada", "entregue"].includes(normalizeText(o.status))).length;
+      const osAbertas = osList.filter(o => !["concluida", "concluido", "finalizada", "finalizado", "cancelada", "cancelado", "entregue"].includes(normalizeText(o.status))).length;
 
       document.getElementById("kpiContratos").textContent = `${contratosAtivos} contrato(s)`;
       document.getElementById("kpiOsAbertas").textContent = `${osAbertas} OS em aberto`;
@@ -1287,7 +1366,9 @@
       const prevMonth = prevDate.getMonth();
       const prevYear = prevDate.getFullYear();
 
-      const byPeriod = appState.financeiro.filter(tx => {
+      const consolidated = getConsolidatedFinance();
+
+      const byPeriod = consolidated.filter(tx => {
         if (finPeriod === "todos") return true;
         const dt = parseLocalDate(getTxDateRaw(tx));
         if (!dt) return false;
@@ -1384,7 +1465,6 @@
       renderVisits();
     });
 
-    // Abre/fecha os detalhes (WhatsApp e Endereço) ao clicar no card da visita
     document.getElementById("visitsList").addEventListener("click", e => {
       if (e.target.closest("[data-stop-toggle]")) return;
       const card = e.target.closest(".visit-card");
@@ -1422,7 +1502,7 @@
     loadInitialCache();
     renderAll();
 
-    const collectionsToWatch = ["visitas", "financeiro", "contratos", "os", "ordens", "clientes"];
+    const collectionsToWatch = ["visitas", "financeiro", "contratos", "ordens_servico", "os", "ordens", "clientes"];
 
     collectionsToWatch.forEach(colName => {
       onSnapshot(
