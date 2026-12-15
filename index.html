@@ -815,7 +815,6 @@
         <button class="btn btn-primary" onclick="abrirModalVisita()">+ Agendar Visita</button>
       </div>
 
-      <!-- Cadastro Rápido Inline com Telefone e Endereço -->
       <div class="card">
         <div class="card-head">
           <span class="card-title">Agendamento Rápido de Visita</span>
@@ -932,7 +931,7 @@
       <div class="page-header">
         <div>
           <h1 class="page-title">Contratos Mensais</h1>
-          <p class="page-sub">Vinculados ao cadastro de clientes com lançamento rápido no caixa e NFS-e</p>
+          <p class="page-sub">Sincronizado com a coleção contratos do Firestore e cadastro de clientes</p>
         </div>
         <button class="btn btn-primary" onclick="abrirModalContrato()">+ Novo Contrato</button>
       </div>
@@ -1132,7 +1131,7 @@
     </section>
   </div>
 
-  <!-- MODAL VISITA TÉCNICA (COM TELEFONE E ENDEREÇO) -->
+  <!-- MODAL VISITA TÉCNICA -->
   <div class="modal-backdrop" id="modalVisita">
     <div class="modal-box">
       <div class="modal-header">
@@ -1318,7 +1317,7 @@
     </div>
   </div>
 
-  <!-- MODAL CONTRATO (PUXA DADOS DO CLIENTE AUTOMATICAMENTE) -->
+  <!-- MODAL CONTRATO -->
   <div class="modal-backdrop" id="modalContrato">
     <div class="modal-box">
       <div class="modal-header">
@@ -1352,7 +1351,7 @@
           </div>
           <div class="form-group">
             <label>Plano / Descrição *</label>
-            <input type="text" class="input" id="conPlano" required placeholder="Ex: Suporte Mensal 5 Máquinas" />
+            <input type="text" class="input" id="conPlano" required placeholder="Ex: 1 Notebook / Suporte Mensal" />
           </div>
           <div class="form-group">
             <label>Valor Mensal (R$) *</label>
@@ -1480,6 +1479,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
     import {
       getFirestore,
       collection,
@@ -1500,14 +1500,18 @@
     };
 
     const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
     const db = getFirestore(app);
     window.db = db;
+
+    // Autenticação anônima silenciosa caso as regras do Firestore exijam usuário autenticado
+    signInAnonymously(auth).catch(() => {});
 
     const MEI_LIMIT = 81000;
 
     const state = {
       visitas: [],
-      ordens_servico: [],
+      os: [],
       financeiro: [],
       clientes: [],
       contratos: [],
@@ -1521,7 +1525,7 @@
 
     function parseMoney(raw) {
       if (typeof raw === "number") return isFinite(raw) ? raw : 0;
-      if (!raw) return 0;
+      if (raw === null || raw === undefined || raw === "") return 0;
       let s = String(raw).replace(/[^\d,.-]/g, "").trim();
       if (!s) return 0;
       if (s.includes(",") && s.includes(".")) {
@@ -1538,11 +1542,16 @@
     }
 
     function norm(s) {
-      return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+      return String(s || "")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
     }
 
     function esc(s) {
-      return String(s || "")
+      return String(s ?? "")
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
@@ -1577,7 +1586,28 @@
       const el = document.getElementById("toast");
       el.textContent = msg;
       el.classList.add("show");
-      setTimeout(() => el.classList.remove("show"), 3000);
+      setTimeout(() => el.classList.remove("show"), 3200);
+    }
+
+    // Helpers flexíveis (camelCase e snake_case do Firestore)
+    function getClientName(c) {
+      if (!c) return "";
+      return c.nome || c.cliente || c.cliente_nome || c.clienteNome || c.nomeCompleto || c.razaoSocial || "";
+    }
+
+    function getClientPhone(c) {
+      if (!c) return "";
+      return c.telefone || c.whatsapp || c.celular || c.fone || "";
+    }
+
+    function getClientAddress(c) {
+      if (!c) return "";
+      return c.endereco || c.rua || c.local || c.logradouro || "";
+    }
+
+    function getClientDoc(c) {
+      if (!c) return "";
+      return c.documento || c.cpfCnpj || c.cpf_cnpj || c.cpf || c.cnpj || "";
     }
 
     // Navegação
@@ -1611,7 +1641,7 @@
       }
       if (clienteNome) {
         const target = norm(clienteNome);
-        const byName = state.clientes.find(c => norm(c.nome || c.cliente_nome) === target);
+        const byName = state.clientes.find(c => norm(getClientName(c)) === target);
         if (byName) return byName;
       }
       return null;
@@ -1619,10 +1649,10 @@
 
     function populateClientSelects() {
       const sortedClients = [...state.clientes].sort((a, b) =>
-        String(a.nome || "").localeCompare(String(b.nome || ""), "pt-BR")
+        String(getClientName(a)).localeCompare(String(getClientName(b)), "pt-BR")
       );
       const opts = ['<option value="">-- Selecionar cliente cadastrado --</option>']
-        .concat(sortedClients.map(c => `<option value="${esc(c.id)}">${esc(c.nome)}</option>`))
+        .concat(sortedClients.map(c => `<option value="${esc(c.id)}">${esc(getClientName(c))}</option>`))
         .join("");
 
       ["rapidaClienteSelect", "visitaClienteSelect", "osClienteSelect", "conClienteSelect"].forEach(id => {
@@ -1638,33 +1668,33 @@
     window.preencherContatoRapida = function(cliId) {
       const cli = state.clientes.find(c => c.id === cliId);
       if (!cli) return;
-      document.getElementById("rapidaClienteNome").value = cli.nome || "";
-      document.getElementById("rapidaTelefone").value = cli.telefone || cli.whatsapp || "";
-      document.getElementById("rapidaEndereco").value = cli.endereco || "";
+      document.getElementById("rapidaClienteNome").value = getClientName(cli);
+      document.getElementById("rapidaTelefone").value = getClientPhone(cli);
+      document.getElementById("rapidaEndereco").value = getClientAddress(cli);
     };
 
     window.preencherContatoModal = function(cliId) {
       const cli = state.clientes.find(c => c.id === cliId);
       if (!cli) return;
-      document.getElementById("visitaClienteNome").value = cli.nome || "";
-      document.getElementById("visitaTelefone").value = cli.telefone || cli.whatsapp || "";
-      document.getElementById("visitaEndereco").value = cli.endereco || "";
+      document.getElementById("visitaClienteNome").value = getClientName(cli);
+      document.getElementById("visitaTelefone").value = getClientPhone(cli);
+      document.getElementById("visitaEndereco").value = getClientAddress(cli);
     };
 
     window.preencherClienteOS = function(cliId) {
       const cli = state.clientes.find(c => c.id === cliId);
       if (!cli) return;
-      document.getElementById("osClienteNome").value = cli.nome || "";
-      document.getElementById("osTelefone").value = cli.telefone || cli.whatsapp || "";
+      document.getElementById("osClienteNome").value = getClientName(cli);
+      document.getElementById("osTelefone").value = getClientPhone(cli);
     };
 
     window.preencherClienteContrato = function(cliId) {
       const cli = state.clientes.find(c => c.id === cliId);
       if (!cli) return;
-      document.getElementById("conCliente").value = cli.nome || "";
-      document.getElementById("conTelefone").value = cli.telefone || cli.whatsapp || "";
-      document.getElementById("conEndereco").value = cli.endereco || "";
-      document.getElementById("conDocumento").value = cli.documento || cli.cpf_cnpj || "";
+      document.getElementById("conCliente").value = getClientName(cli);
+      document.getElementById("conTelefone").value = getClientPhone(cli);
+      document.getElementById("conEndereco").value = getClientAddress(cli);
+      document.getElementById("conDocumento").value = getClientDoc(cli);
     };
 
     // Consolidar Financeiro + OS concluídas sem lançamento duplicado
@@ -1672,13 +1702,14 @@
       const base = [...state.financeiro];
       const refs = new Set();
       base.forEach(tx => {
-        if (tx.referencia_id) refs.add(String(tx.referencia_id));
+        const ref = tx.referencia_id || tx.referenciaId;
+        if (ref) refs.add(String(ref));
       });
 
-      state.ordens_servico.forEach(os => {
+      state.os.forEach(os => {
         const st = norm(os.status);
         const done = os.pago === true || ["concluida", "concluido", "entregue", "paga", "pago"].includes(st);
-        const val = parseMoney(os.valor_total ?? os.valor ?? 0);
+        const val = parseMoney(os.valorTotal ?? os.valor_total ?? os.valor ?? 0);
         if (!done || val <= 0) return;
         if (refs.has(String(os.id))) return;
 
@@ -1687,10 +1718,10 @@
           tipo: "entrada",
           categoria: "Ordem de Serviço",
           descricao: `OS #${os.numero || os.id.slice(0, 5)} - ${os.equipamento || os.servico || "Serviço"}`,
-          cliente_nome: os.cliente_nome || "",
+          cliente_nome: os.cliente || os.cliente_nome || os.clienteNome || "",
           forma_pagamento: "PIX / Caixa",
           valor: val,
-          data_mov: os.data_conclusao || os.data_entrada || todayISO(),
+          data_mov: os.dataConclusao || os.data_conclusao || os.dataEntrada || os.data_entrada || todayISO(),
           _virtual: true
         });
       });
@@ -1699,12 +1730,13 @@
     }
 
     async function sincronizarFinanceiroReferencia({ refId, ativo, valor, descricao, cliente_nome, categoria, data_mov }) {
-      const existente = state.financeiro.find(f => String(f.referencia_id) === String(refId));
+      const existente = state.financeiro.find(f => String(f.referencia_id || f.referenciaId) === String(refId));
       if (ativo && valor > 0) {
         const payload = {
           tipo: "entrada",
           categoria,
           descricao,
+          cliente: cliente_nome || "",
           cliente_nome: cliente_nome || "",
           forma_pagamento: "PIX",
           valor: Number(valor),
@@ -1732,15 +1764,15 @@
       if (id) {
         const v = state.visitas.find(x => x.id === id);
         if (v) {
-          const linked = findLinkedClient(v.cliente_id, v.cliente_nome || v.cliente);
+          const linked = findLinkedClient(v.cliente_id || v.clienteId, v.cliente || v.cliente_nome || v.clienteNome);
           document.getElementById("modalVisitaTitulo").textContent = "Editar Visita Técnica";
           document.getElementById("visitaId").value = v.id;
-          document.getElementById("visitaClienteSelect").value = v.cliente_id || (linked ? linked.id : "");
-          document.getElementById("visitaClienteNome").value = v.cliente_nome || v.cliente || (linked ? linked.nome : "");
-          document.getElementById("visitaTelefone").value = v.telefone || v.whatsapp || (linked ? linked.telefone : "") || "";
-          document.getElementById("visitaEndereco").value = v.endereco || v.local || (linked ? linked.endereco : "") || "";
-          document.getElementById("visitaData").value = v.data_visita || v.data || todayISO();
-          document.getElementById("visitaHora").value = v.hora_visita || v.hora || "";
+          document.getElementById("visitaClienteSelect").value = v.cliente_id || v.clienteId || (linked ? linked.id : "");
+          document.getElementById("visitaClienteNome").value = v.cliente || v.cliente_nome || v.clienteNome || getClientName(linked);
+          document.getElementById("visitaTelefone").value = v.telefone || v.whatsapp || getClientPhone(linked) || "";
+          document.getElementById("visitaEndereco").value = v.endereco || v.local || getClientAddress(linked) || "";
+          document.getElementById("visitaData").value = v.data_visita || v.dataVisita || v.data || todayISO();
+          document.getElementById("visitaHora").value = v.hora_visita || v.horaVisita || v.hora || "";
           document.getElementById("visitaTecnico").value = v.tecnico || "";
           document.getElementById("visitaPrioridade").value = v.prioridade || "Normal";
           document.getElementById("visitaValor").value = v.valor || "";
@@ -1754,9 +1786,11 @@
 
     window.salvarVisitaRapida = async function(e) {
       e.preventDefault();
+      const nome = document.getElementById("rapidaClienteNome").value.trim();
       const dados = {
         cliente_id: document.getElementById("rapidaClienteSelect").value || "",
-        cliente_nome: document.getElementById("rapidaClienteNome").value.trim(),
+        cliente: nome,
+        cliente_nome: nome,
         telefone: document.getElementById("rapidaTelefone").value.trim(),
         endereco: document.getElementById("rapidaEndereco").value.trim(),
         data_visita: document.getElementById("rapidaData").value,
@@ -1786,6 +1820,7 @@
 
       const dados = {
         cliente_id: document.getElementById("visitaClienteSelect").value || "",
+        cliente: cliente_nome,
         cliente_nome,
         telefone: document.getElementById("visitaTelefone").value.trim(),
         endereco: document.getElementById("visitaEndereco").value.trim(),
@@ -1829,9 +1864,9 @@
         ativo: true,
         valor: parseMoney(v.valor),
         descricao: `Visita Técnica - ${v.motivo || "Atendimento"}`,
-        cliente_nome: v.cliente_nome || "",
+        cliente_nome: v.cliente || v.cliente_nome || "",
         categoria: "Visita Técnica",
-        data_mov: v.data_visita || todayISO()
+        data_mov: v.data_visita || v.dataVisita || todayISO()
       });
       toast("Visita marcada como Realizada!");
     };
@@ -1853,12 +1888,12 @@
           if (stFiltro === "pendentes" && ["realizada", "concluida", "cancelada"].includes(st)) return false;
           if (stFiltro !== "todos" && stFiltro !== "pendentes" && st !== norm(stFiltro)) return false;
           if (busca) {
-            const hay = norm(`${v.cliente_nome} ${v.telefone} ${v.endereco} ${v.motivo}`);
+            const hay = norm(`${v.cliente || v.cliente_nome} ${v.telefone} ${v.endereco} ${v.motivo}`);
             if (!hay.includes(busca)) return false;
           }
           return true;
         })
-        .sort((a, b) => String(b.data_visita || "").localeCompare(String(a.data_visita || "")));
+        .sort((a, b) => String(b.data_visita || b.dataVisita || b.data || "").localeCompare(String(a.data_visita || a.dataVisita || a.data || "")));
 
       const tbody = document.getElementById("visitasTableBody");
       if (!list.length) {
@@ -1867,12 +1902,12 @@
       }
 
       tbody.innerHTML = list.map(v => {
-        const linked = findLinkedClient(v.cliente_id, v.cliente_nome || v.cliente);
-        const nome = v.cliente_nome || v.cliente || (linked ? linked.nome : "Cliente");
-        const tel = String(v.telefone || v.whatsapp || (linked ? linked.telefone : "") || "").trim();
+        const linked = findLinkedClient(v.cliente_id || v.clienteId, v.cliente || v.cliente_nome || v.clienteNome);
+        const nome = v.cliente || v.cliente_nome || v.clienteNome || getClientName(linked) || "Cliente";
+        const tel = String(v.telefone || v.whatsapp || getClientPhone(linked) || "").trim();
         const telDigits = tel.replace(/\D/g, "");
         const waUrl = telDigits ? `https://wa.me/${telDigits.length <= 11 ? "55" + telDigits : telDigits}` : "";
-        const end = String(v.endereco || v.local || (linked ? linked.endereco : "") || "").trim();
+        const end = String(v.endereco || v.local || getClientAddress(linked) || "").trim();
         const mapsUrl = end ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(end)}` : "";
 
         const st = norm(v.status || "agendada");
@@ -1880,11 +1915,11 @@
 
         return `
           <tr>
-            <td><strong>${formatDateBR(v.data_visita)}</strong><br><span style="color:var(--muted); font-size:12px;">${esc(v.hora_visita || "")}</span></td>
+            <td><strong>${formatDateBR(v.data_visita || v.dataVisita || v.data)}</strong><br><span style="color:var(--muted); font-size:12px;">${esc(v.hora_visita || v.horaVisita || v.hora || "")}</span></td>
             <td><strong>${esc(nome)}</strong></td>
             <td>${waUrl ? `<a class="link-chip link-whats" href="${waUrl}" target="_blank">📱 ${esc(tel)}</a>` : '<span style="color:var(--muted);">—</span>'}</td>
             <td>${mapsUrl ? `<a class="link-chip link-maps" href="${mapsUrl}" target="_blank">📍 ${esc(end)}</a>` : '<span style="color:var(--muted);">—</span>'}</td>
-            <td>${esc(v.motivo || "")}</td>
+            <td>${esc(v.motivo || v.servico || "")}</td>
             <td><strong>${formatBRL(v.valor)}</strong></td>
             <td><span class="badge ${badgeCls}">${esc(v.status || "Agendada")}</span></td>
             <td style="white-space:nowrap;">
@@ -1897,7 +1932,7 @@
       }).join("");
     };
 
-    // ==================== ORDENS DE SERVIÇO ====================
+    // ==================== ORDENS DE SERVIÇO (COLEÇÃO: os) ====================
     window.recalcularTotalOS = function() {
       const s = parseMoney(document.getElementById("osValorServicos").value);
       const p = parseMoney(document.getElementById("osValorPecas").value);
@@ -1911,20 +1946,20 @@
       document.getElementById("modalOSTitulo").textContent = "Nova Ordem de Serviço";
 
       if (id) {
-        const o = state.ordens_servico.find(x => x.id === id);
+        const o = state.os.find(x => x.id === id);
         if (o) {
-          const linked = findLinkedClient(o.cliente_id, o.cliente_nome);
+          const linked = findLinkedClient(o.cliente_id || o.clienteId, o.cliente || o.cliente_nome || o.clienteNome);
           document.getElementById("modalOSTitulo").textContent = `Editar OS #${o.numero || ""}`;
           document.getElementById("osId").value = o.id;
           document.getElementById("osNumero").value = o.numero || "";
-          document.getElementById("osClienteSelect").value = o.cliente_id || (linked ? linked.id : "");
-          document.getElementById("osClienteNome").value = o.cliente_nome || (linked ? linked.nome : "");
-          document.getElementById("osTelefone").value = o.telefone || (linked ? linked.telefone : "") || "";
+          document.getElementById("osClienteSelect").value = o.cliente_id || o.clienteId || (linked ? linked.id : "");
+          document.getElementById("osClienteNome").value = o.cliente || o.cliente_nome || o.clienteNome || getClientName(linked);
+          document.getElementById("osTelefone").value = o.telefone || getClientPhone(linked) || "";
           document.getElementById("osEquipamento").value = o.equipamento || "";
-          document.getElementById("osDataEntrada").value = o.data_entrada || todayISO();
-          document.getElementById("osValorServicos").value = o.valor_servicos || 0;
-          document.getElementById("osValorPecas").value = o.valor_pecas || 0;
-          document.getElementById("osValorTotal").value = o.valor_total || 0;
+          document.getElementById("osDataEntrada").value = o.data_entrada || o.dataEntrada || todayISO();
+          document.getElementById("osValorServicos").value = o.valor_servicos ?? o.valorServicos ?? 0;
+          document.getElementById("osValorPecas").value = o.valor_pecas ?? o.valorPecas ?? 0;
+          document.getElementById("osValorTotal").value = o.valor_total ?? o.valorTotal ?? o.valor ?? 0;
           document.getElementById("osStatus").value = o.status || "Aberta";
           document.getElementById("osServico").value = o.servico || o.defeito || "";
         }
@@ -1936,7 +1971,7 @@
     window.salvarOS = async function(e) {
       e.preventDefault();
       const id = document.getElementById("osId").value;
-      const numero = document.getElementById("osNumero").value.trim() || String(state.ordens_servico.length + 101);
+      const numero = document.getElementById("osNumero").value.trim() || String(state.os.length + 101);
       const cliente_nome = document.getElementById("osClienteNome").value.trim();
       const equipamento = document.getElementById("osEquipamento").value.trim();
       const valor_servicos = parseMoney(document.getElementById("osValorServicos").value);
@@ -1948,6 +1983,7 @@
       const dados = {
         numero,
         cliente_id: document.getElementById("osClienteSelect").value || "",
+        cliente: cliente_nome,
         cliente_nome,
         telefone: document.getElementById("osTelefone").value.trim(),
         equipamento,
@@ -1963,9 +1999,9 @@
 
       let osId = id;
       if (id) {
-        await updateDoc(doc(db, "ordens_servico", id), dados);
+        await updateDoc(doc(db, "os", id), dados);
       } else {
-        const ref = await addDoc(collection(db, "ordens_servico"), dados);
+        const ref = await addDoc(collection(db, "os"), dados);
         osId = ref.id;
       }
 
@@ -1985,7 +2021,7 @@
 
     window.excluirOS = async function(id) {
       if (!confirm("Excluir esta Ordem de Serviço?")) return;
-      await deleteDoc(doc(db, "ordens_servico", id));
+      await deleteDoc(doc(db, "os", id));
       await sincronizarFinanceiroReferencia({ refId: id, ativo: false, valor: 0 });
       toast("OS excluída.");
     };
@@ -1994,11 +2030,11 @@
       const busca = norm(document.getElementById("filtroBuscaOS")?.value || "");
       const stFiltro = document.getElementById("filtroStatusOS")?.value || "todos";
 
-      const list = state.ordens_servico
+      const list = state.os
         .filter(o => {
           if (stFiltro !== "todos" && norm(o.status) !== norm(stFiltro)) return false;
           if (busca) {
-            const hay = norm(`${o.numero} ${o.cliente_nome} ${o.equipamento} ${o.servico}`);
+            const hay = norm(`${o.numero} ${o.cliente || o.cliente_nome} ${o.equipamento} ${o.servico}`);
             if (!hay.includes(busca)) return false;
           }
           return true;
@@ -2018,14 +2054,16 @@
           : st === "cancelada"
           ? "badge-rose"
           : "badge-amber";
+        const cliNome = o.cliente || o.cliente_nome || o.clienteNome || "—";
+        const valTotal = o.valor_total ?? o.valorTotal ?? o.valor ?? 0;
 
         return `
           <tr>
             <td><strong>#${esc(o.numero || o.id.slice(0, 5))}</strong></td>
-            <td>${esc(o.cliente_nome || "—")}</td>
-            <td><strong>${esc(o.equipamento || "")}</strong><br><span style="color:var(--muted); font-size:12px;">${esc(o.servico || "")}</span></td>
-            <td>${formatDateBR(o.data_entrada)}</td>
-            <td><strong>${formatBRL(o.valor_total)}</strong></td>
+            <td>${esc(cliNome)}</td>
+            <td><strong>${esc(o.equipamento || "")}</strong><br><span style="color:var(--muted); font-size:12px;">${esc(o.servico || o.defeito || "")}</span></td>
+            <td>${formatDateBR(o.data_entrada || o.dataEntrada)}</td>
+            <td><strong>${formatBRL(valTotal)}</strong></td>
             <td><span class="badge ${badgeCls}">${esc(o.status || "Aberta")}</span></td>
             <td style="white-space:nowrap;">
               <button class="btn btn-sm" onclick="abrirModalOS('${o.id}')">✏️</button>
@@ -2046,10 +2084,10 @@
         if (c) {
           document.getElementById("modalClienteTitulo").textContent = "Editar Cliente";
           document.getElementById("cliId").value = c.id;
-          document.getElementById("cliNome").value = c.nome || "";
-          document.getElementById("cliTelefone").value = c.telefone || "";
-          document.getElementById("cliEndereco").value = c.endereco || "";
-          document.getElementById("cliDocumento").value = c.documento || "";
+          document.getElementById("cliNome").value = getClientName(c);
+          document.getElementById("cliTelefone").value = getClientPhone(c);
+          document.getElementById("cliEndereco").value = getClientAddress(c);
+          document.getElementById("cliDocumento").value = getClientDoc(c);
           document.getElementById("cliEmail").value = c.email || "";
         }
       }
@@ -2082,7 +2120,7 @@
       const busca = norm(document.getElementById("filtroBuscaCliente")?.value || "");
       const list = state.clientes.filter(c => {
         if (!busca) return true;
-        return norm(`${c.nome} ${c.telefone} ${c.endereco} ${c.documento}`).includes(busca);
+        return norm(`${getClientName(c)} ${getClientPhone(c)} ${getClientAddress(c)} ${getClientDoc(c)}`).includes(busca);
       });
 
       const tbody = document.getElementById("clientesTableBody");
@@ -2093,10 +2131,10 @@
 
       tbody.innerHTML = list.map(c => `
         <tr>
-          <td><strong>${esc(c.nome)}</strong></td>
-          <td>${esc(c.telefone || "—")}</td>
-          <td>${esc(c.endereco || "—")}</td>
-          <td>${esc(c.documento || "—")}</td>
+          <td><strong>${esc(getClientName(c))}</strong></td>
+          <td>${esc(getClientPhone(c) || "—")}</td>
+          <td>${esc(getClientAddress(c) || "—")}</td>
+          <td>${esc(getClientDoc(c) || "—")}</td>
           <td>${esc(c.email || "—")}</td>
           <td style="white-space:nowrap;">
             <button class="btn btn-sm" onclick="abrirModalCliente('${c.id}')">✏️</button>
@@ -2106,18 +2144,21 @@
       `).join("");
     };
 
-    // ==================== CONTRATOS ====================
+    // ==================== CONTRATOS (FIRESTORE: cliente, diaVencimento, plano, status, valorMensal) ====================
     function resolveContratoData(c) {
-      const linked = findLinkedClient(c.cliente_id, c.cliente_nome || c.cliente);
+      const rawClienteNome = c.cliente || c.cliente_nome || c.clienteNome || "";
+      const rawClienteId = c.cliente_id || c.clienteId || "";
+      const linked = findLinkedClient(rawClienteId, rawClienteNome);
+
       return {
-        cliente_id: c.cliente_id || (linked ? linked.id : ""),
-        cliente_nome: c.cliente_nome || c.cliente || (linked ? linked.nome : "Cliente não informado"),
-        telefone: c.telefone || c.whatsapp || (linked ? (linked.telefone || linked.whatsapp) : "") || "",
-        endereco: c.endereco || c.local || (linked ? linked.endereco : "") || "",
-        documento: c.documento || c.cpf_cnpj || (linked ? (linked.documento || linked.cpf_cnpj) : "") || "",
+        cliente_id: rawClienteId || (linked ? linked.id : ""),
+        cliente_nome: rawClienteNome || getClientName(linked) || "Cliente não informado",
+        telefone: c.telefone || c.whatsapp || c.celular || getClientPhone(linked) || "",
+        endereco: c.endereco || c.local || getClientAddress(linked) || "",
+        documento: c.documento || c.cpfCnpj || c.cpf_cnpj || getClientDoc(linked) || "",
         plano: c.plano || c.descricao || c.servico || "Suporte Mensal",
-        valor_mensal: parseMoney(c.valor_mensal ?? c.valor ?? 0),
-        dia_vencimento: c.dia_vencimento ?? c.vencimento ?? 10,
+        valor_mensal: parseMoney(c.valorMensal ?? c.valor_mensal ?? c.valor ?? 0),
+        dia_vencimento: c.diaVencimento ?? c.dia_vencimento ?? c.vencimento ?? 10,
         status: c.status || "Ativo"
       };
     }
@@ -2158,21 +2199,25 @@
         if (matched) clienteId = matched.id;
       }
 
+      const valorNum = parseMoney(document.getElementById("conValor").value);
+      const diaStr = String(document.getElementById("conDia").value || "10").trim();
+
       const dados = {
+        cliente: clienteNome,
         cliente_id: clienteId,
-        cliente_nome: clienteNome,
         telefone: document.getElementById("conTelefone").value.trim(),
         documento: document.getElementById("conDocumento").value.trim(),
         endereco: document.getElementById("conEndereco").value.trim(),
         plano: document.getElementById("conPlano").value.trim(),
-        valor_mensal: parseMoney(document.getElementById("conValor").value),
-        dia_vencimento: Number(document.getElementById("conDia").value) || 10,
+        valorMensal: valorNum,
+        diaVencimento: diaStr,
         status: document.getElementById("conStatus").value
       };
+
       if (id) await updateDoc(doc(db, "contratos", id), dados);
       else await addDoc(collection(db, "contratos"), dados);
       fecharModal("modalContrato");
-      toast("Contrato salvo com os dados do cliente!");
+      toast("Contrato salvo e sincronizado com o Firebase!");
     };
 
     window.faturarContrato = async function(id) {
@@ -2183,6 +2228,7 @@
         tipo: "entrada",
         categoria: "Mensalidade Contrato",
         descricao: `Contrato - ${info.plano}`,
+        cliente: info.cliente_nome,
         cliente_nome: info.cliente_nome,
         forma_pagamento: "PIX",
         valor: info.valor_mensal,
@@ -2224,7 +2270,8 @@
             if (!hay.includes(busca)) return false;
           }
           return true;
-        });
+        })
+        .sort((a, b) => String(a.info.cliente_nome).localeCompare(String(b.info.cliente_nome), "pt-BR"));
 
       if (!list.length) {
         tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--muted); padding:24px;">Nenhum contrato encontrado.</td></tr>`;
@@ -2272,12 +2319,14 @@
 
     window.salvarFinanceiro = async function(e) {
       e.preventDefault();
+      const cli = document.getElementById("finModalCliente").value.trim();
       await addDoc(collection(db, "financeiro"), {
         tipo: document.getElementById("finModalTipo").value,
         data_mov: document.getElementById("finModalData").value,
         categoria: document.getElementById("finModalCategoria").value.trim(),
         valor: parseMoney(document.getElementById("finModalValor").value),
-        cliente_nome: document.getElementById("finModalCliente").value.trim(),
+        cliente: cli,
+        cliente_nome: cli,
         forma_pagamento: document.getElementById("finModalPagamento").value,
         descricao: document.getElementById("finModalDesc").value.trim()
       });
@@ -2302,7 +2351,7 @@
       const all = getConsolidatedFinance();
       const byPeriod = all.filter(tx => {
         if (periodo === "todos") return true;
-        const dt = parseDate(tx.data_mov || tx.data);
+        const dt = parseDate(tx.data_mov || tx.dataMov || tx.data);
         if (!dt) return false;
         if (periodo === "mes") return dt.getMonth() === curM && dt.getFullYear() === curY;
         if (periodo === "anterior") return dt.getMonth() === prev.getMonth() && dt.getFullYear() === prev.getFullYear();
@@ -2327,7 +2376,7 @@
 
       const filtered = byPeriod
         .filter(tx => tipoFiltro === "todos" || norm(tx.tipo) === tipoFiltro)
-        .sort((a, b) => String(b.data_mov || "").localeCompare(String(a.data_mov || "")));
+        .sort((a, b) => String(b.data_mov || b.dataMov || b.data || "").localeCompare(String(a.data_mov || a.dataMov || a.data || "")));
 
       const tbody = document.getElementById("financeiroTableBody");
       if (!filtered.length) {
@@ -2339,12 +2388,12 @@
         const isSaida = norm(tx.tipo) === "saida";
         return `
           <tr>
-            <td>${formatDateBR(tx.data_mov || tx.data)}</td>
+            <td>${formatDateBR(tx.data_mov || tx.dataMov || tx.data)}</td>
             <td><span class="badge ${isSaida ? "badge-rose" : "badge-emerald"}">${isSaida ? "Saída" : "Entrada"}</span></td>
             <td>${esc(tx.categoria || "—")}</td>
             <td><strong>${esc(tx.descricao || "")}</strong></td>
-            <td>${esc(tx.cliente_nome || "—")}</td>
-            <td>${esc(tx.forma_pagamento || "—")}</td>
+            <td>${esc(tx.cliente || tx.cliente_nome || tx.clienteNome || "—")}</td>
+            <td>${esc(tx.forma_pagamento || tx.formaPagamento || "—")}</td>
             <td class="${isSaida ? "text-rose" : "text-emerald"}"><strong>${isSaida ? "-" : "+"} ${formatBRL(tx.valor)}</strong></td>
             <td>${tx._virtual ? '<span class="badge badge-primary">Via OS</span>' : `<button class="btn btn-sm btn-rose" onclick="excluirFinanceiro('${tx.id}')">🗑️</button>`}</td>
           </tr>
@@ -2421,12 +2470,12 @@
       const rows = [["Data", "Tipo", "Categoria", "Descricao", "Cliente", "Pagamento", "Valor"]];
       getConsolidatedFinance().forEach(tx => {
         rows.push([
-          tx.data_mov || "",
+          tx.data_mov || tx.dataMov || tx.data || "",
           tx.tipo || "",
           tx.categoria || "",
           `"${String(tx.descricao || "").replace(/"/g, '""')}"`,
-          `"${String(tx.cliente_nome || "").replace(/"/g, '""')}"`,
-          tx.forma_pagamento || "",
+          `"${String(tx.cliente || tx.cliente_nome || "").replace(/"/g, '""')}"`,
+          tx.forma_pagamento || tx.formaPagamento || "",
           parseMoney(tx.valor).toFixed(2)
         ]);
       });
@@ -2450,7 +2499,7 @@
 
       getConsolidatedFinance().forEach(tx => {
         const val = Math.abs(parseMoney(tx.valor));
-        const dt = parseDate(tx.data_mov || tx.data);
+        const dt = parseDate(tx.data_mov || tx.dataMov || tx.data);
         const isOut = norm(tx.tipo) === "saida";
         if (dt && dt.getFullYear() === curY) {
           if (!isOut) fatAno += val;
@@ -2470,13 +2519,13 @@
 
       const visitasPend = state.visitas.filter(v => !["realizada", "concluida", "cancelada"].includes(norm(v.status)));
       const hojeStr = todayISO();
-      const visitasHoje = visitasPend.filter(v => String(v.data_visita || "").startsWith(hojeStr));
+      const visitasHoje = visitasPend.filter(v => String(v.data_visita || v.dataVisita || v.data || "").startsWith(hojeStr));
 
       document.getElementById("dashVisitasPend").textContent = visitasPend.length;
       document.getElementById("dashVisitasHoje").textContent = `${visitasHoje.length} agendada(s) para hoje`;
       document.getElementById("badgeVisitas").textContent = visitasPend.length;
 
-      const osAbertas = state.ordens_servico.filter(o => !["concluida", "entregue", "cancelada"].includes(norm(o.status)));
+      const osAbertas = state.os.filter(o => !["concluida", "entregue", "cancelada"].includes(norm(o.status)));
       const contratosAtivos = state.contratos.filter(c => norm(c.status || "ativo") === "ativo");
 
       document.getElementById("dashOsAbertas").textContent = `${osAbertas.length} OS`;
@@ -2492,24 +2541,24 @@
 
       const dashBody = document.getElementById("dashVisitasBody");
       const proximas = visitasPend
-        .sort((a, b) => String(a.data_visita || "").localeCompare(String(b.data_visita || "")))
+        .sort((a, b) => String(a.data_visita || a.dataVisita || a.data || "").localeCompare(String(b.data_visita || b.dataVisita || b.data || "")))
         .slice(0, 5);
 
       if (!proximas.length) {
         dashBody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--muted);">Nenhuma visita pendente.</td></tr>`;
       } else {
         dashBody.innerHTML = proximas.map(v => {
-          const linked = findLinkedClient(v.cliente_id, v.cliente_nome || v.cliente);
-          const nome = v.cliente_nome || v.cliente || (linked ? linked.nome : "Cliente");
-          const tel = String(v.telefone || (linked ? linked.telefone : "") || "").trim();
+          const linked = findLinkedClient(v.cliente_id || v.clienteId, v.cliente || v.cliente_nome);
+          const nome = v.cliente || v.cliente_nome || getClientName(linked) || "Cliente";
+          const tel = String(v.telefone || getClientPhone(linked) || "").trim();
           const telDigits = tel.replace(/\D/g, "");
           const waUrl = telDigits ? `https://wa.me/${telDigits.length <= 11 ? "55" + telDigits : telDigits}` : "";
-          const end = String(v.endereco || (linked ? linked.endereco : "") || "").trim();
+          const end = String(v.endereco || getClientAddress(linked) || "").trim();
           const mapsUrl = end ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(end)}` : "";
 
           return `
             <tr>
-              <td><strong>${formatDateBR(v.data_visita)}</strong> ${esc(v.hora_visita || "")}</td>
+              <td><strong>${formatDateBR(v.data_visita || v.dataVisita || v.data)}</strong> ${esc(v.hora_visita || v.horaVisita || v.hora || "")}</td>
               <td><strong>${esc(nome)}</strong></td>
               <td>
                 ${waUrl ? `<a class="link-chip link-whats" href="${waUrl}" target="_blank">📱 WhatsApp</a>` : ""}
@@ -2538,8 +2587,8 @@
     document.getElementById("rapidaData").value = todayISO();
     document.getElementById("nfseData").value = todayISO();
 
-    // Listeners em tempo real com Firebase Firestore
-    const colecoes = ["visitas", "ordens_servico", "financeiro", "clientes", "contratos", "produtos"];
+    // Coleções exatas do Firestore: clientes, contratos, financeiro, os, produtos, visitas
+    const colecoes = ["visitas", "os", "financeiro", "clientes", "contratos", "produtos"];
 
     colecoes.forEach(nome => {
       onSnapshot(
@@ -2549,12 +2598,12 @@
           renderAll();
           const hora = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
           document.getElementById("connDot").className = "conn-dot online";
-          document.getElementById("connText").textContent = `Firebase online • ${hora}`;
+          document.getElementById("connText").textContent = `Firebase online (${state.contratos.length} contratos) • ${hora}`;
         },
         err => {
           console.error(`Erro Firestore (${nome}):`, err);
           document.getElementById("connDot").className = "conn-dot offline";
-          document.getElementById("connText").textContent = "Sem conexão Firebase";
+          document.getElementById("connText").textContent = `Erro Firebase (${nome}): ${err.code || err.message}`;
         }
       );
     });
