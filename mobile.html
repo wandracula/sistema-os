@@ -651,7 +651,7 @@
     const db = getFirestore(app);
     window.db = db;
 
-    const CACHE_KEY = "smunna_tech_mobile_cache_v1";
+    const CACHE_KEY = "smunna_tech_mobile_cache_v2";
     const LEGACY_LOCAL_KEY = "smunna_tech_sistema_v1";
     const MEI_LIMIT = 81000;
 
@@ -667,8 +667,22 @@
     let finPeriod = "mes";
     let finType = "todos";
 
+    function parseMoney(raw) {
+      if (typeof raw === "number") return isFinite(raw) ? raw : 0;
+      if (!raw) return 0;
+      let s = String(raw).replace(/[^\d,.-]/g, "").trim();
+      if (!s) return 0;
+      if (s.includes(",") && s.includes(".")) {
+        s = s.replace(/\./g, "").replace(",", ".");
+      } else if (s.includes(",")) {
+        s = s.replace(",", ".");
+      }
+      const n = parseFloat(s);
+      return isFinite(n) ? n : 0;
+    }
+
     function formatBRL(val) {
-      const num = Number(val) || 0;
+      const num = parseMoney(val);
       return num.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
     }
 
@@ -710,6 +724,22 @@
       return new Date(now.getFullYear(), now.getMonth(), now.getDate());
     }
 
+    function getTxDateRaw(tx) {
+      return tx.data_mov || tx.dataMov || tx.data || tx.date || tx.createdAt || null;
+    }
+
+    function getTxDirection(tx) {
+      const t = normalizeText(tx.tipo || tx.type || tx.natureza || "");
+      if (["saida", "saidas", "despesa", "despesas", "debito", "loss", "out", "s"].includes(t)) {
+        return "saida";
+      }
+      if (["entrada", "entradas", "receita", "receitas", "credito", "gain", "in", "e"].includes(t)) {
+        return "entrada";
+      }
+      const rawVal = parseMoney(tx.valor ?? tx.amount ?? 0);
+      return rawVal < 0 ? "saida" : "entrada";
+    }
+
     function isVisitaPendente(v) {
       if (!v) return false;
       if (v.concluida === true || v.cancelada === true) return false;
@@ -719,17 +749,12 @@
     }
 
     function classifyVisitDate(v) {
-      const dt = parseLocalDate(v.data || v.dataVisita || v.date);
+      const dt = parseLocalDate(v.data || v.data_visita || v.dataVisita || v.date);
       if (!dt) return "proximas";
       const today = getTodayMidnight();
       if (dt.getTime() === today.getTime()) return "hoje";
       if (dt.getTime() < today.getTime()) return "atrasadas";
       return "proximas";
-    }
-
-    function isEntrada(tx) {
-      const t = normalizeText(tx.tipo || tx.type || tx.natureza || "");
-      return ["entrada", "receita", "credito", "gain", "in"].includes(t);
     }
 
     function escapeHTML(str) {
@@ -777,7 +802,7 @@
         .map(v => ({
           ...v,
           _bucket: classifyVisitDate(v),
-          _dt: parseLocalDate(v.data || v.dataVisita || v.date)
+          _dt: parseLocalDate(v.data || v.data_visita || v.dataVisita || v.date)
         }))
         .sort((a, b) => {
           if (orderWeight[a._bucket] !== orderWeight[b._bucket]) {
@@ -818,14 +843,14 @@
       let faturamentoAno = 0;
 
       appState.financeiro.forEach(tx => {
-        const val = Number(tx.valor || tx.amount || 0);
-        const dt = parseLocalDate(tx.data || tx.date);
-        const entrada = isEntrada(tx);
+        const val = Math.abs(parseMoney(tx.valor ?? tx.amount ?? 0));
+        const dt = parseLocalDate(getTxDateRaw(tx));
+        const dir = getTxDirection(tx);
 
         if (dt && dt.getFullYear() === curYear) {
-          if (entrada) faturamentoAno += val;
+          if (dir === "entrada") faturamentoAno += val;
           if (dt.getMonth() === curMonth) {
-            if (entrada) entradasMes += val;
+            if (dir === "entrada") entradasMes += val;
             else saidasMes += val;
           }
         }
@@ -858,8 +883,8 @@
         preview.innerHTML = "Nenhuma visita pendente no momento.";
       } else {
         const next = pending[0];
-        const cliente = next.cliente || next.clienteNome || next.nome || "Cliente";
-        const dataStr = formatDateBR(next.data || next.dataVisita);
+        const cliente = next.cliente_nome || next.cliente || next.clienteNome || next.nome || "Cliente";
+        const dataStr = formatDateBR(next.data || next.data_visita || next.dataVisita);
         const horaStr = next.hora || next.horario ? ` às ${next.hora || next.horario}` : "";
         const servico = next.servico || next.descricao || next.observacoes || "Visita técnica";
         preview.innerHTML = `
@@ -884,13 +909,13 @@
       }
 
       container.innerHTML = list.map(v => {
-        const cliente = v.cliente || v.clienteNome || v.nome || "Cliente não informado";
-        const dataStr = formatDateBR(v.data || v.dataVisita);
+        const cliente = v.cliente_nome || v.cliente || v.clienteNome || v.nome || "Cliente não informado";
+        const dataStr = formatDateBR(v.data || v.data_visita || v.dataVisita);
         const horaStr = v.hora || v.horario ? ` • ${v.hora || v.horario}` : "";
         const endereco = v.endereco || v.local || "";
         const telefone = String(v.telefone || v.whatsapp || "").replace(/\D/g, "");
         const servico = v.servico || v.descricao || v.observacoes || v.motivo || "";
-        const valor = Number(v.valor || v.preco || 0);
+        const valor = parseMoney(v.valor ?? v.preco ?? 0);
 
         const badgeMap = {
           hoje: ["Hoje", "pill-today", "today"],
@@ -935,7 +960,7 @@
 
       const byPeriod = appState.financeiro.filter(tx => {
         if (finPeriod === "todos") return true;
-        const dt = parseLocalDate(tx.data || tx.date);
+        const dt = parseLocalDate(getTxDateRaw(tx));
         if (!dt) return false;
         if (finPeriod === "mes") return dt.getMonth() === curMonth && dt.getFullYear() === curYear;
         if (finPeriod === "anterior") return dt.getMonth() === prevMonth && dt.getFullYear() === prevYear;
@@ -945,8 +970,8 @@
       let entradas = 0;
       let saidas = 0;
       byPeriod.forEach(tx => {
-        const val = Number(tx.valor || tx.amount || 0);
-        if (isEntrada(tx)) entradas += val;
+        const val = Math.abs(parseMoney(tx.valor ?? tx.amount ?? 0));
+        if (getTxDirection(tx) === "entrada") entradas += val;
         else saidas += val;
       });
 
@@ -960,11 +985,11 @@
       const filtered = byPeriod
         .filter(tx => {
           if (finType === "todos") return true;
-          return finType === "entrada" ? isEntrada(tx) : !isEntrada(tx);
+          return getTxDirection(tx) === finType;
         })
         .sort((a, b) => {
-          const da = parseLocalDate(a.data || a.date);
-          const db = parseLocalDate(b.data || b.date);
+          const da = parseLocalDate(getTxDateRaw(a));
+          const db = parseLocalDate(getTxDateRaw(b));
           return (db ? db.getTime() : 0) - (da ? da.getTime() : 0);
         });
 
@@ -974,20 +999,25 @@
       }
 
       container.innerHTML = filtered.map(tx => {
-        const entrada = isEntrada(tx);
-        const titulo = tx.descricao || tx.titulo || tx.categoria || (entrada ? "Receita" : "Despesa");
-        const cliente = tx.cliente || tx.clienteNome || "";
-        const dataStr = formatDateBR(tx.data || tx.date);
-        const val = Number(tx.valor || tx.amount || 0);
+        const isIn = getTxDirection(tx) === "entrada";
+        const titulo = tx.descricao || tx.titulo || tx.categoria || (isIn ? "Receita" : "Despesa");
+        const cliente = tx.cliente_nome || tx.cliente || tx.clienteNome || "";
+        const categoria = tx.categoria && tx.descricao ? tx.categoria : "";
+        const dataStr = formatDateBR(getTxDateRaw(tx));
+        const val = Math.abs(parseMoney(tx.valor ?? tx.amount ?? 0));
+
+        const subParts = [dataStr];
+        if (cliente) subParts.push(escapeHTML(cliente));
+        if (categoria) subParts.push(escapeHTML(categoria));
 
         return `
           <div class="tx-item">
             <div class="tx-info">
               <div class="tx-title">${escapeHTML(titulo)}</div>
-              <div class="tx-sub">${dataStr}${cliente ? ` • ${escapeHTML(cliente)}` : ""}</div>
+              <div class="tx-sub">${subParts.join(" • ")}</div>
             </div>
-            <div class="tx-amount ${entrada ? "text-emerald" : "text-rose"}">
-              ${entrada ? "+" : "-"} ${formatBRL(val)}
+            <div class="tx-amount ${isIn ? "text-emerald" : "text-rose"}">
+              ${isIn ? "+" : "-"} ${formatBRL(val)}
             </div>
           </div>
         `;
@@ -1008,7 +1038,6 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    // Navegação inferior e atalhos
     document.querySelectorAll(".nav-btn[data-tab]").forEach(btn => {
       btn.addEventListener("click", () => switchTab(btn.dataset.tab));
     });
@@ -1017,7 +1046,6 @@
       btn.addEventListener("click", () => switchTab(btn.dataset.goTab));
     });
 
-    // Filtros
     document.getElementById("visitFilters").addEventListener("click", e => {
       const btn = e.target.closest("[data-vfilter]");
       if (!btn) return;
@@ -1045,11 +1073,9 @@
       renderFinance();
     });
 
-    // Carrega cache instantâneo antes da resposta do Firestore
     loadInitialCache();
     renderAll();
 
-    // Escuta direta e em tempo real nas coleções do Firestore
     const collectionsToWatch = ["visitas", "financeiro", "contratos", "os", "ordens"];
 
     collectionsToWatch.forEach(colName => {
