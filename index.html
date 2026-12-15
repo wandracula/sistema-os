@@ -932,9 +932,19 @@
       <div class="page-header">
         <div>
           <h1 class="page-title">Contratos Mensais</h1>
-          <p class="page-sub">Gestão de suporte recorrente e lançamento de mensalidades</p>
+          <p class="page-sub">Vinculados ao cadastro de clientes com lançamento rápido no caixa e NFS-e</p>
         </div>
         <button class="btn btn-primary" onclick="abrirModalContrato()">+ Novo Contrato</button>
+      </div>
+
+      <div class="filter-bar">
+        <input type="text" class="input" id="filtroBuscaContrato" placeholder="Buscar por cliente, telefone, plano..." oninput="renderContratos()" />
+        <select id="filtroStatusContrato" onchange="renderContratos()">
+          <option value="todos">Todos os Status</option>
+          <option value="Ativo">Ativos</option>
+          <option value="Suspenso">Suspensos</option>
+          <option value="Cancelado">Cancelados</option>
+        </select>
       </div>
 
       <div class="card">
@@ -942,7 +952,8 @@
           <table>
             <thead>
               <tr>
-                <th>Cliente</th>
+                <th>Cliente / Documento</th>
+                <th>Contato & Endereço</th>
                 <th>Plano / Escopo</th>
                 <th>Valor Mensal</th>
                 <th>Vencimento</th>
@@ -1307,7 +1318,7 @@
     </div>
   </div>
 
-  <!-- MODAL CONTRATO -->
+  <!-- MODAL CONTRATO (PUXA DADOS DO CLIENTE AUTOMATICAMENTE) -->
   <div class="modal-backdrop" id="modalContrato">
     <div class="modal-box">
       <div class="modal-header">
@@ -1318,8 +1329,26 @@
         <input type="hidden" id="conId" />
         <div class="form-grid">
           <div class="form-group">
-            <label>Cliente *</label>
-            <input type="text" class="input" id="conCliente" required />
+            <label>Selecionar Cliente Cadastrado</label>
+            <select id="conClienteSelect" onchange="preencherClienteContrato(this.value)">
+              <option value="">-- Selecionar cliente cadastrado --</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Nome / Razão Social *</label>
+            <input type="text" class="input" id="conCliente" required placeholder="Nome do cliente" />
+          </div>
+          <div class="form-group">
+            <label>Telefone / WhatsApp</label>
+            <input type="tel" class="input" id="conTelefone" placeholder="(84) 99999-9999" />
+          </div>
+          <div class="form-group">
+            <label>CPF / CNPJ</label>
+            <input type="text" class="input" id="conDocumento" placeholder="000.000.000-00" />
+          </div>
+          <div class="form-group full">
+            <label>Endereço do Cliente</label>
+            <input type="text" class="input" id="conEndereco" placeholder="Rua, número, bairro, cidade" />
           </div>
           <div class="form-group">
             <label>Plano / Descrição *</label>
@@ -1327,7 +1356,7 @@
           </div>
           <div class="form-group">
             <label>Valor Mensal (R$) *</label>
-            <input type="number" step="0.01" class="input" id="conValor" required />
+            <input type="number" step="0.01" class="input" id="conValor" required placeholder="0,00" />
           </div>
           <div class="form-group">
             <label>Dia do Vencimento</label>
@@ -1575,12 +1604,28 @@
       document.getElementById(id).classList.remove("open");
     };
 
+    function findLinkedClient(clienteId, clienteNome) {
+      if (clienteId) {
+        const byId = state.clientes.find(c => String(c.id) === String(clienteId));
+        if (byId) return byId;
+      }
+      if (clienteNome) {
+        const target = norm(clienteNome);
+        const byName = state.clientes.find(c => norm(c.nome || c.cliente_nome) === target);
+        if (byName) return byName;
+      }
+      return null;
+    }
+
     function populateClientSelects() {
+      const sortedClients = [...state.clientes].sort((a, b) =>
+        String(a.nome || "").localeCompare(String(b.nome || ""), "pt-BR")
+      );
       const opts = ['<option value="">-- Selecionar cliente cadastrado --</option>']
-        .concat(state.clientes.map(c => `<option value="${esc(c.id)}">${esc(c.nome)}</option>`))
+        .concat(sortedClients.map(c => `<option value="${esc(c.id)}">${esc(c.nome)}</option>`))
         .join("");
 
-      ["rapidaClienteSelect", "visitaClienteSelect", "osClienteSelect"].forEach(id => {
+      ["rapidaClienteSelect", "visitaClienteSelect", "osClienteSelect", "conClienteSelect"].forEach(id => {
         const el = document.getElementById(id);
         if (el) {
           const cur = el.value;
@@ -1594,7 +1639,7 @@
       const cli = state.clientes.find(c => c.id === cliId);
       if (!cli) return;
       document.getElementById("rapidaClienteNome").value = cli.nome || "";
-      document.getElementById("rapidaTelefone").value = cli.telefone || "";
+      document.getElementById("rapidaTelefone").value = cli.telefone || cli.whatsapp || "";
       document.getElementById("rapidaEndereco").value = cli.endereco || "";
     };
 
@@ -1602,7 +1647,7 @@
       const cli = state.clientes.find(c => c.id === cliId);
       if (!cli) return;
       document.getElementById("visitaClienteNome").value = cli.nome || "";
-      document.getElementById("visitaTelefone").value = cli.telefone || "";
+      document.getElementById("visitaTelefone").value = cli.telefone || cli.whatsapp || "";
       document.getElementById("visitaEndereco").value = cli.endereco || "";
     };
 
@@ -1610,7 +1655,16 @@
       const cli = state.clientes.find(c => c.id === cliId);
       if (!cli) return;
       document.getElementById("osClienteNome").value = cli.nome || "";
-      document.getElementById("osTelefone").value = cli.telefone || "";
+      document.getElementById("osTelefone").value = cli.telefone || cli.whatsapp || "";
+    };
+
+    window.preencherClienteContrato = function(cliId) {
+      const cli = state.clientes.find(c => c.id === cliId);
+      if (!cli) return;
+      document.getElementById("conCliente").value = cli.nome || "";
+      document.getElementById("conTelefone").value = cli.telefone || cli.whatsapp || "";
+      document.getElementById("conEndereco").value = cli.endereco || "";
+      document.getElementById("conDocumento").value = cli.documento || cli.cpf_cnpj || "";
     };
 
     // Consolidar Financeiro + OS concluídas sem lançamento duplicado
@@ -1678,12 +1732,13 @@
       if (id) {
         const v = state.visitas.find(x => x.id === id);
         if (v) {
+          const linked = findLinkedClient(v.cliente_id, v.cliente_nome || v.cliente);
           document.getElementById("modalVisitaTitulo").textContent = "Editar Visita Técnica";
           document.getElementById("visitaId").value = v.id;
-          document.getElementById("visitaClienteSelect").value = v.cliente_id || "";
-          document.getElementById("visitaClienteNome").value = v.cliente_nome || v.cliente || "";
-          document.getElementById("visitaTelefone").value = v.telefone || v.whatsapp || "";
-          document.getElementById("visitaEndereco").value = v.endereco || v.local || "";
+          document.getElementById("visitaClienteSelect").value = v.cliente_id || (linked ? linked.id : "");
+          document.getElementById("visitaClienteNome").value = v.cliente_nome || v.cliente || (linked ? linked.nome : "");
+          document.getElementById("visitaTelefone").value = v.telefone || v.whatsapp || (linked ? linked.telefone : "") || "";
+          document.getElementById("visitaEndereco").value = v.endereco || v.local || (linked ? linked.endereco : "") || "";
           document.getElementById("visitaData").value = v.data_visita || v.data || todayISO();
           document.getElementById("visitaHora").value = v.hora_visita || v.hora || "";
           document.getElementById("visitaTecnico").value = v.tecnico || "";
@@ -1812,10 +1867,12 @@
       }
 
       tbody.innerHTML = list.map(v => {
-        const tel = String(v.telefone || v.whatsapp || "").trim();
+        const linked = findLinkedClient(v.cliente_id, v.cliente_nome || v.cliente);
+        const nome = v.cliente_nome || v.cliente || (linked ? linked.nome : "Cliente");
+        const tel = String(v.telefone || v.whatsapp || (linked ? linked.telefone : "") || "").trim();
         const telDigits = tel.replace(/\D/g, "");
         const waUrl = telDigits ? `https://wa.me/${telDigits.length <= 11 ? "55" + telDigits : telDigits}` : "";
-        const end = String(v.endereco || v.local || "").trim();
+        const end = String(v.endereco || v.local || (linked ? linked.endereco : "") || "").trim();
         const mapsUrl = end ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(end)}` : "";
 
         const st = norm(v.status || "agendada");
@@ -1824,7 +1881,7 @@
         return `
           <tr>
             <td><strong>${formatDateBR(v.data_visita)}</strong><br><span style="color:var(--muted); font-size:12px;">${esc(v.hora_visita || "")}</span></td>
-            <td><strong>${esc(v.cliente_nome || "Cliente")}</strong></td>
+            <td><strong>${esc(nome)}</strong></td>
             <td>${waUrl ? `<a class="link-chip link-whats" href="${waUrl}" target="_blank">📱 ${esc(tel)}</a>` : '<span style="color:var(--muted);">—</span>'}</td>
             <td>${mapsUrl ? `<a class="link-chip link-maps" href="${mapsUrl}" target="_blank">📍 ${esc(end)}</a>` : '<span style="color:var(--muted);">—</span>'}</td>
             <td>${esc(v.motivo || "")}</td>
@@ -1856,12 +1913,13 @@
       if (id) {
         const o = state.ordens_servico.find(x => x.id === id);
         if (o) {
+          const linked = findLinkedClient(o.cliente_id, o.cliente_nome);
           document.getElementById("modalOSTitulo").textContent = `Editar OS #${o.numero || ""}`;
           document.getElementById("osId").value = o.id;
           document.getElementById("osNumero").value = o.numero || "";
-          document.getElementById("osClienteSelect").value = o.cliente_id || "";
-          document.getElementById("osClienteNome").value = o.cliente_nome || "";
-          document.getElementById("osTelefone").value = o.telefone || "";
+          document.getElementById("osClienteSelect").value = o.cliente_id || (linked ? linked.id : "");
+          document.getElementById("osClienteNome").value = o.cliente_nome || (linked ? linked.nome : "");
+          document.getElementById("osTelefone").value = o.telefone || (linked ? linked.telefone : "") || "";
           document.getElementById("osEquipamento").value = o.equipamento || "";
           document.getElementById("osDataEntrada").value = o.data_entrada || todayISO();
           document.getElementById("osValorServicos").value = o.valor_servicos || 0;
@@ -2049,18 +2107,42 @@
     };
 
     // ==================== CONTRATOS ====================
+    function resolveContratoData(c) {
+      const linked = findLinkedClient(c.cliente_id, c.cliente_nome || c.cliente);
+      return {
+        cliente_id: c.cliente_id || (linked ? linked.id : ""),
+        cliente_nome: c.cliente_nome || c.cliente || (linked ? linked.nome : "Cliente não informado"),
+        telefone: c.telefone || c.whatsapp || (linked ? (linked.telefone || linked.whatsapp) : "") || "",
+        endereco: c.endereco || c.local || (linked ? linked.endereco : "") || "",
+        documento: c.documento || c.cpf_cnpj || (linked ? (linked.documento || linked.cpf_cnpj) : "") || "",
+        plano: c.plano || c.descricao || c.servico || "Suporte Mensal",
+        valor_mensal: parseMoney(c.valor_mensal ?? c.valor ?? 0),
+        dia_vencimento: c.dia_vencimento ?? c.vencimento ?? 10,
+        status: c.status || "Ativo"
+      };
+    }
+
     window.abrirModalContrato = function(id = null) {
       document.getElementById("formContrato").reset();
       document.getElementById("conId").value = "";
+      document.getElementById("conDia").value = 10;
+      document.getElementById("modalContratoTitulo").textContent = "Novo Contrato";
+
       if (id) {
-        const c = state.contratos.find(x => x.id === id);
-        if (c) {
-          document.getElementById("conId").value = c.id;
-          document.getElementById("conCliente").value = c.cliente_nome || "";
-          document.getElementById("conPlano").value = c.plano || "";
-          document.getElementById("conValor").value = c.valor_mensal || "";
-          document.getElementById("conDia").value = c.dia_vencimento || 10;
-          document.getElementById("conStatus").value = c.status || "Ativo";
+        const raw = state.contratos.find(x => x.id === id);
+        if (raw) {
+          const info = resolveContratoData(raw);
+          document.getElementById("modalContratoTitulo").textContent = "Editar Contrato";
+          document.getElementById("conId").value = raw.id;
+          document.getElementById("conClienteSelect").value = info.cliente_id || "";
+          document.getElementById("conCliente").value = info.cliente_nome;
+          document.getElementById("conTelefone").value = info.telefone;
+          document.getElementById("conDocumento").value = info.documento;
+          document.getElementById("conEndereco").value = info.endereco;
+          document.getElementById("conPlano").value = info.plano;
+          document.getElementById("conValor").value = info.valor_mensal || "";
+          document.getElementById("conDia").value = info.dia_vencimento;
+          document.getElementById("conStatus").value = info.status;
         }
       }
       document.getElementById("modalContrato").classList.add("open");
@@ -2069,8 +2151,19 @@
     window.salvarContrato = async function(e) {
       e.preventDefault();
       const id = document.getElementById("conId").value;
+      const clienteNome = document.getElementById("conCliente").value.trim();
+      let clienteId = document.getElementById("conClienteSelect").value || "";
+      if (!clienteId) {
+        const matched = findLinkedClient("", clienteNome);
+        if (matched) clienteId = matched.id;
+      }
+
       const dados = {
-        cliente_nome: document.getElementById("conCliente").value.trim(),
+        cliente_id: clienteId,
+        cliente_nome: clienteNome,
+        telefone: document.getElementById("conTelefone").value.trim(),
+        documento: document.getElementById("conDocumento").value.trim(),
+        endereco: document.getElementById("conEndereco").value.trim(),
         plano: document.getElementById("conPlano").value.trim(),
         valor_mensal: parseMoney(document.getElementById("conValor").value),
         dia_vencimento: Number(document.getElementById("conDia").value) || 10,
@@ -2079,22 +2172,36 @@
       if (id) await updateDoc(doc(db, "contratos", id), dados);
       else await addDoc(collection(db, "contratos"), dados);
       fecharModal("modalContrato");
-      toast("Contrato salvo!");
+      toast("Contrato salvo com os dados do cliente!");
     };
 
     window.faturarContrato = async function(id) {
-      const c = state.contratos.find(x => x.id === id);
-      if (!c) return;
+      const raw = state.contratos.find(x => x.id === id);
+      if (!raw) return;
+      const info = resolveContratoData(raw);
       await addDoc(collection(db, "financeiro"), {
         tipo: "entrada",
         categoria: "Mensalidade Contrato",
-        descricao: `Contrato - ${c.plano}`,
-        cliente_nome: c.cliente_nome,
+        descricao: `Contrato - ${info.plano}`,
+        cliente_nome: info.cliente_nome,
         forma_pagamento: "PIX",
-        valor: parseMoney(c.valor_mensal),
+        valor: info.valor_mensal,
         data_mov: todayISO()
       });
-      toast("Mensalidade lançada no Financeiro!");
+      toast(`Mensalidade de ${info.cliente_nome} lançada no Financeiro!`);
+    };
+
+    window.abrirNfseContrato = function(id) {
+      const raw = state.contratos.find(x => x.id === id);
+      if (!raw) return;
+      const info = resolveContratoData(raw);
+      document.getElementById("nfseTomador").value = info.cliente_nome;
+      document.getElementById("nfseDocTomador").value = info.documento;
+      document.getElementById("nfseValor").value = info.valor_mensal.toFixed(2);
+      document.getElementById("nfseData").value = todayISO();
+      document.getElementById("nfseDesc").value = `Prestação de serviços de TI referente ao contrato: ${info.plano}`;
+      window.mudarAba("nfse");
+      toast("Dados do contrato carregados na NFS-e!");
     };
 
     window.excluirContrato = async function(id) {
@@ -2104,26 +2211,56 @@
     };
 
     window.renderContratos = function() {
+      const busca = norm(document.getElementById("filtroBuscaContrato")?.value || "");
+      const stFiltro = document.getElementById("filtroStatusContrato")?.value || "todos";
       const tbody = document.getElementById("contratosTableBody");
-      if (!state.contratos.length) {
-        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--muted); padding:24px;">Nenhum contrato cadastrado.</td></tr>`;
+
+      const list = state.contratos
+        .map(raw => ({ raw, info: resolveContratoData(raw) }))
+        .filter(({ info }) => {
+          if (stFiltro !== "todos" && norm(info.status) !== norm(stFiltro)) return false;
+          if (busca) {
+            const hay = norm(`${info.cliente_nome} ${info.telefone} ${info.endereco} ${info.documento} ${info.plano}`);
+            if (!hay.includes(busca)) return false;
+          }
+          return true;
+        });
+
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--muted); padding:24px;">Nenhum contrato encontrado.</td></tr>`;
         return;
       }
 
-      tbody.innerHTML = state.contratos.map(c => `
-        <tr>
-          <td><strong>${esc(c.cliente_nome)}</strong></td>
-          <td>${esc(c.plano)}</td>
-          <td><strong>${formatBRL(c.valor_mensal)}</strong></td>
-          <td>Todo dia ${esc(c.dia_vencimento || 10)}</td>
-          <td><span class="badge ${norm(c.status) === "ativo" ? "badge-emerald" : "badge-amber"}">${esc(c.status || "Ativo")}</span></td>
-          <td style="white-space:nowrap;">
-            <button class="btn btn-sm btn-emerald" onclick="faturarContrato('${c.id}')">+ Lançar Mês</button>
-            <button class="btn btn-sm" onclick="abrirModalContrato('${c.id}')">✏️</button>
-            <button class="btn btn-sm btn-rose" onclick="excluirContrato('${c.id}')">🗑️</button>
-          </td>
-        </tr>
-      `).join("");
+      tbody.innerHTML = list.map(({ raw, info }) => {
+        const telDigits = info.telefone.replace(/\D/g, "");
+        const waUrl = telDigits ? `https://wa.me/${telDigits.length <= 11 ? "55" + telDigits : telDigits}` : "";
+        const mapsUrl = info.endereco ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(info.endereco)}` : "";
+        const badgeCls = norm(info.status) === "ativo" ? "badge-emerald" : norm(info.status) === "cancelado" ? "badge-rose" : "badge-amber";
+
+        return `
+          <tr>
+            <td>
+              <strong>${esc(info.cliente_nome)}</strong>
+              ${info.documento ? `<br><span style="color:var(--muted); font-size:11.5px;">${esc(info.documento)}</span>` : ""}
+            </td>
+            <td>
+              ${waUrl ? `<a class="link-chip link-whats" href="${waUrl}" target="_blank">📱 ${esc(info.telefone)}</a>` : ""}
+              ${mapsUrl ? `<a class="link-chip link-maps" href="${mapsUrl}" target="_blank">📍 ${esc(info.endereco)}</a>` : ""}
+              ${!waUrl && !mapsUrl ? '<span style="color:var(--muted);">Sem contato/endereço</span>' : ""}
+            </td>
+            <td>${esc(info.plano)}</td>
+            <td><strong>${formatBRL(info.valor_mensal)}</strong></td>
+            <td>Todo dia ${esc(info.dia_vencimento)}</td>
+            <td><span class="badge ${badgeCls}">${esc(info.status)}</span></td>
+            <td style="white-space:nowrap;">
+              <button class="btn btn-sm btn-emerald" title="Lançar mensalidade no caixa" onclick="faturarContrato('${raw.id}')">+ Lançar Mês</button>
+              <button class="btn btn-sm" title="Preencher NFS-e" onclick="abrirNfseContrato('${raw.id}')">🧾</button>
+              <button class="btn btn-sm" title="Editar contrato" onclick="abrirModalContrato('${raw.id}')">✏️</button>
+              <button class="btn btn-sm btn-rose" title="Excluir contrato" onclick="excluirContrato('${raw.id}')">🗑️</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
     };
 
     // ==================== FINANCEIRO ====================
@@ -2362,16 +2499,18 @@
         dashBody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--muted);">Nenhuma visita pendente.</td></tr>`;
       } else {
         dashBody.innerHTML = proximas.map(v => {
-          const tel = String(v.telefone || "").trim();
+          const linked = findLinkedClient(v.cliente_id, v.cliente_nome || v.cliente);
+          const nome = v.cliente_nome || v.cliente || (linked ? linked.nome : "Cliente");
+          const tel = String(v.telefone || (linked ? linked.telefone : "") || "").trim();
           const telDigits = tel.replace(/\D/g, "");
           const waUrl = telDigits ? `https://wa.me/${telDigits.length <= 11 ? "55" + telDigits : telDigits}` : "";
-          const end = String(v.endereco || "").trim();
+          const end = String(v.endereco || (linked ? linked.endereco : "") || "").trim();
           const mapsUrl = end ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(end)}` : "";
 
           return `
             <tr>
               <td><strong>${formatDateBR(v.data_visita)}</strong> ${esc(v.hora_visita || "")}</td>
-              <td><strong>${esc(v.cliente_nome || "Cliente")}</strong></td>
+              <td><strong>${esc(nome)}</strong></td>
               <td>
                 ${waUrl ? `<a class="link-chip link-whats" href="${waUrl}" target="_blank">📱 WhatsApp</a>` : ""}
                 ${mapsUrl ? `<a class="link-chip link-maps" href="${mapsUrl}" target="_blank">📍 Mapa</a>` : ""}
