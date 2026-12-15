@@ -46,12 +46,11 @@
       margin: 0 auto;
     }
 
-    /* Header */
     header {
       position: sticky;
       top: 0;
       z-index: 30;
-      background: rgba(11, 17, 32, 0.9);
+      background: rgba(11, 17, 32, 0.92);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
       padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
@@ -64,6 +63,7 @@
     .brand {
       display: flex;
       flex-direction: column;
+      min-width: 0;
     }
 
     .brand-title {
@@ -89,12 +89,16 @@
       font-size: 11px;
       color: var(--muted);
       margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .header-actions {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
+      flex-shrink: 0;
     }
 
     .icon-btn {
@@ -102,7 +106,7 @@
       border: 1px solid var(--border);
       color: var(--text);
       height: 36px;
-      padding: 0 11px;
+      padding: 0 10px;
       border-radius: 10px;
       font-size: 12px;
       font-weight: 600;
@@ -113,50 +117,61 @@
       text-decoration: none;
     }
 
-    .icon-btn:active {
-      transform: scale(0.97);
-    }
+    .icon-btn:active { transform: scale(0.97); }
+    .icon-btn.spinning svg { animation: spin 0.9s linear infinite; }
 
-    .icon-btn.spinning svg {
-      animation: spin 0.9s linear infinite;
-    }
+    @keyframes spin { to { transform: rotate(360deg); } }
 
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
+    main { padding: 16px; }
 
-    /* Main Content */
-    main {
-      padding: 16px;
-    }
-
-    .section {
+    .alert-banner {
+      background: var(--amber-bg);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fde68a;
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 12.5px;
+      margin-bottom: 14px;
       display: none;
-      animation: fadeIn 0.18s ease;
+      flex-direction: column;
+      gap: 8px;
     }
 
-    .section.active {
-      display: block;
+    .alert-banner.error {
+      background: var(--rose-bg);
+      border-color: rgba(244, 63, 94, 0.35);
+      color: #fecdd3;
     }
+
+    .alert-banner.visible { display: flex; }
+
+    .alert-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .alert-btn {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #fff;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .section { display: none; animation: fadeIn 0.18s ease; }
+    .section.active { display: block; }
 
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(4px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
-    .section-title {
-      font-size: 17px;
-      font-weight: 700;
-      margin-bottom: 4px;
-    }
+    .section-title { font-size: 17px; font-weight: 700; margin-bottom: 4px; }
+    .section-sub { font-size: 12.5px; color: var(--muted); margin-bottom: 14px; }
 
-    .section-sub {
-      font-size: 12.5px;
-      color: var(--muted);
-      margin-bottom: 14px;
-    }
-
-    /* KPI Grid */
     .kpi-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -171,31 +186,15 @@
       padding: 14px;
     }
 
-    .kpi-label {
-      font-size: 11.5px;
-      color: var(--muted);
-      margin-bottom: 6px;
-      font-weight: 500;
-    }
-
-    .kpi-value {
-      font-size: 19px;
-      font-weight: 800;
-      letter-spacing: -0.3px;
-    }
-
-    .kpi-foot {
-      font-size: 11px;
-      margin-top: 4px;
-      color: var(--muted);
-    }
+    .kpi-label { font-size: 11.5px; color: var(--muted); margin-bottom: 6px; font-weight: 500; }
+    .kpi-value { font-size: 19px; font-weight: 800; letter-spacing: -0.3px; }
+    .kpi-foot { font-size: 11px; margin-top: 4px; color: var(--muted); }
 
     .text-emerald { color: var(--emerald); }
     .text-amber { color: var(--amber); }
     .text-rose { color: var(--rose); }
     .text-primary { color: var(--primary); }
 
-    /* Cards & Progress */
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -211,10 +210,7 @@
       margin-bottom: 10px;
     }
 
-    .card-title {
-      font-size: 13.5px;
-      font-weight: 700;
-    }
+    .card-title { font-size: 13.5px; font-weight: 700; }
 
     .progress-track {
       width: 100%;
@@ -239,7 +235,6 @@
       color: var(--muted);
     }
 
-    /* Visit Cards */
     .visit-card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -249,13 +244,8 @@
       margin-bottom: 10px;
     }
 
-    .visit-card.overdue {
-      border-left-color: var(--rose);
-    }
-
-    .visit-card.today {
-      border-left-color: var(--emerald);
-    }
+    .visit-card.overdue { border-left-color: var(--rose); }
+    .visit-card.today { border-left-color: var(--emerald); }
 
     .visit-top {
       display: flex;
@@ -265,10 +255,7 @@
       margin-bottom: 6px;
     }
 
-    .visit-client {
-      font-size: 15px;
-      font-weight: 700;
-    }
+    .visit-client { font-size: 15px; font-weight: 700; }
 
     .pill {
       font-size: 11px;
@@ -300,11 +287,7 @@
       margin-bottom: 10px;
     }
 
-    .visit-actions {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
+    .visit-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 
     .action-chip {
       flex: 1;
@@ -326,7 +309,6 @@
       border-color: rgba(16, 185, 129, 0.25);
     }
 
-    /* Filter Chips */
     .filter-row {
       display: flex;
       gap: 6px;
@@ -356,7 +338,6 @@
       border-color: var(--primary);
     }
 
-    /* Financial Summary Strip */
     .fin-summary {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -371,19 +352,9 @@
       padding: 10px;
     }
 
-    .fin-box span {
-      display: block;
-      font-size: 10.5px;
-      color: var(--muted);
-      margin-bottom: 3px;
-    }
+    .fin-box span { display: block; font-size: 10.5px; color: var(--muted); margin-bottom: 3px; }
+    .fin-box strong { font-size: 13.5px; font-weight: 800; }
 
-    .fin-box strong {
-      font-size: 13.5px;
-      font-weight: 800;
-    }
-
-    /* Transaction List */
     .tx-item {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -396,33 +367,14 @@
       gap: 10px;
     }
 
-    .tx-info {
-      min-width: 0;
-    }
-
-    .tx-title {
-      font-size: 13.5px;
-      font-weight: 600;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .tx-sub {
-      font-size: 11.5px;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
-    .tx-amount {
-      font-size: 14px;
-      font-weight: 800;
-      white-space: nowrap;
-    }
+    .tx-info { min-width: 0; }
+    .tx-title { font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tx-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .tx-amount { font-size: 14px; font-weight: 800; white-space: nowrap; }
 
     .empty-state {
       text-align: center;
-      padding: 32px 16px;
+      padding: 28px 16px;
       background: var(--surface);
       border: 1px dashed var(--border);
       border-radius: var(--radius);
@@ -430,7 +382,6 @@
       font-size: 13px;
     }
 
-    /* Bottom Navigation */
     nav.bottom-nav {
       position: fixed;
       bottom: 0;
@@ -468,10 +419,7 @@
       position: relative;
     }
 
-    .nav-btn.active {
-      color: var(--primary);
-      background: rgba(56, 189, 248, 0.12);
-    }
+    .nav-btn.active { color: var(--primary); background: rgba(56, 189, 248, 0.12); }
 
     .nav-badge {
       position: absolute;
@@ -490,11 +438,10 @@
       justify-content: center;
     }
 
-    /* Modal Supabase Config */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.72);
+      background: rgba(0, 0, 0, 0.76);
       display: none;
       align-items: center;
       justify-content: center;
@@ -502,9 +449,7 @@
       z-index: 60;
     }
 
-    .modal-backdrop.open {
-      display: flex;
-    }
+    .modal-backdrop.open { display: flex; }
 
     .modal {
       background: var(--surface);
@@ -513,30 +458,15 @@
       padding: 18px;
       width: 100%;
       max-width: 420px;
+      max-height: 90vh;
+      overflow-y: auto;
     }
 
-    .modal h3 {
-      font-size: 15px;
-      margin-bottom: 6px;
-    }
+    .modal h3 { font-size: 15px; margin-bottom: 6px; }
+    .modal p { font-size: 12px; color: var(--muted); margin-bottom: 12px; }
 
-    .modal p {
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 12px;
-    }
-
-    .field {
-      margin-bottom: 10px;
-    }
-
-    .field label {
-      display: block;
-      font-size: 11.5px;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
-
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 11.5px; color: var(--muted); margin-bottom: 4px; }
     .field input {
       width: 100%;
       background: var(--bg);
@@ -547,11 +477,13 @@
       font-size: 13px;
     }
 
-    .modal-actions {
-      display: flex;
-      gap: 8px;
-      margin-top: 12px;
+    .divider {
+      border-top: 1px solid var(--border);
+      margin: 14px 0;
+      padding-top: 12px;
     }
+
+    .modal-actions { display: flex; gap: 8px; margin-top: 12px; }
 
     .btn-primary {
       flex: 1;
@@ -584,24 +516,33 @@
         <div class="brand-title">
           SMUNNA TECH <span class="brand-badge">Mobile</span>
         </div>
-        <div class="sync-status" id="syncStatus">Carregando dados...</div>
+        <div class="sync-status" id="syncStatus">Verificando dados...</div>
       </div>
       <div class="header-actions">
-        <button class="icon-btn" id="btnSync" title="Sincronizar com Supabase">
+        <button class="icon-btn" id="btnSync" title="Sincronizar agora">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
             <path d="M21 12a9 9 0 0 1-15 6.7L3 16" />
             <path d="M3 12a9 9 0 0 1 15-6.7L21 8" />
             <path d="M3 21v-5h5" />
             <path d="M21 3v5h-5" />
           </svg>
-          Sincronizar
+          Sync
         </button>
-        <button class="icon-btn" id="btnConfig" title="Configurar Nuvem">☁️</button>
+        <button class="icon-btn" id="btnConfig" title="Configurar Supabase ou Importar JSON">☁️</button>
         <a class="icon-btn" href="index.html" title="Abrir Sistema Completo">PC</a>
       </div>
     </header>
 
     <main>
+      <!-- Banner de Diagnóstico de Sincronização -->
+      <div class="alert-banner" id="diagBanner">
+        <div id="diagText"></div>
+        <div class="alert-actions">
+          <button class="alert-btn" onclick="openModal()">Configurar Nuvem / JSON</button>
+          <button class="alert-btn" onclick="syncFromSupabase(false)">Tentar Novamente</button>
+        </div>
+      </div>
+
       <!-- ABA 1: VISÃO GERAL -->
       <section id="sec-overview" class="section active">
         <h1 class="section-title">Visão Geral</h1>
@@ -670,7 +611,7 @@
         <div id="visitsList"></div>
       </section>
 
-      <!-- ABA 3: FINANCEIRO (SOMENTE ACOMPANHAMENTO) -->
+      <!-- ABA 3: FINANCEIRO -->
       <section id="sec-finance" class="section">
         <h1 class="section-title">Financeiro</h1>
         <p class="section-sub">Modo somente leitura para acompanhamento</p>
@@ -707,7 +648,6 @@
     </main>
   </div>
 
-  <!-- Navegação Inferior -->
   <nav class="bottom-nav">
     <div class="nav-inner">
       <button class="nav-btn active" data-tab="overview" onclick="switchTab('overview')">
@@ -739,22 +679,32 @@
     </div>
   </nav>
 
-  <!-- Modal Configuração Supabase (para abrir em outro celular) -->
+  <!-- Modal Configuração Supabase + Importação JSON -->
   <div class="modal-backdrop" id="cfgModal">
     <div class="modal">
-      <h3>Sincronização Supabase</h3>
-      <p>Se você abriu esta página em um navegador novo no celular, informe os mesmos dados do painel principal para puxar suas visitas e financeiro.</p>
+      <h3>Conectar Dados no Celular</h3>
+      <p>Cole a mesma <strong>Project URL</strong> e <strong>Anon Key</strong> do Supabase usadas no seu PC (tabela <code>smunna_tech_sync</code>, ID <code>default_workspace</code>).</p>
       <div class="field">
         <label>Supabase Project URL</label>
-        <input type="url" id="inpSupaUrl" placeholder="https://seu-projeto.supabase.co" />
+        <input type="url" id="inpSupaUrl" placeholder="https://xxxxx.supabase.co" />
       </div>
       <div class="field">
         <label>Supabase Anon Public Key</label>
         <input type="text" id="inpSupaKey" placeholder="eyJhbGciOi..." />
       </div>
+      <div class="field">
+        <label>Workspace ID (padrão: default_workspace)</label>
+        <input type="text" id="inpWorkspaceId" value="default_workspace" />
+      </div>
       <div class="modal-actions">
         <button class="btn-secondary" onclick="closeModal()">Fechar</button>
-        <button class="btn-primary" onclick="saveSupaConfig()">Salvar e Puxar</button>
+        <button class="btn-primary" onclick="saveSupaConfig()">Salvar e Sincronizar</button>
+      </div>
+
+      <div class="divider">
+        <h3>Ou importar arquivo de Backup (.json)</h3>
+        <p>Se preferir carregar imediatamente sem configurar nuvem, selecione o backup exportado do sistema principal.</p>
+        <input type="file" id="inpJsonFile" accept=".json,application/json" style="font-size:12px; color:var(--muted);" />
       </div>
     </div>
   </div>
@@ -837,25 +787,51 @@
       return ['entrada', 'receita', 'credito', 'gain', 'in'].includes(t);
     }
 
+    function showDiag(msg, isError = false) {
+      const banner = document.getElementById('diagBanner');
+      const text = document.getElementById('diagText');
+      if (!msg) {
+        banner.classList.remove('visible', 'error');
+        return;
+      }
+      text.innerHTML = msg;
+      banner.classList.add('visible');
+      banner.classList.toggle('error', isError);
+    }
+
+    function extractArraysFromObject(obj) {
+      if (!obj || typeof obj !== 'object') return null;
+      const visitas = obj.visitas || obj.agendamentos || obj.visitasTecnicas || [];
+      const financeiro = obj.financeiro || obj.lancamentos || obj.movimentacoes || [];
+      const contratos = obj.contratos || obj.contratosMensais || [];
+      const os = obj.os || obj.ordens || obj.ordensServico || [];
+      const clientes = obj.clientes || [];
+      return {
+        visitas: Array.isArray(visitas) ? visitas : [],
+        financeiro: Array.isArray(financeiro) ? financeiro : [],
+        contratos: Array.isArray(contratos) ? contratos : [],
+        os: Array.isArray(os) ? os : [],
+        clientes: Array.isArray(clientes) ? clientes : []
+      };
+    }
+
     function loadFromLocalStorage() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          appState = {
-            visitas: Array.isArray(parsed.visitas) ? parsed.visitas : [],
-            financeiro: Array.isArray(parsed.financeiro) ? parsed.financeiro : [],
-            contratos: Array.isArray(parsed.contratos) ? parsed.contratos : [],
-            os: Array.isArray(parsed.os) ? parsed.os : [],
-            clientes: Array.isArray(parsed.clientes) ? parsed.clientes : []
-          };
-          setStatus('Dados locais carregados');
-        } else {
-          setStatus('Sem dados locais • Sincronize a nuvem');
+          const extracted = extractArraysFromObject(parsed);
+          if (extracted) {
+            appState = extracted;
+            setStatus(`Local: ${appState.visitas.length} visita(s) • ${appState.financeiro.length} lanç.`);
+            return true;
+          }
         }
       } catch (e) {
         setStatus('Erro ao ler dados locais');
       }
+      setStatus('Sem dados locais no aparelho');
+      return false;
     }
 
     function getSupaConfig() {
@@ -865,7 +841,8 @@
         const cfg = JSON.parse(raw);
         const url = (cfg.url || cfg.supabaseUrl || cfg.projectUrl || '').replace(/\/+$/, '');
         const key = cfg.anonKey || cfg.supabaseKey || cfg.key || '';
-        return (url && key) ? { url, key } : null;
+        const workspaceId = cfg.workspaceId || cfg.id || 'default_workspace';
+        return (url && key) ? { url, key, workspaceId } : null;
       } catch {
         return null;
       }
@@ -874,51 +851,82 @@
     async function syncFromSupabase(silent = false) {
       const cfg = getSupaConfig();
       if (!cfg) {
+        showDiag(
+          '<strong>Nuvem não configurada neste celular:</strong> toque em <b>Configurar Nuvem / JSON</b> e cole a URL e a Anon Key do Supabase (ou importe o arquivo JSON de backup).',
+          false
+        );
         if (!silent) openModal();
         return;
       }
 
       const btn = document.getElementById('btnSync');
       btn.classList.add('spinning');
-      setStatus('Sincronizando com Supabase...');
+      setStatus('Buscando no Supabase...');
+
+      const headers = {
+        apikey: cfg.key,
+        Authorization: `Bearer ${cfg.key}`,
+        Accept: 'application/json'
+      };
 
       try {
-        let res = await fetch(`${cfg.url}/rest/v1/smunna_tech_sync?select=*&order=updated_at.desc&limit=1`, {
-          headers: {
-            apikey: cfg.key,
-            Authorization: `Bearer ${cfg.key}`
-          }
-        });
+        // 1. Busca exata pelo workspaceId (padrão: default_workspace)
+        let res = await fetch(
+          `${cfg.url}/rest/v1/smunna_tech_sync?id=eq.${encodeURIComponent(cfg.workspaceId)}&select=*`,
+          { headers }
+        );
 
         if (!res.ok) {
-          res = await fetch(`${cfg.url}/rest/v1/smunna_tech_sync?select=*&limit=1`, {
-            headers: {
-              apikey: cfg.key,
-              Authorization: `Bearer ${cfg.key}`
-            }
-          });
+          const errText = await res.text();
+          throw new Error(`HTTP ${res.status}: ${errText.slice(0, 120)}`);
         }
 
-        if (!res.ok) throw new Error('Falha na consulta Supabase');
-        const rows = await res.json();
+        let rows = await res.json();
 
-        if (Array.isArray(rows) && rows.length > 0) {
-          const row = rows[0];
-          let payload = row.data || row.payload || row.estado || row.sistema || row.state || row;
-          if (typeof payload === 'string') payload = JSON.parse(payload);
-
-          if (payload && typeof payload === 'object') {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-            loadFromLocalStorage();
-            renderAll();
-            const hora = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-            setStatus(`Sincronizado às ${hora}`);
+        // 2. Fallback: se não achou esse ID, busca qualquer registro mais recente na tabela
+        if (!Array.isArray(rows) || rows.length === 0) {
+          const resAll = await fetch(
+            `${cfg.url}/rest/v1/smunna_tech_sync?select=*&order=updated_at.desc&limit=5`,
+            { headers }
+          );
+          if (resAll.ok) {
+            rows = await resAll.json();
           }
-        } else {
-          setStatus('Nuvem conectada (sem registros)');
         }
+
+        if (!Array.isArray(rows) || rows.length === 0) {
+          setStatus('Tabela vazia no Supabase');
+          showDiag(
+            `<strong>Conectado ao Supabase, mas não há dados salvos na tabela <code>smunna_tech_sync</code>.</strong><br>Abra o <code>index.html</code> no seu PC e clique em sincronizar/enviar para a nuvem primeiro.`,
+            false
+          );
+          return;
+        }
+
+        const row = rows[0];
+        let payload = row.payload ?? row.data ?? row.estado ?? row.sistema ?? row.state ?? row;
+        if (typeof payload === 'string') {
+          payload = JSON.parse(payload);
+        }
+
+        const extracted = extractArraysFromObject(payload);
+        if (!extracted) {
+          throw new Error('Formato de payload inválido no registro.');
+        }
+
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        appState = extracted;
+        renderAll();
+        showDiag(null);
+
+        const hora = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+        setStatus(`Sincronizado às ${hora} (${appState.visitas.length} visitas)`);
       } catch (err) {
-        setStatus('Offline • Exibindo dados locais');
+        setStatus('Falha na sincronização');
+        showDiag(
+          `<strong>Não foi possível sincronizar com o Supabase:</strong><br>${escapeHTML(err.message)}`,
+          true
+        );
       } finally {
         btn.classList.remove('spinning');
       }
@@ -1175,6 +1183,7 @@
       if (cfg) {
         document.getElementById('inpSupaUrl').value = cfg.url;
         document.getElementById('inpSupaKey').value = cfg.key;
+        document.getElementById('inpWorkspaceId').value = cfg.workspaceId || 'default_workspace';
       }
       document.getElementById('cfgModal').classList.add('open');
     }
@@ -1186,13 +1195,36 @@
     function saveSupaConfig() {
       const url = document.getElementById('inpSupaUrl').value.trim().replace(/\/+$/, '');
       const key = document.getElementById('inpSupaKey').value.trim();
+      const workspaceId = document.getElementById('inpWorkspaceId').value.trim() || 'default_workspace';
       if (!url || !key) return;
-      localStorage.setItem(SUPA_CFG_KEY, JSON.stringify({ url, anonKey: key }));
+      localStorage.setItem(SUPA_CFG_KEY, JSON.stringify({ url, anonKey: key, workspaceId }));
       closeModal();
       syncFromSupabase(false);
     }
 
-    // Filter Listeners
+    document.getElementById('inpJsonFile').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          const payload = parsed.payload || parsed.data || parsed;
+          const extracted = extractArraysFromObject(payload);
+          if (!extracted) throw new Error('JSON inválido');
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+          appState = extracted;
+          renderAll();
+          showDiag(null);
+          setStatus(`Backup importado (${appState.visitas.length} visitas)`);
+          closeModal();
+        } catch (err) {
+          alert('Arquivo JSON inválido ou incompatível.');
+        }
+      };
+      reader.readAsText(file);
+    });
+
     document.getElementById('visitFilters').addEventListener('click', e => {
       const btn = e.target.closest('[data-vfilter]');
       if (!btn) return;
@@ -1223,7 +1255,6 @@
     document.getElementById('btnSync').addEventListener('click', () => syncFromSupabase(false));
     document.getElementById('btnConfig').addEventListener('click', openModal);
 
-    // Atualiza automaticamente se o index.html alterar o localStorage em outra aba
     window.addEventListener('storage', e => {
       if (e.key === STORAGE_KEY) {
         loadFromLocalStorage();
@@ -1231,12 +1262,9 @@
       }
     });
 
-    // Inicialização
     loadFromLocalStorage();
     renderAll();
-    if (getSupaConfig()) {
-      syncFromSupabase(true);
-    }
+    syncFromSupabase(true);
   </script>
 </body>
 </html>
