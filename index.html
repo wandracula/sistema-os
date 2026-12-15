@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0b1120" />
-  <title>SMUNNA TECH • Sistema de OS, Visitas, Contratos, Caixa & NFS-e MEI</title>
+  <title>SMUNNA TECH • Sistema de OS, Visitas, Contratos, Caixa, Saídas & NFS-e MEI</title>
   <style>
     :root {
       --bg: #0b1120;
@@ -45,7 +45,7 @@
 
     /* Sidebar */
     aside.sidebar {
-      width: 250px;
+      width: 255px;
       background: #0e1629;
       border-right: 1px solid var(--border);
       display: flex;
@@ -160,6 +160,11 @@
       color: var(--text);
     }
 
+    .nav-count.rose {
+      background: var(--rose-bg);
+      color: var(--rose);
+    }
+
     .nav-item.active .nav-count {
       background: var(--primary);
       color: #06101f;
@@ -196,7 +201,7 @@
     /* Main Content */
     .main-wrap {
       flex: 1;
-      margin-left: 250px;
+      margin-left: 255px;
       padding: 24px 28px 48px;
       max-width: 1440px;
     }
@@ -291,7 +296,18 @@
     .btn-rose {
       background: var(--rose-bg);
       color: var(--rose);
-      border-color: rgba(244, 63, 94, 0.3);
+      border-color: rgba(244, 63, 94, 0.35);
+    }
+
+    .btn-rose-solid {
+      background: var(--rose);
+      color: #fff;
+      border-color: var(--rose);
+      font-weight: 700;
+    }
+
+    .btn-rose-solid:hover {
+      background: #fb7185;
     }
 
     .btn-sm {
@@ -375,6 +391,44 @@
       background: linear-gradient(90deg, var(--primary), var(--emerald));
       border-radius: 999px;
       transition: width 0.35s ease;
+    }
+
+    /* Breakdown bars for Saidas */
+    .cat-breakdown-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+    }
+
+    .cat-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 11px 13px;
+    }
+
+    .cat-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      gap: 8px;
+    }
+
+    .cat-bar-track {
+      width: 100%;
+      height: 7px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .cat-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--rose), var(--amber));
+      border-radius: 999px;
     }
 
     /* Tables */
@@ -478,12 +532,18 @@
 
     .filter-bar .input, .filter-bar select {
       width: auto;
-      min-width: 170px;
+      min-width: 165px;
     }
 
     .form-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .form-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
       gap: 12px;
     }
 
@@ -525,7 +585,7 @@
       border: 1px solid var(--border);
       border-radius: 16px;
       width: 100%;
-      max-width: 640px;
+      max-width: 660px;
       max-height: 92vh;
       overflow-y: auto;
       padding: 22px;
@@ -587,7 +647,7 @@
       animation: fadeIn 0.2s ease;
     }
 
-    @media (max-width: 860px) {
+    @media (max-width: 920px) {
       aside.sidebar {
         display: none;
       }
@@ -598,7 +658,7 @@
       .topbar-mobile {
         display: flex;
       }
-      .form-grid {
+      .form-grid, .form-grid-3 {
         grid-template-columns: 1fr;
       }
     }
@@ -660,6 +720,10 @@
       <button class="nav-item" data-tab="financeiro">
         <span class="nav-left">💰 Financeiro</span>
       </button>
+      <button class="nav-item" data-tab="saidas">
+        <span class="nav-left">💸 Saídas de Dinheiro</span>
+        <span class="nav-count rose" id="badgeSaidas">0</span>
+      </button>
       <button class="nav-item" data-tab="catalogo">
         <span class="nav-left">📦 Produtos & Serviços</span>
       </button>
@@ -686,6 +750,7 @@
       <button class="btn btn-sm" data-tab="clientes">Clientes</button>
       <button class="btn btn-sm" data-tab="contratos">Contratos</button>
       <button class="btn btn-sm" data-tab="financeiro">Financeiro</button>
+      <button class="btn btn-sm" data-tab="saidas">Saídas</button>
       <button class="btn btn-sm" data-tab="catalogo">Catálogo</button>
       <button class="btn btn-sm" data-tab="nfse">NFS-e</button>
     </div>
@@ -700,6 +765,7 @@
         <div class="header-btns">
           <button class="btn btn-primary" onclick="abrirModalVisita()">+ Nova Visita</button>
           <button class="btn" onclick="abrirModalOS()">+ Nova OS</button>
+          <button class="btn btn-rose" onclick="abrirModalSaida()">- Registrar Saída</button>
         </div>
       </div>
 
@@ -973,7 +1039,10 @@
           <h1 class="page-title">Financeiro & Fluxo de Caixa</h1>
           <p class="page-sub">Receitas consolidadas (OS, Visitas, Contratos e Lançamentos Manuais)</p>
         </div>
-        <button class="btn btn-primary" onclick="abrirModalFinanceiro()">+ Novo Lançamento</button>
+        <div class="header-btns">
+          <button class="btn btn-rose" onclick="mudarAba('saidas')">💸 Discriminar Saídas</button>
+          <button class="btn btn-primary" onclick="abrirModalFinanceiro()">+ Novo Lançamento</button>
+        </div>
       </div>
 
       <div class="kpi-grid">
@@ -1014,7 +1083,7 @@
                 <th>Tipo</th>
                 <th>Categoria</th>
                 <th>Descrição</th>
-                <th>Cliente</th>
+                <th>Cliente / Fornecedor</th>
                 <th>Pagamento</th>
                 <th>Valor</th>
                 <th>Ações</th>
@@ -1026,7 +1095,168 @@
       </div>
     </section>
 
-    <!-- 7. CATÁLOGO -->
+    <!-- 7. SAÍDAS DE DINHEIRO (DESPESAS DISCRIMINADAS) -->
+    <section id="sec-saidas" class="section">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Saídas de Dinheiro & Despesas</h1>
+          <p class="page-sub">Discrimine compras de peças, deslocamento, taxas MEI e pagamentos — abate automaticamente no Financeiro</p>
+        </div>
+        <div class="header-btns">
+          <button class="btn" onclick="exportarSaidasCSV()">⬇️ Exportar Saídas (.CSV)</button>
+          <button class="btn btn-rose-solid" onclick="abrirModalSaida()">+ Nova Saída Detalhada</button>
+        </div>
+      </div>
+
+      <!-- KPIs de Saídas -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Total de Saídas (Período)</div>
+          <div class="kpi-val text-rose" id="saidasCardTotal">R$ 0,00</div>
+          <div class="kpi-sub" id="saidasCardQtd">0 lançamento(s)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Saídas Pagas vs. A Pagar</div>
+          <div class="kpi-val text-emerald" id="saidasCardPagas">R$ 0,00</div>
+          <div class="kpi-sub text-amber" id="saidasCardPendentes">Pendentes: R$ 0,00</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Maior Categoria de Gasto</div>
+          <div class="kpi-val text-amber" id="saidasCardTopCat" style="font-size:18px;">—</div>
+          <div class="kpi-sub" id="saidasCardTopCatVal">R$ 0,00 (0%)</div>
+        </div>
+      </div>
+
+      <!-- Lançamento Rápido de Saída -->
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">Lançamento Rápido de Saída</span>
+        </div>
+        <form id="formSaidaRapida" onsubmit="salvarSaidaRapida(event)">
+          <div class="form-grid-3">
+            <div class="form-group">
+              <label>Data da Saída *</label>
+              <input type="date" class="input" id="saidaRapidaData" required />
+            </div>
+            <div class="form-group">
+              <label>Categoria *</label>
+              <select id="saidaRapidaCategoria" required>
+                <option value="Compra de Peças / Componentes">Compra de Peças / Componentes</option>
+                <option value="Ferramentas & Equipamentos">Ferramentas & Equipamentos</option>
+                <option value="Combustível / Deslocamento">Combustível / Deslocamento</option>
+                <option value="Internet / Telefone / Sistemas">Internet / Telefone / Sistemas</option>
+                <option value="DAS MEI / Impostos / Taxas">DAS MEI / Impostos / Taxas</option>
+                <option value="Aluguel / Energia / Água">Aluguel / Energia / Água</option>
+                <option value="Marketing / Divulgação">Marketing / Divulgação</option>
+                <option value="Pró-labore / Retirada Pessoal">Pró-labore / Retirada Pessoal</option>
+                <option value="Outros">Outros</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Valor da Saída (R$) *</label>
+              <input type="number" step="0.01" min="0.01" class="input" id="saidaRapidaValor" required placeholder="0,00" />
+            </div>
+            <div class="form-group">
+              <label>Discriminação do Gasto *</label>
+              <input type="text" class="input" id="saidaRapidaDesc" required placeholder="Ex: SSD 480GB + Cabo HDMI / Gasolina visita" />
+            </div>
+            <div class="form-group">
+              <label>Fornecedor / Beneficiário</label>
+              <input type="text" class="input" id="saidaRapidaFornecedor" placeholder="Ex: Kabum, Loja Centro, Posto..." />
+            </div>
+            <div class="form-group">
+              <label>Forma de Pagamento & Status</label>
+              <div style="display:flex; gap:8px;">
+                <select id="saidaRapidaPagamento">
+                  <option value="PIX">PIX</option>
+                  <option value="Dinheiro">Dinheiro</option>
+                  <option value="Cartão de Crédito">Cartão Crédito</option>
+                  <option value="Cartão de Débito">Cartão Débito</option>
+                  <option value="Boleto">Boleto</option>
+                  <option value="Transferência">Transferência</option>
+                </select>
+                <select id="saidaRapidaStatus">
+                  <option value="Pago">Pago</option>
+                  <option value="Pendente">Pendente</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Vincular a uma OS (opcional)</label>
+              <select id="saidaRapidaOsSelect">
+                <option value="">-- Sem vínculo com OS --</option>
+              </select>
+            </div>
+            <div class="form-group" style="grid-column: span 2;">
+              <label>Nº Nota / Recibo / Observação (opcional)</label>
+              <input type="text" class="input" id="saidaRapidaObs" placeholder="Ex: NF 4521, garantia de 1 ano, compra parcelada..." />
+            </div>
+          </div>
+          <div style="margin-top: 12px; display:flex; justify-content:flex-end;">
+            <button type="submit" class="btn btn-rose-solid">Registrar Saída no Caixa</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Resumo por Categoria -->
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">Distribuição das Saídas por Categoria</span>
+        </div>
+        <div class="cat-breakdown-list" id="saidasBreakdownList"></div>
+      </div>
+
+      <!-- Filtros da Tabela de Saídas -->
+      <div class="filter-bar">
+        <select id="saidasPeriodo" onchange="renderSaidas()">
+          <option value="mes">Este Mês</option>
+          <option value="anterior">Mês Anterior</option>
+          <option value="ano">Este Ano</option>
+          <option value="todos">Todo o Período</option>
+        </select>
+        <select id="saidasFiltroCategoria" onchange="renderSaidas()">
+          <option value="todas">Todas as Categorias</option>
+          <option value="Compra de Peças / Componentes">Compra de Peças / Componentes</option>
+          <option value="Ferramentas & Equipamentos">Ferramentas & Equipamentos</option>
+          <option value="Combustível / Deslocamento">Combustível / Deslocamento</option>
+          <option value="Internet / Telefone / Sistemas">Internet / Telefone / Sistemas</option>
+          <option value="DAS MEI / Impostos / Taxas">DAS MEI / Impostos / Taxas</option>
+          <option value="Aluguel / Energia / Água">Aluguel / Energia / Água</option>
+          <option value="Marketing / Divulgação">Marketing / Divulgação</option>
+          <option value="Pró-labore / Retirada Pessoal">Pró-labore / Retirada Pessoal</option>
+          <option value="Outros">Outros</option>
+        </select>
+        <select id="saidasFiltroStatus" onchange="renderSaidas()">
+          <option value="todos">Todos os Status</option>
+          <option value="Pago">Pagos</option>
+          <option value="Pendente">Pendentes</option>
+        </select>
+        <input type="text" class="input" id="saidasBusca" placeholder="Buscar discriminação, fornecedor, OS..." oninput="renderSaidas()" />
+      </div>
+
+      <!-- Tabela Detalhada de Saídas -->
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Data</th>
+                <th>Categoria</th>
+                <th>Discriminação & Detalhes</th>
+                <th>Fornecedor</th>
+                <th>Pagamento</th>
+                <th>Status</th>
+                <th>Valor</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="saidasTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. CATÁLOGO -->
     <section id="sec-catalogo" class="section">
       <div class="page-header">
         <div>
@@ -1055,7 +1285,7 @@
       </div>
     </section>
 
-    <!-- 8. NFS-e MEI -->
+    <!-- 9. NFS-e MEI -->
     <section id="sec-nfse" class="section">
       <div class="page-header">
         <div>
@@ -1110,7 +1340,7 @@
       </div>
     </section>
 
-    <!-- 9. BACKUP -->
+    <!-- 10. BACKUP -->
     <section id="sec-backup" class="section">
       <div class="page-header">
         <div>
@@ -1126,9 +1356,87 @@
         <div style="display:flex; gap:10px; flex-wrap:wrap;">
           <button class="btn btn-primary" onclick="exportarBackupJSON()">⬇️ Baixar Backup Completo (.JSON)</button>
           <button class="btn" onclick="exportarFinanceiroCSV()">⬇️ Exportar Financeiro (.CSV)</button>
+          <button class="btn btn-rose" onclick="exportarSaidasCSV()">⬇️ Exportar Somente Saídas (.CSV)</button>
         </div>
       </div>
     </section>
+  </div>
+
+  <!-- MODAL SAÍDA DE DINHEIRO (CRIAR / EDITAR) -->
+  <div class="modal-backdrop" id="modalSaida">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modalSaidaTitulo">Registrar Saída de Dinheiro</h3>
+        <button class="modal-close" onclick="fecharModal('modalSaida')">✕</button>
+      </div>
+      <form id="formSaidaModal" onsubmit="salvarSaidaModal(event)">
+        <input type="hidden" id="saidaId" />
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Data da Saída *</label>
+            <input type="date" class="input" id="saidaData" required />
+          </div>
+          <div class="form-group">
+            <label>Categoria *</label>
+            <select id="saidaCategoria" required>
+              <option value="Compra de Peças / Componentes">Compra de Peças / Componentes</option>
+              <option value="Ferramentas & Equipamentos">Ferramentas & Equipamentos</option>
+              <option value="Combustível / Deslocamento">Combustível / Deslocamento</option>
+              <option value="Internet / Telefone / Sistemas">Internet / Telefone / Sistemas</option>
+              <option value="DAS MEI / Impostos / Taxas">DAS MEI / Impostos / Taxas</option>
+              <option value="Aluguel / Energia / Água">Aluguel / Energia / Água</option>
+              <option value="Marketing / Divulgação">Marketing / Divulgação</option>
+              <option value="Pró-labore / Retirada Pessoal">Pró-labore / Retirada Pessoal</option>
+              <option value="Outros">Outros</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Valor (R$) *</label>
+            <input type="number" step="0.01" min="0.01" class="input" id="saidaValor" required placeholder="0,00" />
+          </div>
+          <div class="form-group">
+            <label>Status do Pagamento *</label>
+            <select id="saidaStatus">
+              <option value="Pago">Pago</option>
+              <option value="Pendente">Pendente (A Pagar)</option>
+            </select>
+          </div>
+          <div class="form-group full">
+            <label>Discriminação Detalhada da Saída *</label>
+            <input type="text" class="input" id="saidaDesc" required placeholder="Ex: Compra de 2x Memória DDR4 8GB + Fonte ATX 500W" />
+          </div>
+          <div class="form-group">
+            <label>Fornecedor / Beneficiário</label>
+            <input type="text" class="input" id="saidaFornecedor" placeholder="Nome da loja, posto ou prestador" />
+          </div>
+          <div class="form-group">
+            <label>Forma de Pagamento</label>
+            <select id="saidaPagamento">
+              <option value="PIX">PIX</option>
+              <option value="Dinheiro">Dinheiro</option>
+              <option value="Cartão de Crédito">Cartão de Crédito</option>
+              <option value="Cartão de Débito">Cartão de Débito</option>
+              <option value="Boleto">Boleto</option>
+              <option value="Transferência">Transferência</option>
+            </select>
+          </div>
+          <div class="form-group full">
+            <label>Vincular a uma Ordem de Serviço (opcional)</label>
+            <select id="saidaOsSelect">
+              <option value="">-- Sem vínculo com OS --</option>
+            </select>
+          </div>
+          <div class="form-group full">
+            <label>Observações / Nº Nota Fiscal / Recibo</label>
+            <textarea class="input" id="saidaObs" rows="2" placeholder="Detalhes adicionais, número da nota, garantia ou parcelamento..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn" onclick="fecharModal('modalSaida')">Cancelar</button>
+          <button type="submit" class="btn btn-rose-solid">Salvar Saída</button>
+        </div>
+      </form>
+    </div>
   </div>
 
   <!-- MODAL VISITA TÉCNICA -->
@@ -1407,7 +1715,7 @@
             <input type="number" step="0.01" class="input" id="finModalValor" required />
           </div>
           <div class="form-group">
-            <label>Cliente (opcional)</label>
+            <label>Cliente / Fornecedor (opcional)</label>
             <input type="text" class="input" id="finModalCliente" />
           </div>
           <div class="form-group">
@@ -1656,6 +1964,32 @@
         .join("");
 
       ["rapidaClienteSelect", "visitaClienteSelect", "osClienteSelect", "conClienteSelect"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          const cur = el.value;
+          el.innerHTML = opts;
+          el.value = cur;
+        }
+      });
+    }
+
+    function populateOsSelects() {
+      const sortedOs = [...state.os].sort((a, b) =>
+        String(b.numero || "").localeCompare(String(a.numero || ""), undefined, { numeric: true })
+      );
+      const opts = ['<option value="">-- Sem vínculo com OS --</option>']
+        .concat(
+          sortedOs.map(o => {
+            const num = o.numero || o.id.slice(0, 5);
+            const cli = o.cliente || o.cliente_nome || "";
+            const eq = o.equipamento || "";
+            const label = `OS #${num}${cli ? " - " + cli : ""}${eq ? " (" + eq + ")" : ""}`;
+            return `<option value="${esc(label)}">${esc(label)}</option>`;
+          })
+        )
+        .join("");
+
+      ["saidaRapidaOsSelect", "saidaOsSelect"].forEach(id => {
         const el = document.getElementById(id);
         if (el) {
           const cur = el.value;
@@ -2144,7 +2478,7 @@
       `).join("");
     };
 
-    // ==================== CONTRATOS (FIRESTORE: cliente, diaVencimento, plano, status, valorMensal) ====================
+    // ==================== CONTRATOS ====================
     function resolveContratoData(c) {
       const rawClienteNome = c.cliente || c.cliente_nome || c.clienteNome || "";
       const rawClienteId = c.cliente_id || c.clienteId || "";
@@ -2320,14 +2654,17 @@
     window.salvarFinanceiro = async function(e) {
       e.preventDefault();
       const cli = document.getElementById("finModalCliente").value.trim();
+      const tipo = document.getElementById("finModalTipo").value;
       await addDoc(collection(db, "financeiro"), {
-        tipo: document.getElementById("finModalTipo").value,
+        tipo,
         data_mov: document.getElementById("finModalData").value,
         categoria: document.getElementById("finModalCategoria").value.trim(),
         valor: parseMoney(document.getElementById("finModalValor").value),
         cliente: cli,
         cliente_nome: cli,
+        fornecedor: tipo === "saida" ? cli : "",
         forma_pagamento: document.getElementById("finModalPagamento").value,
+        status_pagamento: "Pago",
         descricao: document.getElementById("finModalDesc").value.trim()
       });
       fecharModal("modalFinanceiro");
@@ -2386,19 +2723,286 @@
 
       tbody.innerHTML = filtered.map(tx => {
         const isSaida = norm(tx.tipo) === "saida";
+        const pessoa = tx.fornecedor || tx.cliente || tx.cliente_nome || tx.clienteNome || "—";
         return `
           <tr>
             <td>${formatDateBR(tx.data_mov || tx.dataMov || tx.data)}</td>
             <td><span class="badge ${isSaida ? "badge-rose" : "badge-emerald"}">${isSaida ? "Saída" : "Entrada"}</span></td>
             <td>${esc(tx.categoria || "—")}</td>
             <td><strong>${esc(tx.descricao || "")}</strong></td>
-            <td>${esc(tx.cliente || tx.cliente_nome || tx.clienteNome || "—")}</td>
+            <td>${esc(pessoa)}</td>
             <td>${esc(tx.forma_pagamento || tx.formaPagamento || "—")}</td>
             <td class="${isSaida ? "text-rose" : "text-emerald"}"><strong>${isSaida ? "-" : "+"} ${formatBRL(tx.valor)}</strong></td>
-            <td>${tx._virtual ? '<span class="badge badge-primary">Via OS</span>' : `<button class="btn btn-sm btn-rose" onclick="excluirFinanceiro('${tx.id}')">🗑️</button>`}</td>
+            <td style="white-space:nowrap;">
+              ${tx._virtual
+                ? '<span class="badge badge-primary">Via OS</span>'
+                : `${isSaida ? `<button class="btn btn-sm" title="Detalhar / Editar Saída" onclick="abrirModalSaida('${tx.id}')">✏️</button> ` : ""}<button class="btn btn-sm btn-rose" onclick="excluirFinanceiro('${tx.id}')">🗑️</button>`
+              }
+            </td>
           </tr>
         `;
       }).join("");
+    };
+
+    // ==================== SAÍDAS DE DINHEIRO (DESPESAS DISCRIMINADAS) ====================
+    window.abrirModalSaida = function(id = null) {
+      document.getElementById("formSaidaModal").reset();
+      document.getElementById("saidaId").value = "";
+      document.getElementById("saidaData").value = todayISO();
+      document.getElementById("saidaStatus").value = "Pago";
+      document.getElementById("modalSaidaTitulo").textContent = "Registrar Saída de Dinheiro";
+
+      if (id) {
+        const item = state.financeiro.find(x => x.id === id);
+        if (item) {
+          document.getElementById("modalSaidaTitulo").textContent = "Editar / Discriminar Saída";
+          document.getElementById("saidaId").value = item.id;
+          document.getElementById("saidaData").value = item.data_mov || item.dataMov || item.data || todayISO();
+
+          const catSel = document.getElementById("saidaCategoria");
+          const catVal = item.categoria || "Outros";
+          if (![...catSel.options].some(o => o.value === catVal)) {
+            const opt = document.createElement("option");
+            opt.value = catVal;
+            opt.textContent = catVal;
+            catSel.appendChild(opt);
+          }
+          catSel.value = catVal;
+
+          document.getElementById("saidaValor").value = Math.abs(parseMoney(item.valor)) || "";
+          document.getElementById("saidaStatus").value = item.status_pagamento || "Pago";
+          document.getElementById("saidaDesc").value = item.descricao || "";
+          document.getElementById("saidaFornecedor").value = item.fornecedor || item.cliente || item.cliente_nome || "";
+          document.getElementById("saidaPagamento").value = item.forma_pagamento || item.formaPagamento || "PIX";
+          document.getElementById("saidaOsSelect").value = item.os_vinculada || "";
+          document.getElementById("saidaObs").value = item.observacoes || "";
+        }
+      }
+
+      document.getElementById("modalSaida").classList.add("open");
+    };
+
+    window.salvarSaidaRapida = async function(e) {
+      e.preventDefault();
+      const fornecedor = document.getElementById("saidaRapidaFornecedor").value.trim();
+      const dados = {
+        tipo: "saida",
+        data_mov: document.getElementById("saidaRapidaData").value || todayISO(),
+        categoria: document.getElementById("saidaRapidaCategoria").value,
+        valor: Math.abs(parseMoney(document.getElementById("saidaRapidaValor").value)),
+        descricao: document.getElementById("saidaRapidaDesc").value.trim(),
+        fornecedor,
+        cliente: fornecedor,
+        cliente_nome: fornecedor,
+        forma_pagamento: document.getElementById("saidaRapidaPagamento").value,
+        status_pagamento: document.getElementById("saidaRapidaStatus").value,
+        os_vinculada: document.getElementById("saidaRapidaOsSelect").value || "",
+        observacoes: document.getElementById("saidaRapidaObs").value.trim()
+      };
+
+      await addDoc(collection(db, "financeiro"), dados);
+      e.target.reset();
+      document.getElementById("saidaRapidaData").value = todayISO();
+      toast("Saída discriminada e sincronizada com o Financeiro!");
+    };
+
+    window.salvarSaidaModal = async function(e) {
+      e.preventDefault();
+      const id = document.getElementById("saidaId").value;
+      const fornecedor = document.getElementById("saidaFornecedor").value.trim();
+      const dados = {
+        tipo: "saida",
+        data_mov: document.getElementById("saidaData").value || todayISO(),
+        categoria: document.getElementById("saidaCategoria").value,
+        valor: Math.abs(parseMoney(document.getElementById("saidaValor").value)),
+        status_pagamento: document.getElementById("saidaStatus").value,
+        descricao: document.getElementById("saidaDesc").value.trim(),
+        fornecedor,
+        cliente: fornecedor,
+        cliente_nome: fornecedor,
+        forma_pagamento: document.getElementById("saidaPagamento").value,
+        os_vinculada: document.getElementById("saidaOsSelect").value || "",
+        observacoes: document.getElementById("saidaObs").value.trim()
+      };
+
+      if (id) {
+        await updateDoc(doc(db, "financeiro", id), dados);
+      } else {
+        await addDoc(collection(db, "financeiro"), dados);
+      }
+
+      fecharModal("modalSaida");
+      toast("Saída atualizada e sincronizada!");
+    };
+
+    window.alternarStatusSaida = async function(id) {
+      const item = state.financeiro.find(x => x.id === id);
+      if (!item) return;
+      const atual = norm(item.status_pagamento || "pago");
+      const novo = atual === "pendente" ? "Pago" : "Pendente";
+      await updateDoc(doc(db, "financeiro", id), { status_pagamento: novo });
+      toast(`Status alterado para ${novo}!`);
+    };
+
+    window.renderSaidas = function() {
+      const periodo = document.getElementById("saidasPeriodo")?.value || "mes";
+      const catFiltro = document.getElementById("saidasFiltroCategoria")?.value || "todas";
+      const stFiltro = document.getElementById("saidasFiltroStatus")?.value || "todos";
+      const busca = norm(document.getElementById("saidasBusca")?.value || "");
+
+      const now = new Date();
+      const curM = now.getMonth();
+      const curY = now.getFullYear();
+      const prev = new Date(curY, curM - 1, 1);
+
+      const todasSaidas = state.financeiro.filter(tx => norm(tx.tipo) === "saida");
+
+      // Atualiza badge do menu lateral com o total de saídas do mês atual
+      const saidasMesAtual = todasSaidas.filter(tx => {
+        const dt = parseDate(tx.data_mov || tx.dataMov || tx.data);
+        return dt && dt.getMonth() === curM && dt.getFullYear() === curY;
+      });
+      const badgeEl = document.getElementById("badgeSaidas");
+      if (badgeEl) badgeEl.textContent = saidasMesAtual.length;
+
+      // Filtra por período
+      const porPeriodo = todasSaidas.filter(tx => {
+        if (periodo === "todos") return true;
+        const dt = parseDate(tx.data_mov || tx.dataMov || tx.data);
+        if (!dt) return false;
+        if (periodo === "mes") return dt.getMonth() === curM && dt.getFullYear() === curY;
+        if (periodo === "anterior") return dt.getMonth() === prev.getMonth() && dt.getFullYear() === prev.getFullYear();
+        if (periodo === "ano") return dt.getFullYear() === curY;
+        return true;
+      });
+
+      // Cálculos dos KPIs e breakdown do período
+      let totalPeriodo = 0;
+      let totalPagas = 0;
+      let totalPendentes = 0;
+      const porCategoria = {};
+
+      porPeriodo.forEach(tx => {
+        const val = Math.abs(parseMoney(tx.valor));
+        totalPeriodo += val;
+        if (norm(tx.status_pagamento || "pago") === "pendente") totalPendentes += val;
+        else totalPagas += val;
+
+        const cat = tx.categoria || "Outros";
+        porCategoria[cat] = (porCategoria[cat] || 0) + val;
+      });
+
+      document.getElementById("saidasCardTotal").textContent = formatBRL(totalPeriodo);
+      document.getElementById("saidasCardQtd").textContent = `${porPeriodo.length} lançamento(s) no período`;
+      document.getElementById("saidasCardPagas").textContent = formatBRL(totalPagas);
+      document.getElementById("saidasCardPendentes").textContent = `A pagar (pendentes): ${formatBRL(totalPendentes)}`;
+
+      const catsOrdenadas = Object.entries(porCategoria).sort((a, b) => b[1] - a[1]);
+      if (catsOrdenadas.length > 0 && totalPeriodo > 0) {
+        const [topNome, topVal] = catsOrdenadas[0];
+        const pctTop = ((topVal / totalPeriodo) * 100).toFixed(1);
+        document.getElementById("saidasCardTopCat").textContent = topNome;
+        document.getElementById("saidasCardTopCatVal").textContent = `${formatBRL(topVal)} (${pctTop}%)`;
+      } else {
+        document.getElementById("saidasCardTopCat").textContent = "Sem gastos";
+        document.getElementById("saidasCardTopCatVal").textContent = "R$ 0,00 (0%)";
+      }
+
+      // Renderiza cards de distribuição por categoria
+      const breakdownEl = document.getElementById("saidasBreakdownList");
+      if (!catsOrdenadas.length) {
+        breakdownEl.innerHTML = `<div style="color:var(--muted); font-size:13px;">Nenhuma saída registrada neste período.</div>`;
+      } else {
+        breakdownEl.innerHTML = catsOrdenadas.map(([cat, val]) => {
+          const pct = totalPeriodo > 0 ? Math.min(100, (val / totalPeriodo) * 100) : 0;
+          return `
+            <div class="cat-item">
+              <div class="cat-item-top">
+                <span>${esc(cat)}</span>
+                <span class="text-rose">${formatBRL(val)} (${pct.toFixed(0)}%)</span>
+              </div>
+              <div class="cat-bar-track">
+                <div class="cat-bar-fill" style="width:${pct}%"></div>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      // Filtra tabela
+      const filtradas = porPeriodo
+        .filter(tx => {
+          if (catFiltro !== "todas" && norm(tx.categoria) !== norm(catFiltro)) return false;
+          const st = tx.status_pagamento || "Pago";
+          if (stFiltro !== "todos" && norm(st) !== norm(stFiltro)) return false;
+          if (busca) {
+            const hay = norm(`${tx.descricao} ${tx.categoria} ${tx.fornecedor || tx.cliente_nome} ${tx.os_vinculada} ${tx.observacoes}`);
+            if (!hay.includes(busca)) return false;
+          }
+          return true;
+        })
+        .sort((a, b) => String(b.data_mov || b.dataMov || b.data || "").localeCompare(String(a.data_mov || a.dataMov || a.data || "")));
+
+      const tbody = document.getElementById("saidasTableBody");
+      if (!filtradas.length) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:var(--muted); padding:24px;">Nenhuma saída encontrada com os filtros atuais.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtradas.map(tx => {
+        const forn = tx.fornecedor || tx.cliente || tx.cliente_nome || "—";
+        const st = tx.status_pagamento || "Pago";
+        const isPend = norm(st) === "pendente";
+
+        return `
+          <tr>
+            <td><strong>${formatDateBR(tx.data_mov || tx.dataMov || tx.data)}</strong></td>
+            <td><span class="badge badge-purple">${esc(tx.categoria || "Outros")}</span></td>
+            <td>
+              <strong>${esc(tx.descricao || "")}</strong>
+              ${tx.os_vinculada ? `<br><span class="badge badge-primary" style="margin-top:4px;">🔗 ${esc(tx.os_vinculada)}</span>` : ""}
+              ${tx.observacoes ? `<br><span style="color:var(--muted); font-size:12px;">📝 ${esc(tx.observacoes)}</span>` : ""}
+            </td>
+            <td>${esc(forn)}</td>
+            <td>${esc(tx.forma_pagamento || tx.formaPagamento || "PIX")}</td>
+            <td>
+              <button class="badge ${isPend ? "badge-amber" : "badge-emerald"}" style="border:none; cursor:pointer;" title="Clique para alternar Pago/Pendente" onclick="alternarStatusSaida('${tx.id}')">
+                ${isPend ? "⏳ Pendente" : "✓ Pago"}
+              </button>
+            </td>
+            <td class="text-rose"><strong>- ${formatBRL(tx.valor)}</strong></td>
+            <td style="white-space:nowrap;">
+              <button class="btn btn-sm" title="Editar / Detalhar" onclick="abrirModalSaida('${tx.id}')">✏️</button>
+              <button class="btn btn-sm btn-rose" title="Excluir" onclick="excluirFinanceiro('${tx.id}')">🗑️</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    };
+
+    window.exportarSaidasCSV = function() {
+      const rows = [["Data", "Categoria", "Discriminacao", "Fornecedor", "OS_Vinculada", "Forma_Pagamento", "Status", "Valor", "Observacoes"]];
+      state.financeiro
+        .filter(tx => norm(tx.tipo) === "saida")
+        .forEach(tx => {
+          rows.push([
+            tx.data_mov || tx.dataMov || tx.data || "",
+            `"${String(tx.categoria || "").replace(/"/g, '""')}"`,
+            `"${String(tx.descricao || "").replace(/"/g, '""')}"`,
+            `"${String(tx.fornecedor || tx.cliente || tx.cliente_nome || "").replace(/"/g, '""')}"`,
+            `"${String(tx.os_vinculada || "").replace(/"/g, '""')}"`,
+            tx.forma_pagamento || tx.formaPagamento || "",
+            tx.status_pagamento || "Pago",
+            Math.abs(parseMoney(tx.valor)).toFixed(2),
+            `"${String(tx.observacoes || "").replace(/"/g, '""')}"`
+          ]);
+        });
+      const csv = rows.map(r => r.join(";")).join("\n");
+      const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `smunna_tech_saidas_${todayISO()}.csv`;
+      a.click();
     };
 
     // ==================== CATÁLOGO ====================
@@ -2467,14 +3071,14 @@
     };
 
     window.exportarFinanceiroCSV = function() {
-      const rows = [["Data", "Tipo", "Categoria", "Descricao", "Cliente", "Pagamento", "Valor"]];
+      const rows = [["Data", "Tipo", "Categoria", "Descricao", "Cliente_Fornecedor", "Pagamento", "Valor"]];
       getConsolidatedFinance().forEach(tx => {
         rows.push([
           tx.data_mov || tx.dataMov || tx.data || "",
           tx.tipo || "",
           tx.categoria || "",
           `"${String(tx.descricao || "").replace(/"/g, '""')}"`,
-          `"${String(tx.cliente || tx.cliente_nome || "").replace(/"/g, '""')}"`,
+          `"${String(tx.fornecedor || tx.cliente || tx.cliente_nome || "").replace(/"/g, '""')}"`,
           tx.forma_pagamento || tx.formaPagamento || "",
           parseMoney(tx.valor).toFixed(2)
         ]);
@@ -2574,17 +3178,20 @@
 
     function renderAll() {
       populateClientSelects();
+      populateOsSelects();
       renderDashboard();
       renderOS();
       renderVisitas();
       renderClientes();
       renderContratos();
       renderFinanceiro();
+      renderSaidas();
       renderCatalogo();
     }
 
     // Inicializar datas padrão
     document.getElementById("rapidaData").value = todayISO();
+    document.getElementById("saidaRapidaData").value = todayISO();
     document.getElementById("nfseData").value = todayISO();
 
     // Coleções exatas do Firestore: clientes, contratos, financeiro, os, produtos, visitas
