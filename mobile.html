@@ -74,7 +74,7 @@
   <!-- MAIN CONTAINER -->
   <main class="max-w-lg mx-auto px-4 pt-4 space-y-4">
 
-    <!-- ALERTA DE DIAGNÓSTICO FIREBASE (SÓ APARECE SE HOUVER ERRO DE REGRA/REDE) -->
+    <!-- ALERTA DE DIAGNÓSTICO FIREBASE -->
     <div id="firebaseErroBanner" class="hidden rounded-2xl bg-rose-950/90 border border-rose-500/40 p-3.5 text-xs text-rose-200 space-y-1">
       <p class="font-extrabold text-rose-300">⚠️ Falha na sincronização com o Firebase</p>
       <p id="firebaseErroDetalhe" class="text-[11px] leading-relaxed"></p>
@@ -140,7 +140,7 @@
         </div>
       </div>
 
-      <!-- ÚLTIMAS SAÍDAS (ACESSO RÁPIDO PARA EDITAR NO MOBILE) -->
+      <!-- ÚLTIMAS SAÍDAS -->
       <div class="glass-card rounded-2xl p-4">
         <div class="flex items-center justify-between mb-3">
           <div>
@@ -219,10 +219,33 @@
       <div class="flex items-center justify-between">
         <div>
           <h2 class="text-base font-extrabold text-white">Ordens de Serviço</h2>
-          <p class="text-xs text-slate-400">Acompanhamento em tempo real</p>
+          <p id="subtituloOsSync" class="text-xs text-slate-400">Sincronizadas em tempo real</p>
         </div>
         <span id="badgeTotalOs" class="px-2.5 py-1 rounded-full text-xs font-bold bg-cyan-500/15 text-cyan-300">0 OS</span>
       </div>
+
+      <div class="space-y-2">
+        <div class="flex gap-2">
+          <button type="button" data-os-status="todas" class="os-status-btn flex-1 py-1.5 rounded-lg text-xs font-semibold bg-slate-700 text-white">
+            Todas
+          </button>
+          <button type="button" data-os-status="abertas" class="os-status-btn flex-1 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-slate-400 border border-slate-800">
+            Em Aberto
+          </button>
+          <button type="button" data-os-status="concluidas" class="os-status-btn flex-1 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-slate-400 border border-slate-800">
+            Concluídas
+          </button>
+        </div>
+
+        <input
+          type="text"
+          id="buscaOS"
+          placeholder="Buscar OS por número, cliente ou equipamento..."
+          oninput="renderizarTudo()"
+          class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500"
+        />
+      </div>
+
       <div id="listaOsMobile" class="space-y-2.5">
         <p class="text-xs text-slate-500 text-center py-6">Sincronizando Ordens de Serviço...</p>
       </div>
@@ -233,7 +256,7 @@
       <div class="flex items-center justify-between">
         <div>
           <h2 class="text-base font-extrabold text-white">Visitas Técnicas</h2>
-          <p class="text-xs text-slate-400">Chamados externos e atendimentos</p>
+          <p id="subtituloPeriodoVisitas" class="text-xs text-slate-400">Exibindo: Este Mês</p>
         </div>
         <span id="badgeTotalVisitas" class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-500/15 text-amber-300">0 Visitas</span>
       </div>
@@ -440,24 +463,64 @@
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
-    // Long-polling automático evita bloqueios de WebChannel em redes móveis e iframes do Google Sites
     const db = initializeFirestore(app, {
       experimentalAutoDetectLongPolling: true
     });
 
     // Estado global reativo
     let listaFinanceiro = [];
+    const osPorColecao = {
+      os: [],
+      ordens_servico: [],
+      ordensServico: [],
+      ordens: []
+    };
     let listaOS = [];
     let listaVisitas = [];
     let filtroPeriodo = "mes";
     let filtroTipo = "todos";
+    let filtroStatusOS = "todas";
 
-    // Utilitários
-    function hojeISO() {
-      const now = new Date();
-      const offset = now.getTimezoneOffset();
-      const local = new Date(now.getTime() - offset * 60000);
+    // Utilitários de data e valor
+    function dateParaLocalISO(dateObj) {
+      if (!(dateObj instanceof Date) || isNaN(dateObj.getTime())) return "";
+      const offset = dateObj.getTimezoneOffset();
+      const local = new Date(dateObj.getTime() - offset * 60000);
       return local.toISOString().slice(0, 10);
+    }
+
+    function hojeISO() {
+      return dateParaLocalISO(new Date());
+    }
+
+    function normalizarDataISO(raw) {
+      if (!raw) return "";
+      if (typeof raw === "object") {
+        if (typeof raw.toDate === "function") return dateParaLocalISO(raw.toDate());
+        if (typeof raw.seconds === "number") return dateParaLocalISO(new Date(raw.seconds * 1000));
+        return "";
+      }
+      const str = String(raw).trim();
+      const isoMatch = str.match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (isoMatch) return `${isoMatch[1]}-${isoMatch[2]}-${isoMatch[3]}`;
+
+      const brMatch = str.match(/^(\d{2})\/(\d{2})\/(\d{4})/);
+      if (brMatch) return `${brMatch[3]}-${brMatch[2]}-${brMatch[1]}`;
+
+      return "";
+    }
+
+    function parseValorBR(val) {
+      if (typeof val === "number") return isNaN(val) ? 0 : val;
+      if (!val) return 0;
+      let s = String(val).replace(/[R$\s]/g, "").trim();
+      if (s.includes(",") && s.includes(".")) {
+        s = s.replace(/\./g, "").replace(",", ".");
+      } else if (s.includes(",")) {
+        s = s.replace(",", ".");
+      }
+      const n = parseFloat(s);
+      return isNaN(n) ? 0 : n;
     }
 
     function formatarMoeda(valor) {
@@ -467,15 +530,15 @@
       });
     }
 
-    function formatarDataBR(dataStr) {
-      if (!dataStr) return "Sem data";
-      const partes = dataStr.slice(0, 10).split("-");
-      if (partes.length !== 3) return dataStr;
+    function formatarDataBR(dataRaw) {
+      const iso = normalizarDataISO(dataRaw);
+      if (!iso) return dataRaw ? String(dataRaw) : "Sem data";
+      const partes = iso.split("-");
       return `${partes[2]}/${partes[1]}/${partes[0]}`;
     }
 
     function escaparHTML(str) {
-      return String(str || "")
+      return String(str ?? "")
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
@@ -515,17 +578,32 @@
       }
     }
 
-    // Normalização de documentos financeiros (compatível com Desktop e Mobile)
+    function pertenceAoPeriodo(dataNorm) {
+      if (filtroPeriodo === "todos") return true;
+      if (!dataNorm) return false;
+      const hoje = hojeISO();
+      if (filtroPeriodo === "hoje") return dataNorm === hoje;
+      if (filtroPeriodo === "mes") return dataNorm.slice(0, 7) === hoje.slice(0, 7);
+      return true;
+    }
+
+    function labelPeriodoAtual() {
+      if (filtroPeriodo === "hoje") return "Hoje";
+      if (filtroPeriodo === "mes") return "Este Mês";
+      return "Tudo";
+    }
+
+    // Normalizadores de documentos
     function normalizarMovimentacao(item) {
       const tipoRaw = (item.tipo || "").toLowerCase();
       const isSaida = tipoRaw === "saida" || tipoRaw === "saída" || tipoRaw === "despesa";
-      const dataMov = (item.data || item.data_mov || item.criado_em || "").slice(0, 10);
+      const dataMov = normalizarDataISO(item.data || item.data_mov || item.criado_em || "");
       return {
         ...item,
         _isSaida: isSaida,
         _tipoNorm: isSaida ? "saida" : "entrada",
         _dataNorm: dataMov,
-        _valorNorm: Math.abs(parseFloat(item.valor) || 0),
+        _valorNorm: Math.abs(parseValorBR(item.valor)),
         _categoriaNorm: item.categoria || (isSaida ? "Outras Despesas" : "Receita / OS"),
         _descricaoNorm: item.descricao || item.titulo || item.observacao || "Movimentação",
         _pagamentoNorm: item.forma_pagamento || item.pagamento || "",
@@ -533,13 +611,66 @@
       };
     }
 
-    function pertenceAoPeriodo(dataStr) {
-      if (filtroPeriodo === "todos") return true;
-      const hoje = hojeISO();
-      if (!dataStr) return filtroPeriodo === "todos";
-      if (filtroPeriodo === "hoje") return dataStr === hoje;
-      if (filtroPeriodo === "mes") return dataStr.slice(0, 7) === hoje.slice(0, 7);
-      return true;
+    function normalizarOS(o) {
+      const numRaw = o.numero ?? o.num ?? o.numero_os ?? o.numeroOS ?? o.os_num ?? o.codigo ?? o.id.slice(0, 5);
+      const numLimpo = String(numRaw).replace(/^#/, "");
+      const numOrdem = parseInt(numLimpo.replace(/\D/g, ""), 10) || 0;
+
+      let cliente = "Cliente";
+      if (typeof o.cliente_nome === "string" && o.cliente_nome.trim()) cliente = o.cliente_nome.trim();
+      else if (typeof o.nomeCliente === "string" && o.nomeCliente.trim()) cliente = o.nomeCliente.trim();
+      else if (typeof o.nome_cliente === "string" && o.nome_cliente.trim()) cliente = o.nome_cliente.trim();
+      else if (typeof o.cliente === "string" && o.cliente.trim()) cliente = o.cliente.trim();
+      else if (o.cliente && typeof o.cliente === "object" && o.cliente.nome) cliente = String(o.cliente.nome);
+
+      const equip = o.equipamento || o.aparelho || o.dispositivo || o.modelo || o.servico || o.descricao || o.defeito || o.problema || "Serviço técnico";
+      const defeito = o.defeito || o.problema || o.observacoes || o.obs || "";
+      const status = o.status || o.situacao || "Aberta";
+      const stLower = status.toLowerCase();
+      const isConcluida = stLower.includes("conclu") || stLower.includes("finaliz") || stLower.includes("entreg");
+      const isCancelada = stLower.includes("cancel");
+      const valor = parseValorBR(o.valor_total ?? o.valorTotal ?? o.total ?? o.valor ?? o.valor_servico ?? 0);
+      const dataNorm = normalizarDataISO(o.data || o.data_abertura || o.dataAbertura || o.data_entrada || o.criado_em || "");
+
+      return {
+        ...o,
+        _numNorm: numLimpo,
+        _numOrdem: numOrdem,
+        _clienteNorm: cliente,
+        _equipNorm: String(equip),
+        _defeitoNorm: String(defeito),
+        _statusNorm: String(status),
+        _isAberta: !isConcluida && !isCancelada,
+        _isConcluida: isConcluida,
+        _valorNorm: valor,
+        _dataNorm: dataNorm
+      };
+    }
+
+    function normalizarVisita(v) {
+      let cliente = "Cliente";
+      if (typeof v.cliente_nome === "string" && v.cliente_nome.trim()) cliente = v.cliente_nome.trim();
+      else if (typeof v.nomeCliente === "string" && v.nomeCliente.trim()) cliente = v.nomeCliente.trim();
+      else if (typeof v.cliente === "string" && v.cliente.trim()) cliente = v.cliente.trim();
+      else if (v.cliente && typeof v.cliente === "object" && v.cliente.nome) cliente = String(v.cliente.nome);
+
+      const dataRaw = v.data_visita || v.dataVisita || v.data || v.data_agendamento || v.dataAgendamento || v.agendamento || v.criado_em || "";
+      const dataNorm = normalizarDataISO(dataRaw);
+      const hora = v.hora || v.horario || "";
+      const obs = v.problema || v.descricao || v.servico || v.endereco || v.observacoes || "Atendimento externo";
+      const status = v.status || v.situacao || "Agendada";
+      const stLower = status.toLowerCase();
+      const isPendente = !stLower.includes("conclu") && !stLower.includes("realiz") && !stLower.includes("cancel");
+
+      return {
+        ...v,
+        _clienteNorm: cliente,
+        _dataNorm: dataNorm,
+        _horaNorm: String(hora),
+        _obsNorm: String(obs),
+        _statusNorm: String(status),
+        _isPendente: isPendente
+      };
     }
 
     // Renderização Geral
@@ -659,39 +790,65 @@
     }
 
     function renderizarOS() {
-      const abertas = listaOS.filter(o => {
-        const st = (o.status || "").toLowerCase();
-        return !st.includes("conclu") && !st.includes("finaliz") && !st.includes("cancel");
+      const osNorm = listaOS.map(normalizarOS).sort((a, b) => {
+        if (b._numOrdem !== a._numOrdem) return b._numOrdem - a._numOrdem;
+        return (b._dataNorm || "").localeCompare(a._dataNorm || "");
       });
+
+      const abertas = osNorm.filter(o => o._isAberta);
       document.getElementById("dashOsAbertas").textContent = abertas.length;
-      document.getElementById("badgeTotalOs").textContent = `${listaOS.length} OS`;
+
+      const termo = (document.getElementById("buscaOS")?.value || "").toLowerCase().trim();
+      const filtradas = osNorm.filter(o => {
+        if (filtroStatusOS === "abertas" && !o._isAberta) return false;
+        if (filtroStatusOS === "concluidas" && !o._isConcluida) return false;
+        if (!termo) return true;
+        const alvo = `${o._numNorm} ${o._clienteNorm} ${o._equipNorm} ${o._defeitoNorm} ${o._statusNorm}`.toLowerCase();
+        return alvo.includes(termo);
+      });
+
+      document.getElementById("badgeTotalOs").textContent = `${filtradas.length} OS`;
 
       const container = document.getElementById("listaOsMobile");
-      if (listaOS.length === 0) {
-        container.innerHTML = `<p class="text-xs text-slate-500 text-center py-6">Nenhuma Ordem de Serviço cadastrada.</p>`;
+      if (filtradas.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-500 text-center py-6">Nenhuma Ordem de Serviço encontrada.</p>`;
         return;
       }
 
-      const ordenadas = [...listaOS].sort((a, b) => Number(b.numero || 0) - Number(a.numero || 0));
-      container.innerHTML = ordenadas.map(o => {
-        const num = o.numero || o.os_num || o.id.slice(0, 5);
-        const cliente = o.cliente_nome || o.cliente || "Cliente";
-        const equip = o.equipamento || o.servico || o.defeito || "Serviço técnico";
-        const status = o.status || "Aberta";
-        const valor = formatarMoeda(o.valor_total || o.valor || 0);
+      container.innerHTML = filtradas.map(o => {
+        const badgeStyle = o._isConcluida
+          ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/30"
+          : "bg-cyan-500/15 text-cyan-300 border-cyan-500/30";
+
         return `
           <div class="glass-card rounded-xl p-3.5">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-extrabold text-cyan-400">OS #${escaparHTML(num)}</span>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-slate-200 border border-slate-700">${escaparHTML(status)}</span>
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-extrabold text-cyan-400">OS #${escaparHTML(o._numNorm)}</span>
+                ${o._dataNorm ? `<span class="text-[11px] text-slate-500">• ${formatarDataBR(o._dataNorm)}</span>` : ""}
+              </div>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${badgeStyle}">${escaparHTML(o._statusNorm)}</span>
             </div>
-            <p class="text-sm font-bold text-white mt-1">${escaparHTML(cliente)}</p>
-            <p class="text-xs text-slate-400 mt-0.5">${escaparHTML(equip)}</p>
-            <div class="flex items-center justify-between mt-2.5 pt-2 border-t border-slate-800">
-              <span class="text-xs font-extrabold text-emerald-400">${valor}</span>
-              <button type="button" onclick="abrirModalSaidaComOS('${o.id}', '${escaparHTML(num)}')" class="px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 text-[11px] font-bold">
-                − Lançar Peça/Saída
-              </button>
+            <p class="text-sm font-bold text-white mt-1">${escaparHTML(o._clienteNorm)}</p>
+            <p class="text-xs text-slate-300 mt-0.5">${escaparHTML(o._equipNorm)}</p>
+            ${o._defeitoNorm && o._defeitoNorm !== o._equipNorm ? `<p class="text-[11px] text-slate-400 mt-0.5">${escaparHTML(o._defeitoNorm)}</p>` : ""}
+            <div class="flex items-center justify-between gap-2 mt-2.5 pt-2 border-t border-slate-800">
+              <span class="text-xs font-extrabold text-emerald-400">${formatarMoeda(o._valorNorm)}</span>
+              <div class="flex items-center gap-1.5">
+                <select
+                  aria-label="Alterar status da OS"
+                  onchange="alterarStatusOS('${escaparHTML(o._colecaoOrigem)}', '${escaparHTML(o.id)}', this.value)"
+                  class="px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-[11px] font-semibold text-slate-200 focus:outline-none focus:border-cyan-500"
+                >
+                  <option value="Aberta" ${o._statusNorm === "Aberta" ? "selected" : ""}>Aberta</option>
+                  <option value="Em Andamento" ${o._statusNorm === "Em Andamento" ? "selected" : ""}>Em Andamento</option>
+                  <option value="Aguardando Peça" ${o._statusNorm === "Aguardando Peça" ? "selected" : ""}>Aguardando Peça</option>
+                  <option value="Concluída" ${o._statusNorm === "Concluída" ? "selected" : ""}>Concluída</option>
+                </select>
+                <button type="button" onclick="abrirModalSaidaComOS('${escaparHTML(o.id)}', '${escaparHTML(o._numNorm)}')" class="px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 text-[11px] font-bold">
+                  − Peça
+                </button>
+              </div>
             </div>
           </div>
         `;
@@ -699,33 +856,40 @@
     }
 
     function renderizarVisitas() {
-      const pendentes = listaVisitas.filter(v => {
-        const st = (v.status || "").toLowerCase();
-        return !st.includes("conclu") && !st.includes("realiz") && !st.includes("cancel");
+      const visitasNorm = listaVisitas.map(normalizarVisita).sort((a, b) => {
+        const cmpData = (b._dataNorm || "").localeCompare(a._dataNorm || "");
+        if (cmpData !== 0) return cmpData;
+        return (a._horaNorm || "").localeCompare(b._horaNorm || "");
       });
-      document.getElementById("dashVisitasPendentes").textContent = pendentes.length;
-      document.getElementById("badgeTotalVisitas").textContent = `${listaVisitas.length} Visitas`;
+
+      const pendentesTotais = visitasNorm.filter(v => v._isPendente);
+      document.getElementById("dashVisitasPendentes").textContent = pendentesTotais.length;
+
+      // Filtra estritamente pelo botão selecionado no topo: Hoje, Este Mês ou Tudo
+      const visitasFiltradas = visitasNorm.filter(v => pertenceAoPeriodo(v._dataNorm));
+
+      document.getElementById("subtituloPeriodoVisitas").textContent = `Exibindo: ${labelPeriodoAtual()}`;
+      document.getElementById("badgeTotalVisitas").textContent = `${visitasFiltradas.length} ${visitasFiltradas.length === 1 ? "Visita" : "Visitas"}`;
 
       const container = document.getElementById("listaVisitasMobile");
-      if (listaVisitas.length === 0) {
-        container.innerHTML = `<p class="text-xs text-slate-500 text-center py-6">Nenhuma visita técnica registrada.</p>`;
+      if (visitasFiltradas.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-500 text-center py-6">Nenhuma visita técnica para o filtro "${labelPeriodoAtual()}".</p>`;
         return;
       }
 
-      container.innerHTML = listaVisitas.map(v => {
-        const cliente = v.cliente_nome || v.cliente || "Cliente";
-        const dataV = formatarDataBR(v.data_visita || v.data || "");
-        const horaV = v.hora || "";
-        const obs = v.problema || v.descricao || v.endereco || "Atendimento externo";
-        const status = v.status || "Agendada";
+      container.innerHTML = visitasFiltradas.map(v => {
+        const badgeStyle = v._isPendente
+          ? "bg-amber-500/15 text-amber-300"
+          : "bg-emerald-500/15 text-emerald-300";
+
         return `
           <div class="glass-card rounded-xl p-3.5">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-amber-400">📅 ${dataV} ${horaV ? "• " + escaparHTML(horaV) : ""}</span>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-300">${escaparHTML(status)}</span>
+              <span class="text-xs font-bold text-amber-400">📅 ${formatarDataBR(v._dataNorm)} ${v._horaNorm ? "• " + escaparHTML(v._horaNorm) : ""}</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${badgeStyle}">${escaparHTML(v._statusNorm)}</span>
             </div>
-            <p class="text-sm font-bold text-white mt-1">${escaparHTML(cliente)}</p>
-            <p class="text-xs text-slate-400 mt-0.5">${escaparHTML(obs)}</p>
+            <p class="text-sm font-bold text-white mt-1">${escaparHTML(v._clienteNorm)}</p>
+            <p class="text-xs text-slate-400 mt-0.5">${escaparHTML(v._obsNorm)}</p>
           </div>
         `;
       }).join("");
@@ -734,14 +898,27 @@
     function atualizarSelectOS() {
       const select = document.getElementById("saidaOsVinc");
       const valorAtual = select.value;
-      const ordenadas = [...listaOS].sort((a, b) => Number(b.numero || 0) - Number(a.numero || 0));
+      const ordenadas = listaOS.map(normalizarOS).sort((a, b) => b._numOrdem - a._numOrdem);
       select.innerHTML = `<option value="">Sem vínculo com OS</option>` + ordenadas.map(o => {
-        const num = o.numero || o.os_num || o.id.slice(0, 5);
-        const cli = o.cliente_nome || o.cliente || "Cliente";
-        return `<option value="${o.id}" data-num="${escaparHTML(num)}">OS #${escaparHTML(num)} - ${escaparHTML(cli)}</option>`;
+        return `<option value="${escaparHTML(o.id)}" data-num="${escaparHTML(o._numNorm)}">OS #${escaparHTML(o._numNorm)} - ${escaparHTML(o._clienteNorm)}</option>`;
       }).join("");
       if (valorAtual) select.value = valorAtual;
     }
+
+    // Alterar status da OS diretamente na coleção original do Firebase
+    window.alterarStatusOS = async function (colecao, id, novoStatus) {
+      if (!colecao || !id) return;
+      try {
+        await updateDoc(doc(db, colecao, id), {
+          status: novoStatus,
+          atualizado_em: new Date().toISOString()
+        });
+        mostrarToast(`✅ OS atualizada para "${novoStatus}"`);
+      } catch (err) {
+        console.error("Erro ao atualizar status da OS:", err);
+        mostrarToast("Não foi possível atualizar o status da OS.", true);
+      }
+    };
 
     // Navegação entre abas
     window.mudarAba = function (aba) {
@@ -756,7 +933,7 @@
       });
     };
 
-    // Filtros de Período e Tipo
+    // Filtros de Período, Tipo e Status de OS
     document.querySelectorAll(".periodo-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         filtroPeriodo = btn.dataset.periodo;
@@ -776,6 +953,18 @@
           b.className = b === btn
             ? "tipo-btn flex-1 py-1.5 rounded-lg text-xs font-semibold bg-slate-700 text-white"
             : "tipo-btn flex-1 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-slate-400 border border-slate-800";
+        });
+        renderizarTudo();
+      });
+    });
+
+    document.querySelectorAll(".os-status-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        filtroStatusOS = btn.dataset.osStatus;
+        document.querySelectorAll(".os-status-btn").forEach(b => {
+          b.className = b === btn
+            ? "os-status-btn flex-1 py-1.5 rounded-lg text-xs font-semibold bg-slate-700 text-white"
+            : "os-status-btn flex-1 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-slate-400 border border-slate-800";
         });
         renderizarTudo();
       });
@@ -926,9 +1115,19 @@
       fecharModalSaida();
     };
 
-    // Inicia listeners imediatamente sem travar no login anônimo
+    function reconstruirListaOS() {
+      const mapa = new Map();
+      for (const colName of ["os", "ordens_servico", "ordensServico", "ordens"]) {
+        for (const item of osPorColecao[colName]) {
+          mapa.set(`${colName}:${item.id}`, { ...item, _colecaoOrigem: colName });
+        }
+      }
+      listaOS = Array.from(mapa.values());
+      atualizarSelectOS();
+      renderizarTudo();
+    }
+
     function iniciarSincronizacao() {
-      // Tenta autenticação anônima em segundo plano (não bloqueia o Firestore se estiver desativada ou em iframe)
       signInAnonymously(auth).catch((err) => {
         console.warn("Auth anônima ignorada (seguindo com acesso direto):", err?.code || err);
       });
@@ -945,13 +1144,14 @@
         setSyncStatus(false, detalhe);
       });
 
-      // Coleção oficial do sistema desktop: ordens_servico
-      onSnapshot(collection(db, "ordens_servico"), (snap) => {
-        listaOS = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        atualizarSelectOS();
-        renderizarTudo();
-      }, (err) => {
-        console.warn("Aviso ordens_servico:", err?.code);
+      // Sincroniza todas as coleções possíveis de OS utilizadas pelo sistema desktop
+      ["os", "ordens_servico", "ordensServico", "ordens"].forEach((colName) => {
+        onSnapshot(collection(db, colName), (snap) => {
+          osPorColecao[colName] = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          reconstruirListaOS();
+        }, (err) => {
+          console.warn(`Aviso coleção ${colName}:`, err?.code);
+        });
       });
 
       onSnapshot(collection(db, "visitas"), (snap) => {
