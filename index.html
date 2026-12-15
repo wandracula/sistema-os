@@ -726,6 +726,7 @@
       </button>
       <button class="nav-item" data-tab="catalogo">
         <span class="nav-left">📦 Produtos & Serviços</span>
+        <span class="nav-count" id="badgeCatalogo">0</span>
       </button>
       <button class="nav-item" data-tab="nfse">
         <span class="nav-left">🧾 NFS-e MEI</span>
@@ -1261,21 +1262,63 @@
       <div class="page-header">
         <div>
           <h1 class="page-title">Produtos & Serviços</h1>
-          <p class="page-sub">Tabela de preços e controle rápido de itens</p>
+          <p class="page-sub">Sincronizado em tempo real com a coleção "produtos" do Firebase e com a Loja Online</p>
         </div>
-        <button class="btn btn-primary" onclick="abrirModalProduto()">+ Novo Item</button>
+        <div class="header-btns">
+          <a href="loja.html" target="_blank" rel="noopener" class="btn">🛒 Ver Loja</a>
+          <button class="btn btn-primary" onclick="abrirModalProduto()">+ Novo Item</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Total no Catálogo</div>
+          <div class="kpi-val text-primary" id="catCardTotal">0</div>
+          <div class="kpi-sub">Sincronizados no Firebase</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Produtos</div>
+          <div class="kpi-val" id="catCardProdutos">0</div>
+          <div class="kpi-sub">Peças, acessórios e equipamentos</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Serviços</div>
+          <div class="kpi-val" id="catCardServicos">0</div>
+          <div class="kpi-sub">Mão de obra e atendimentos</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Ativos na Loja</div>
+          <div class="kpi-val text-emerald" id="catCardAtivos">0</div>
+          <div class="kpi-sub">Visíveis para clientes</div>
+        </div>
       </div>
 
       <div class="card">
+        <div class="filter-bar">
+          <input type="text" class="input" id="filtroBuscaCatalogo" placeholder="Buscar por nome, código ou descrição..." oninput="renderCatalogo()" style="max-width:300px;" />
+          <select id="filtroCategoriaCatalogo" onchange="renderCatalogo()" style="max-width:190px;">
+            <option value="todos">Todos os Tipos</option>
+            <option value="produto">Apenas Produtos</option>
+            <option value="servico">Apenas Serviços</option>
+          </select>
+          <select id="filtroStatusCatalogo" onchange="renderCatalogo()" style="max-width:190px;">
+            <option value="todos">Todos os Status</option>
+            <option value="ativos">Ativos na Loja</option>
+            <option value="inativos">Inativos / Ocultos</option>
+          </select>
+        </div>
+
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
+                <th>Foto</th>
                 <th>Tipo</th>
                 <th>Código</th>
-                <th>Nome</th>
-                <th>Preço</th>
+                <th>Nome & Descrição</th>
+                <th>Valor</th>
                 <th>Estoque</th>
+                <th>Loja</th>
                 <th>Ações</th>
               </tr>
             </thead>
@@ -1550,6 +1593,12 @@
             <label>Data de Entrada</label>
             <input type="date" class="input" id="osDataEntrada" />
           </div>
+          <div class="form-group full">
+            <label>Adicionar Item do Catálogo Firebase (Opcional)</label>
+            <select id="osCatalogoSelect" onchange="aplicarItemCatalogoOS(this.value)">
+              <option value="">-- Selecionar produto ou serviço cadastrado --</option>
+            </select>
+          </div>
           <div class="form-group">
             <label>Valor Serviços (R$)</label>
             <input type="number" step="0.01" class="input" id="osValorServicos" value="0" oninput="recalcularTotalOS()" />
@@ -1746,33 +1795,48 @@
   <div class="modal-backdrop" id="modalProduto">
     <div class="modal-box">
       <div class="modal-header">
-        <h3 class="modal-title">Novo Item no Catálogo</h3>
+        <h3 class="modal-title" id="modalProdutoTitulo">Novo Item no Catálogo</h3>
         <button class="modal-close" onclick="fecharModal('modalProduto')">✕</button>
       </div>
       <form id="formProduto" onsubmit="salvarProduto(event)">
+        <input type="hidden" id="prodId" />
         <div class="form-grid">
           <div class="form-group">
-            <label>Tipo</label>
+            <label>Categoria / Tipo *</label>
             <select id="prodTipo">
-              <option value="Serviço">Serviço</option>
-              <option value="Produto">Produto</option>
+              <option value="servico">Serviço</option>
+              <option value="produto">Produto</option>
             </select>
           </div>
           <div class="form-group">
             <label>Código</label>
-            <input type="text" class="input" id="prodCodigo" placeholder="SRV-01" />
+            <input type="text" class="input" id="prodCodigo" placeholder="SRV-01 ou PRD-01" />
           </div>
           <div class="form-group full">
-            <label>Nome do Item *</label>
-            <input type="text" class="input" id="prodNome" required />
+            <label>Nome do Produto ou Serviço *</label>
+            <input type="text" class="input" id="prodNome" required placeholder="Ex: Formatação Completa / SSD NVMe 512GB" />
           </div>
           <div class="form-group">
-            <label>Preço (R$) *</label>
-            <input type="number" step="0.01" class="input" id="prodPreco" required />
+            <label>Valor / Preço (R$) *</label>
+            <input type="number" step="0.01" class="input" id="prodPreco" required placeholder="0.00" />
           </div>
           <div class="form-group">
-            <label>Estoque</label>
+            <label>Estoque (Produtos)</label>
             <input type="number" class="input" id="prodEstoque" value="1" />
+          </div>
+          <div class="form-group full">
+            <label>URL da Foto (Opcional — exibida na Loja Online)</label>
+            <input type="text" class="input" id="prodFoto" placeholder="https://..." />
+          </div>
+          <div class="form-group full">
+            <label>Descrição</label>
+            <textarea class="input" id="prodDescricao" rows="2" placeholder="Detalhes do produto ou o que está incluso no serviço..."></textarea>
+          </div>
+          <div class="form-group full">
+            <label style="display:flex; align-items:center; gap:8px; cursor:pointer; text-transform:none; font-size:13px; color:var(--text);">
+              <input type="checkbox" id="prodAtivo" checked style="width:16px; height:16px;" />
+              Ativo na Loja Online (sincronizado com loja.html)
+            </label>
           </div>
         </div>
         <div class="modal-footer">
@@ -3005,45 +3069,209 @@
       a.click();
     };
 
-    // ==================== CATÁLOGO ====================
-    window.abrirModalProduto = function() {
+    // ==================== CATÁLOGO (COLEÇÃO FIREBASE: produtos) ====================
+    function resolveProdutoData(p) {
+      const rawCat = norm(p.categoria || p.tipo || "servico");
+      const isProduto = rawCat === "produto" || rawCat === "produtos" || rawCat === "peca" || rawCat === "pecas";
+      const categoria = isProduto ? "produto" : "servico";
+      const tipoLabel = isProduto ? "Produto" : "Serviço";
+      const valor = parseMoney(p.valor ?? p.preco ?? p.price ?? 0);
+      const ativo = p.ativo === undefined ? true : Boolean(p.ativo);
+
+      return {
+        id: p.id,
+        nome: p.nome || p.titulo || "Item sem nome",
+        descricao: p.descricao || p.detalhes || "",
+        categoria,
+        tipoLabel,
+        isProduto,
+        valor,
+        codigo: p.codigo || "",
+        estoque: Number(p.estoque ?? 0),
+        foto: p.foto || p.imagem || p.img || "",
+        ativo
+      };
+    }
+
+    function populateCatalogoSelects() {
+      const sel = document.getElementById("osCatalogoSelect");
+      if (!sel) return;
+      const items = state.produtos
+        .map(resolveProdutoData)
+        .sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
+      sel.innerHTML = ['<option value="">-- Selecionar produto ou serviço cadastrado --</option>']
+        .concat(
+          items.map(item =>
+            `<option value="${esc(item.id)}">[${esc(item.tipoLabel)}] ${esc(item.nome)} — ${formatBRL(item.valor)}</option>`
+          )
+        )
+        .join("");
+    }
+
+    window.aplicarItemCatalogoOS = function(prodId) {
+      if (!prodId) return;
+      const raw = state.produtos.find(x => x.id === prodId);
+      if (!raw) return;
+      const item = resolveProdutoData(raw);
+
+      const descEl = document.getElementById("osServico");
+      const curDesc = descEl.value.trim();
+      const linha = `${item.nome} (${formatBRL(item.valor)})`;
+      descEl.value = curDesc ? `${curDesc}
+• ${linha}` : `• ${linha}`;
+
+      if (item.isProduto) {
+        const curPecas = parseMoney(document.getElementById("osValorPecas").value);
+        document.getElementById("osValorPecas").value = (curPecas + item.valor).toFixed(2);
+      } else {
+        const curServ = parseMoney(document.getElementById("osValorServicos").value);
+        document.getElementById("osValorServicos").value = (curServ + item.valor).toFixed(2);
+      }
+      window.recalcularTotalOS();
+      document.getElementById("osCatalogoSelect").value = "";
+      toast(`"${item.nome}" adicionado à OS!`);
+    };
+
+    window.abrirModalProduto = function(id = null) {
       document.getElementById("formProduto").reset();
+      document.getElementById("prodId").value = "";
+      document.getElementById("prodTipo").value = "servico";
+      document.getElementById("prodEstoque").value = "1";
+      document.getElementById("prodAtivo").checked = true;
+      document.getElementById("modalProdutoTitulo").textContent = "Novo Item no Catálogo";
+
+      if (id) {
+        const raw = state.produtos.find(x => x.id === id);
+        if (raw) {
+          const item = resolveProdutoData(raw);
+          document.getElementById("modalProdutoTitulo").textContent = `Editar: ${item.nome}`;
+          document.getElementById("prodId").value = item.id;
+          document.getElementById("prodTipo").value = item.categoria;
+          document.getElementById("prodCodigo").value = item.codigo;
+          document.getElementById("prodNome").value = item.nome;
+          document.getElementById("prodPreco").value = item.valor || "";
+          document.getElementById("prodEstoque").value = item.estoque;
+          document.getElementById("prodFoto").value = item.foto;
+          document.getElementById("prodDescricao").value = item.descricao;
+          document.getElementById("prodAtivo").checked = item.ativo;
+        }
+      }
+
       document.getElementById("modalProduto").classList.add("open");
     };
 
     window.salvarProduto = async function(e) {
       e.preventDefault();
-      await addDoc(collection(db, "produtos"), {
-        tipo: document.getElementById("prodTipo").value,
-        codigo: document.getElementById("prodCodigo").value.trim(),
+      const id = document.getElementById("prodId").value;
+      const catVal = document.getElementById("prodTipo").value;
+      const isProd = catVal === "produto";
+      const valorNum = parseMoney(document.getElementById("prodPreco").value);
+
+      // Grava campos compatíveis tanto com o painel quanto com loja.html / loja2.html / produtos.html
+      const dados = {
         nome: document.getElementById("prodNome").value.trim(),
-        preco: parseMoney(document.getElementById("prodPreco").value),
-        estoque: Number(document.getElementById("prodEstoque").value) || 0
-      });
+        descricao: document.getElementById("prodDescricao").value.trim(),
+        categoria: isProd ? "produto" : "servico",
+        tipo: isProd ? "Produto" : "Serviço",
+        valor: valorNum,
+        preco: valorNum,
+        codigo: document.getElementById("prodCodigo").value.trim(),
+        estoque: isProd ? (Number(document.getElementById("prodEstoque").value) || 0) : 0,
+        foto: document.getElementById("prodFoto").value.trim(),
+        ativo: document.getElementById("prodAtivo").checked
+      };
+
+      if (id) {
+        await updateDoc(doc(db, "produtos", id), dados);
+        toast("Item atualizado e sincronizado com o Firebase!");
+      } else {
+        await addDoc(collection(db, "produtos"), dados);
+        toast("Item adicionado e sincronizado com o Firebase!");
+      }
+
       fecharModal("modalProduto");
-      toast("Item adicionado ao catálogo!");
+    };
+
+    window.alternarAtivoProduto = async function(id) {
+      const raw = state.produtos.find(x => x.id === id);
+      if (!raw) return;
+      const item = resolveProdutoData(raw);
+      const novoStatus = !item.ativo;
+      await updateDoc(doc(db, "produtos", id), { ativo: novoStatus });
+      toast(novoStatus ? "Item ativado na Loja Online!" : "Item ocultado da Loja Online.");
     };
 
     window.excluirProduto = async function(id) {
-      if (!confirm("Excluir este item?")) return;
+      if (!confirm("Excluir este item do Firebase?")) return;
       await deleteDoc(doc(db, "produtos", id));
       toast("Item excluído.");
     };
 
     window.renderCatalogo = function() {
+      const todos = state.produtos.map(resolveProdutoData);
+      const qtdProdutos = todos.filter(x => x.isProduto).length;
+      const qtdServicos = todos.filter(x => !x.isProduto).length;
+      const qtdAtivos = todos.filter(x => x.ativo).length;
+
+      const badgeEl = document.getElementById("badgeCatalogo");
+      if (badgeEl) badgeEl.textContent = todos.length;
+      const elTotal = document.getElementById("catCardTotal");
+      if (elTotal) elTotal.textContent = todos.length;
+      const elProd = document.getElementById("catCardProdutos");
+      if (elProd) elProd.textContent = qtdProdutos;
+      const elServ = document.getElementById("catCardServicos");
+      if (elServ) elServ.textContent = qtdServicos;
+      const elAtivos = document.getElementById("catCardAtivos");
+      if (elAtivos) elAtivos.textContent = qtdAtivos;
+
+      const busca = norm(document.getElementById("filtroBuscaCatalogo")?.value || "");
+      const catFiltro = document.getElementById("filtroCategoriaCatalogo")?.value || "todos";
+      const stFiltro = document.getElementById("filtroStatusCatalogo")?.value || "todos";
+
+      const filtrados = todos
+        .filter(item => {
+          if (catFiltro !== "todos" && item.categoria !== catFiltro) return false;
+          if (stFiltro === "ativos" && !item.ativo) return false;
+          if (stFiltro === "inativos" && item.ativo) return false;
+          if (busca) {
+            const hay = norm(`${item.nome} ${item.codigo} ${item.descricao} ${item.tipoLabel}`);
+            if (!hay.includes(busca)) return false;
+          }
+          return true;
+        })
+        .sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
+
       const tbody = document.getElementById("catalogoTableBody");
-      if (!state.produtos.length) {
-        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--muted); padding:24px;">Nenhum produto ou serviço cadastrado.</td></tr>`;
+      if (!filtrados.length) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:var(--muted); padding:24px;">Nenhum produto ou serviço encontrado na coleção "produtos" do Firebase.</td></tr>`;
         return;
       }
-      tbody.innerHTML = state.produtos.map(p => `
+
+      tbody.innerHTML = filtrados.map(item => `
         <tr>
-          <td><span class="badge ${p.tipo === "Produto" ? "badge-purple" : "badge-primary"}">${esc(p.tipo || "Serviço")}</span></td>
-          <td>${esc(p.codigo || "—")}</td>
-          <td><strong>${esc(p.nome)}</strong></td>
-          <td><strong>${formatBRL(p.preco)}</strong></td>
-          <td>${p.tipo === "Produto" ? esc(p.estoque ?? 0) : "—"}</td>
-          <td><button class="btn btn-sm btn-rose" onclick="excluirProduto('${p.id}')">🗑️</button></td>
+          <td>
+            ${item.foto
+              ? `<img src="${esc(item.foto)}" alt="${esc(item.nome)}" style="width:44px; height:44px; object-fit:cover; border-radius:8px; border:1px solid var(--border);" onerror="this.style.display='none'" />`
+              : `<div style="width:44px; height:44px; border-radius:8px; background:var(--panel-2); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; font-size:18px;">${item.isProduto ? "📦" : "🛠️"}</div>`
+            }
+          </td>
+          <td><span class="badge ${item.isProduto ? "badge-purple" : "badge-primary"}">${esc(item.tipoLabel)}</span></td>
+          <td>${esc(item.codigo || "—")}</td>
+          <td>
+            <strong>${esc(item.nome)}</strong>
+            ${item.descricao ? `<br><span style="color:var(--muted); font-size:12px;">${esc(item.descricao)}</span>` : ""}
+          </td>
+          <td><strong class="text-emerald">${formatBRL(item.valor)}</strong></td>
+          <td>${item.isProduto ? esc(item.estoque) : "—"}</td>
+          <td>
+            <button class="badge ${item.ativo ? "badge-emerald" : "badge-amber"}" style="border:none; cursor:pointer;" title="Clique para ativar/ocultar na Loja" onclick="alternarAtivoProduto('${item.id}')">
+              ${item.ativo ? "✓ Ativo" : "⏸ Oculto"}
+            </button>
+          </td>
+          <td style="white-space:nowrap;">
+            <button class="btn btn-sm" title="Editar item" onclick="abrirModalProduto('${item.id}')">✏️</button>
+            <button class="btn btn-sm btn-rose" title="Excluir item" onclick="excluirProduto('${item.id}')">🗑️</button>
+          </td>
         </tr>
       `).join("");
     };
@@ -3179,6 +3407,7 @@
     function renderAll() {
       populateClientSelects();
       populateOsSelects();
+      populateCatalogoSelects();
       renderDashboard();
       renderOS();
       renderVisitas();
