@@ -42,7 +42,6 @@
     .animate-slide-up {
       animation: slideUp 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
-    /* Custom scrollbar */
     ::-webkit-scrollbar { width: 4px; height: 4px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
@@ -74,6 +73,12 @@
 
   <!-- MAIN CONTAINER -->
   <main class="max-w-lg mx-auto px-4 pt-4 space-y-4">
+
+    <!-- ALERTA DE DIAGNÓSTICO FIREBASE (SÓ APARECE SE HOUVER ERRO DE REGRA/REDE) -->
+    <div id="firebaseErroBanner" class="hidden rounded-2xl bg-rose-950/90 border border-rose-500/40 p-3.5 text-xs text-rose-200 space-y-1">
+      <p class="font-extrabold text-rose-300">⚠️ Falha na sincronização com o Firebase</p>
+      <p id="firebaseErroDetalhe" class="text-[11px] leading-relaxed"></p>
+    </div>
 
     <!-- PERIOD FILTER BAR -->
     <div class="flex items-center justify-between gap-2 bg-slate-900/90 p-1.5 rounded-xl border border-slate-800">
@@ -147,7 +152,7 @@
           </button>
         </div>
         <div id="listaUltimasSaidas" class="space-y-2.5">
-          <p class="text-xs text-slate-500 text-center py-4">Carregando movimentações...</p>
+          <p class="text-xs text-slate-500 text-center py-4">Sincronizando movimentações...</p>
         </div>
       </div>
     </section>
@@ -205,7 +210,7 @@
 
       <!-- LISTA COMPLETA DE MOVIMENTAÇÕES -->
       <div id="listaFinanceiroCompleta" class="space-y-2.5">
-        <p class="text-xs text-slate-500 text-center py-6">Carregando lançamentos...</p>
+        <p class="text-xs text-slate-500 text-center py-6">Sincronizando lançamentos...</p>
       </div>
     </section>
 
@@ -219,7 +224,7 @@
         <span id="badgeTotalOs" class="px-2.5 py-1 rounded-full text-xs font-bold bg-cyan-500/15 text-cyan-300">0 OS</span>
       </div>
       <div id="listaOsMobile" class="space-y-2.5">
-        <p class="text-xs text-slate-500 text-center py-6">Carregando Ordens de Serviço...</p>
+        <p class="text-xs text-slate-500 text-center py-6">Sincronizando Ordens de Serviço...</p>
       </div>
     </section>
 
@@ -233,7 +238,7 @@
         <span id="badgeTotalVisitas" class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-500/15 text-amber-300">0 Visitas</span>
       </div>
       <div id="listaVisitasMobile" class="space-y-2.5">
-        <p class="text-xs text-slate-500 text-center py-6">Carregando visitas...</p>
+        <p class="text-xs text-slate-500 text-center py-6">Sincronizando visitas...</p>
       </div>
     </section>
 
@@ -413,9 +418,9 @@
   <!-- FIREBASE SDK & APP LOGIC -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
-    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
     import {
-      getFirestore,
+      initializeFirestore,
       collection,
       doc,
       addDoc,
@@ -428,14 +433,17 @@
       apiKey: "AIzaSyBSQrG5bdCGC_6kUQxccgJxz2gtLiB2Kb4",
       authDomain: "sistema-os-1284b.firebaseapp.com",
       projectId: "sistema-os-1284b",
-      storageBucket: "sistema-os-1284b.appspot.com",
+      storageBucket: "sistema-os-1284b.firebasestorage.app",
       messagingSenderId: "1032102605721",
       appId: "1:1032102605721:web:7eba5fc6e4eb9fc17ad908"
     };
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
-    const db = getFirestore(app);
+    // Long-polling automático evita bloqueios de WebChannel em redes móveis e iframes do Google Sites
+    const db = initializeFirestore(app, {
+      experimentalAutoDetectLongPolling: true
+    });
 
     // Estado global reativo
     let listaFinanceiro = [];
@@ -485,17 +493,25 @@
       }`;
       el.classList.remove("hidden");
       clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => el.classList.add("hidden"), 3000);
+      window.__toastTimer = setTimeout(() => el.classList.add("hidden"), 3200);
     }
 
-    function setSyncStatus(online) {
+    function setSyncStatus(online, erroMsg = "") {
       const badge = document.getElementById("syncBadge");
+      const banner = document.getElementById("firebaseErroBanner");
+      const detalhe = document.getElementById("firebaseErroDetalhe");
+
       if (online) {
         badge.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30";
-        badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Online';
+        badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Sincronizado';
+        banner.classList.add("hidden");
       } else {
         badge.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30";
-        badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span>Offline';
+        badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span>Erro Sync';
+        if (erroMsg) {
+          detalhe.textContent = erroMsg;
+          banner.classList.remove("hidden");
+        }
       }
     }
 
@@ -503,7 +519,7 @@
     function normalizarMovimentacao(item) {
       const tipoRaw = (item.tipo || "").toLowerCase();
       const isSaida = tipoRaw === "saida" || tipoRaw === "saída" || tipoRaw === "despesa";
-      const dataMov = (item.data_mov || item.data || item.criado_em || "").slice(0, 10);
+      const dataMov = (item.data || item.data_mov || item.criado_em || "").slice(0, 10);
       return {
         ...item,
         _isSaida: isSaida,
@@ -513,7 +529,7 @@
         _categoriaNorm: item.categoria || (isSaida ? "Outras Despesas" : "Receita / OS"),
         _descricaoNorm: item.descricao || item.titulo || item.observacao || "Movimentação",
         _pagamentoNorm: item.forma_pagamento || item.pagamento || "",
-        _osNumNorm: item.os_num || ""
+        _osNumNorm: item.os_num || item.osNumero || ""
       };
     }
 
@@ -544,7 +560,6 @@
 
       const saldo = totalEntradas - totalSaidas;
 
-      // Atualiza cards Dashboard & Financeiro
       document.getElementById("dashEntradas").textContent = formatarMoeda(totalEntradas);
       document.getElementById("dashSaidas").textContent = formatarMoeda(totalSaidas);
       const dashSaldoEl = document.getElementById("dashSaldo");
@@ -557,7 +572,6 @@
       finSaldoEl.textContent = formatarMoeda(saldo);
       finSaldoEl.className = `text-xs sm:text-sm font-extrabold mt-1 ${saldo < 0 ? "text-rose-400" : "text-white"}`;
 
-      // Últimas 5 saídas no Dashboard (editáveis direto)
       const ultimasSaidas = movsNormalizadas.filter(m => m._isSaida).slice(0, 5);
       const containerUltimas = document.getElementById("listaUltimasSaidas");
       if (ultimasSaidas.length === 0) {
@@ -572,7 +586,6 @@
         containerUltimas.innerHTML = ultimasSaidas.map(renderCardMovimentacao).join("");
       }
 
-      // Lista completa aba Financeiro
       const termo = (document.getElementById("buscaFinanceiro")?.value || "").toLowerCase().trim();
       const filtradas = movsPeriodo.filter(m => {
         if (filtroTipo !== "todos" && m._tipoNorm !== filtroTipo) return false;
@@ -588,7 +601,6 @@
         containerFin.innerHTML = filtradas.map(renderCardMovimentacao).join("");
       }
 
-      // Renderiza OS e Visitas
       renderizarOS();
       renderizarVisitas();
     };
@@ -862,8 +874,8 @@
 
       const payload = {
         tipo: "saida",
-        data_mov: dataMov,
         data: dataMov,
+        data_mov: dataMov,
         categoria,
         descricao,
         valor: Number(valor.toFixed(2)),
@@ -886,7 +898,10 @@
         fecharModalSaida();
       } catch (err) {
         console.error("Erro ao salvar saída:", err);
-        mostrarToast("Erro ao salvar no Firebase. Verifique sua conexão.", true);
+        const msg = err?.code === "permission-denied"
+          ? "Permissão negada no Firestore (verifique as Regras no Console Firebase)."
+          : `Erro Firebase: ${err?.code || err?.message || "sem conexão"}`;
+        mostrarToast(msg, true);
       } finally {
         btn.disabled = false;
         btn.textContent = editId ? "Salvar Alterações" : "Salvar Saída";
@@ -911,39 +926,43 @@
       fecharModalSaida();
     };
 
-    // Inicializa Firebase Auth e Listeners em Tempo Real
-    function iniciarListeners() {
+    // Inicia listeners imediatamente sem travar no login anônimo
+    function iniciarSincronizacao() {
+      // Tenta autenticação anônima em segundo plano (não bloqueia o Firestore se estiver desativada ou em iframe)
+      signInAnonymously(auth).catch((err) => {
+        console.warn("Auth anônima ignorada (seguindo com acesso direto):", err?.code || err);
+      });
+
       onSnapshot(collection(db, "financeiro"), (snap) => {
         listaFinanceiro = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         setSyncStatus(true);
         renderizarTudo();
       }, (err) => {
         console.error("Erro listener financeiro:", err);
-        setSyncStatus(false);
+        const detalhe = err?.code === "permission-denied"
+          ? "O Firestore bloqueou a leitura (permission-denied). No Console Firebase → Firestore → Regras, deixe liberado ou ative Autenticação Anônima."
+          : `Código: ${err?.code || "desconhecido"} — ${err?.message || "verifique a internet"}`;
+        setSyncStatus(false, detalhe);
       });
 
-      onSnapshot(collection(db, "os"), (snap) => {
+      // Coleção oficial do sistema desktop: ordens_servico
+      onSnapshot(collection(db, "ordens_servico"), (snap) => {
         listaOS = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         atualizarSelectOS();
         renderizarTudo();
+      }, (err) => {
+        console.warn("Aviso ordens_servico:", err?.code);
       });
 
       onSnapshot(collection(db, "visitas"), (snap) => {
         listaVisitas = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         renderizarTudo();
+      }, (err) => {
+        console.warn("Aviso visitas:", err?.code);
       });
     }
 
-    onAuthStateChanged(auth, (user) => {
-      if (user) {
-        iniciarListeners();
-      } else {
-        signInAnonymously(auth).catch((err) => {
-          console.error("Erro autenticação anônima:", err);
-          setSyncStatus(false);
-        });
-      }
-    });
+    iniciarSincronizacao();
   </script>
 </body>
 </html>
