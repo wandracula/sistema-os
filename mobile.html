@@ -162,7 +162,7 @@
       <div class="flex items-center justify-between">
         <div>
           <h2 class="text-base font-extrabold text-white">Fluxo de Caixa</h2>
-          <p class="text-xs text-slate-400">Lance e edite saídas sincronizadas com o PC</p>
+          <p class="text-xs text-slate-400">OS, visitas concluídas e saídas sincronizadas</p>
         </div>
         <button type="button" onclick="abrirModalSaida()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-400 active:scale-95 text-white font-bold text-xs shadow-lg shadow-rose-500/25 transition">
           <span>+ Nova Saída</span>
@@ -202,7 +202,7 @@
         <input
           type="text"
           id="buscaFinanceiro"
-          placeholder="Buscar por descrição, categoria ou OS..."
+          placeholder="Buscar por descrição, categoria, visita ou OS..."
           oninput="renderizarTudo()"
           class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500"
         />
@@ -256,9 +256,12 @@
       <div class="flex items-center justify-between">
         <div>
           <h2 class="text-base font-extrabold text-white">Visitas Técnicas</h2>
-          <p id="subtituloPeriodoVisitas" class="text-xs text-slate-400">Exibindo: Este Mês</p>
+          <p id="subtituloPeriodoVisitas" class="text-xs text-slate-400">Exibindo: Este Mês • Toque na visita para ver Maps e WhatsApp</p>
         </div>
-        <span id="badgeTotalVisitas" class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-500/15 text-amber-300">0 Visitas</span>
+        <div class="text-right">
+          <span id="badgeTotalVisitas" class="inline-block px-2.5 py-1 rounded-full text-xs font-bold bg-amber-500/15 text-amber-300">0 Visitas</span>
+          <p id="resumoValorVisitasConcluidas" class="text-[11px] font-bold text-emerald-400 mt-1">Concluídas: R$ 0,00</p>
+        </div>
       </div>
       <div id="listaVisitasMobile" class="space-y-2.5">
         <p class="text-xs text-slate-500 text-center py-6">Sincronizando visitas...</p>
@@ -299,6 +302,137 @@
       </button>
     </div>
   </nav>
+
+  <!-- MODAL: DETALHES DA VISITA (ENDEREÇO GOOGLE MAPS, WHATSAPP & SINCRONIZAÇÃO DE VALOR) -->
+  <div id="modalVisitaDetalhe" class="modal-backdrop fixed inset-0 z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4" onclick="if(event.target===this) fecharModalVisita()">
+    <div class="animate-slide-up w-full max-w-lg bg-slate-900 border-t sm:border border-slate-700/80 rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl max-h-[92vh] overflow-y-auto space-y-4">
+      <div class="flex items-start justify-between pb-3 border-b border-slate-800">
+        <div>
+          <span id="detVisitaStatusBadge" class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-amber-500/20 text-amber-300">
+            Agendada
+          </span>
+          <h3 id="detVisitaCliente" class="text-lg font-extrabold text-white mt-1.5">Cliente</h3>
+          <p id="detVisitaDataHora" class="text-xs text-amber-400 font-semibold mt-0.5">📅 Data</p>
+        </div>
+        <button type="button" onclick="fecharModalVisita()" class="w-9 h-9 rounded-full bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center text-lg">
+          ✕
+        </button>
+      </div>
+
+      <!-- SERVIÇO / PROBLEMA RELATADO -->
+      <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3">
+        <p class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Atendimento / Descrição</p>
+        <p id="detVisitaProblema" class="text-xs text-slate-200 mt-1 leading-relaxed">-</p>
+      </div>
+
+      <!-- AÇÃO RÁPIDA 1: ENDEREÇO -> GOOGLE MAPS -->
+      <div class="space-y-1.5">
+        <p class="text-[11px] font-bold text-slate-300">📍 Endereço (Toque para abrir no Google Maps)</p>
+        <a
+          id="btnAbrirMapsVisita"
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="flex items-center justify-between gap-3 w-full p-3.5 rounded-2xl bg-blue-500/15 hover:bg-blue-500/25 active:scale-[0.99] border border-blue-500/35 text-left transition"
+        >
+          <div class="min-w-0 flex-1">
+            <p id="detVisitaEnderecoTexto" class="text-xs font-bold text-white break-words">Endereço não informado</p>
+            <p id="detVisitaMapsHint" class="text-[11px] text-blue-300 mt-0.5">Abrir rota no Google Maps →</p>
+          </div>
+          <span class="shrink-0 w-9 h-9 rounded-xl bg-blue-500 text-slate-950 flex items-center justify-center font-extrabold text-base shadow-md">
+            🗺️
+          </span>
+        </a>
+      </div>
+
+      <!-- AÇÃO RÁPIDA 2: WHATSAPP -> ABRIR CONVERSA -->
+      <div class="space-y-1.5">
+        <p class="text-[11px] font-bold text-slate-300">💬 WhatsApp do Cliente (Toque para conversar)</p>
+        <a
+          id="btnAbrirWhatsVisita"
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="flex items-center justify-between gap-3 w-full p-3.5 rounded-2xl bg-emerald-500/15 hover:bg-emerald-500/25 active:scale-[0.99] border border-emerald-500/35 text-left transition"
+        >
+          <div class="min-w-0 flex-1">
+            <p id="detVisitaWhatsTexto" class="text-xs font-bold text-white">WhatsApp não informado</p>
+            <p id="detVisitaWhatsHint" class="text-[11px] text-emerald-300 mt-0.5">Iniciar conversa no WhatsApp →</p>
+          </div>
+          <span class="shrink-0 w-9 h-9 rounded-xl bg-emerald-500 text-slate-950 flex items-center justify-center font-extrabold text-base shadow-md">
+            📱
+          </span>
+        </a>
+      </div>
+
+      <!-- FORMULÁRIO DE ATUALIZAÇÃO: VALOR + STATUS (SINCRONIZA COM CAIXA AO CONCLUIR) -->
+      <form id="formAtualizarVisita" onsubmit="salvarAtualizacaoVisita(event)" class="pt-2 border-t border-slate-800 space-y-3">
+        <input type="hidden" id="detVisitaId" value="" />
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="detVisitaValor" class="block text-xs font-semibold text-slate-300 mb-1">Valor da Visita (R$)</label>
+            <input
+              type="number"
+              id="detVisitaValor"
+              step="0.01"
+              min="0"
+              inputmode="decimal"
+              placeholder="0,00"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm font-extrabold text-emerald-400 placeholder-slate-600 focus:outline-none focus:border-emerald-500"
+            />
+          </div>
+
+          <div>
+            <label for="detVisitaStatusSelect" class="block text-xs font-semibold text-slate-300 mb-1">Status da Visita</label>
+            <select
+              id="detVisitaStatusSelect"
+              class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs font-bold text-white focus:outline-none focus:border-cyan-500"
+            >
+              <option value="Agendada">Agendada</option>
+              <option value="Em Deslocamento">Em Deslocamento</option>
+              <option value="Concluída">Concluída</option>
+              <option value="Cancelada">Cancelada</option>
+            </select>
+          </div>
+        </div>
+
+        <details class="rounded-xl bg-slate-950/60 border border-slate-800 px-3 py-2">
+          <summary class="text-[11px] font-semibold text-slate-400 cursor-pointer">Editar endereço ou WhatsApp desta visita</summary>
+          <div class="space-y-2.5 mt-2.5 pb-1">
+            <div>
+              <label for="detVisitaEnderecoInput" class="block text-[11px] text-slate-400 mb-1">Endereço completo</label>
+              <input
+                type="text"
+                id="detVisitaEnderecoInput"
+                oninput="atualizarLinksPreviewVisita()"
+                placeholder="Rua, número, bairro, cidade..."
+                class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-cyan-500"
+              />
+            </div>
+            <div>
+              <label for="detVisitaWhatsInput" class="block text-[11px] text-slate-400 mb-1">WhatsApp (com DDD)</label>
+              <input
+                type="tel"
+                id="detVisitaWhatsInput"
+                oninput="atualizarLinksPreviewVisita()"
+                placeholder="(84) 99999-9999"
+                class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-cyan-500"
+              />
+            </div>
+          </div>
+        </details>
+
+        <button
+          type="submit"
+          id="btnSalvarVisita"
+          class="w-full py-3 rounded-xl bg-cyan-500 hover:bg-cyan-400 active:scale-[0.99] text-slate-950 font-extrabold text-sm shadow-lg shadow-cyan-500/20 transition"
+        >
+          Salvar & Sincronizar Visita
+        </button>
+      </form>
+    </div>
+  </div>
 
   <!-- MODAL: CRIAR / EDITAR SAÍDA DE DINHEIRO -->
   <div id="modalSaida" class="modal-backdrop fixed inset-0 z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
@@ -477,6 +611,7 @@
     };
     let listaOS = [];
     let listaVisitas = [];
+    let listaClientes = [];
     let filtroPeriodo = "mes";
     let filtroTipo = "todos";
     let filtroStatusOS = "todas";
@@ -544,6 +679,32 @@
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#039;");
+    }
+
+    function buildGoogleMapsUrl(endereco, mapsUrlDireta = "") {
+      if (mapsUrlDireta && /^https?:\/\//i.test(mapsUrlDireta.trim())) {
+        return mapsUrlDireta.trim();
+      }
+      if (!endereco || !endereco.trim()) return "";
+      return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(endereco.trim())}`;
+    }
+
+    function buildWhatsAppUrl(telefoneRaw, clienteNome = "") {
+      if (!telefoneRaw) return "";
+      let digits = String(telefoneRaw).replace(/\D/g, "");
+      if (!digits) return "";
+      // Remove zero inicial de DDD (ex: 084...)
+      if (digits.startsWith("0") && digits.length >= 11) {
+        digits = digits.slice(1);
+      }
+      // Adiciona código do Brasil (55) se vier apenas DDD + número (10 ou 11 dígitos)
+      if (digits.length === 10 || digits.length === 11) {
+        digits = `55${digits}`;
+      }
+      const texto = clienteNome
+        ? `Olá ${clienteNome}, tudo bem? Aqui é da SMUNNA TECH sobre o seu atendimento.`
+        : "Olá, tudo bem? Aqui é da SMUNNA TECH.";
+      return `https://wa.me/${digits}?text=${encodeURIComponent(texto)}`;
     }
 
     function mostrarToast(msg, erro = false) {
@@ -647,20 +808,92 @@
       };
     }
 
+    function buscarClienteCadastrado(v, clienteNome) {
+      if (!listaClientes.length) return null;
+      const cid = v.cliente_id || v.clienteId || (v.cliente && typeof v.cliente === "object" ? v.cliente.id : "");
+      if (cid) {
+        const byId = listaClientes.find(c => c.id === cid);
+        if (byId) return byId;
+      }
+      const nomeBusca = (clienteNome || "").trim().toLowerCase();
+      if (nomeBusca && nomeBusca !== "cliente") {
+        return listaClientes.find(c => {
+          const cn = (c.nome || c.cliente_nome || c.nomeCliente || "").trim().toLowerCase();
+          return cn === nomeBusca;
+        }) || null;
+      }
+      return null;
+    }
+
     function normalizarVisita(v) {
       let cliente = "Cliente";
       if (typeof v.cliente_nome === "string" && v.cliente_nome.trim()) cliente = v.cliente_nome.trim();
       else if (typeof v.nomeCliente === "string" && v.nomeCliente.trim()) cliente = v.nomeCliente.trim();
+      else if (typeof v.nome_cliente === "string" && v.nome_cliente.trim()) cliente = v.nome_cliente.trim();
       else if (typeof v.cliente === "string" && v.cliente.trim()) cliente = v.cliente.trim();
       else if (v.cliente && typeof v.cliente === "object" && v.cliente.nome) cliente = String(v.cliente.nome);
+
+      const clienteObj = buscarClienteCadastrado(v, cliente);
 
       const dataRaw = v.data_visita || v.dataVisita || v.data || v.data_agendamento || v.dataAgendamento || v.agendamento || v.criado_em || "";
       const dataNorm = normalizarDataISO(dataRaw);
       const hora = v.hora || v.horario || "";
-      const obs = v.problema || v.descricao || v.servico || v.endereco || v.observacoes || "Atendimento externo";
+      const obs = v.problema || v.descricao || v.servico || v.observacoes || v.obs || "Atendimento externo";
       const status = v.status || v.situacao || "Agendada";
       const stLower = status.toLowerCase();
-      const isPendente = !stLower.includes("conclu") && !stLower.includes("realiz") && !stLower.includes("cancel");
+      const isConcluida = stLower.includes("conclu") || stLower.includes("realiz") || stLower.includes("finaliz");
+      const isCancelada = stLower.includes("cancel");
+      const isPendente = !isConcluida && !isCancelada;
+
+      // Valor da visita
+      const valor = parseValorBR(
+        v.valor ??
+        v.valor_visita ??
+        v.valorVisita ??
+        v.valor_total ??
+        v.valorTotal ??
+        v.valor_servico ??
+        v.valorServico ??
+        v.taxa ??
+        v.preco ??
+        v.total ??
+        0
+      );
+
+      // Endereço (na visita ou no cadastro do cliente)
+      let endereco =
+        v.endereco ||
+        v.endereco_completo ||
+        v.enderecoCompleto ||
+        v.local ||
+        (v.cliente && typeof v.cliente === "object" ? v.cliente.endereco : "") ||
+        "";
+
+      if (!endereco && (v.rua || v.logradouro || v.bairro || v.cidade)) {
+        endereco = [v.rua || v.logradouro, v.numero, v.bairro, v.cidade].filter(Boolean).join(", ");
+      }
+      if (!endereco && clienteObj) {
+        endereco =
+          clienteObj.endereco ||
+          clienteObj.endereco_completo ||
+          [clienteObj.rua || clienteObj.logradouro, clienteObj.numero, clienteObj.bairro, clienteObj.cidade].filter(Boolean).join(", ");
+      }
+
+      const mapsUrl = v.maps_url || v.mapsUrl || v.link_maps || v.linkMaps || (clienteObj ? (clienteObj.maps_url || clienteObj.link_maps || "") : "");
+
+      // WhatsApp / Telefone (na visita ou no cadastro do cliente)
+      let whatsapp =
+        v.whatsapp ||
+        v.telefone ||
+        v.celular ||
+        v.fone ||
+        v.contato ||
+        (v.cliente && typeof v.cliente === "object" ? (v.cliente.whatsapp || v.cliente.telefone || v.cliente.celular) : "") ||
+        "";
+
+      if (!whatsapp && clienteObj) {
+        whatsapp = clienteObj.whatsapp || clienteObj.telefone || clienteObj.celular || clienteObj.fone || "";
+      }
 
       return {
         ...v,
@@ -669,16 +902,57 @@
         _horaNorm: String(hora),
         _obsNorm: String(obs),
         _statusNorm: String(status),
-        _isPendente: isPendente
+        _isConcluida: isConcluida,
+        _isPendente: isPendente,
+        _valorNorm: valor,
+        _enderecoNorm: String(endereco || "").trim(),
+        _mapsUrlNorm: String(mapsUrl || "").trim(),
+        _whatsappNorm: String(whatsapp || "").trim()
       };
+    }
+
+    // Combina lançamentos de 'financeiro' com visitas já concluídas no sistema (sem duplicar)
+    function obterMovimentacoesConsolidadas() {
+      const movs = listaFinanceiro.map(normalizarMovimentacao);
+      const visitasConcluidas = listaVisitas.map(normalizarVisita).filter(v => v._isConcluida && v._valorNorm > 0);
+
+      for (const v of visitasConcluidas) {
+        const jaExisteNoFinanceiro = movs.some(m => {
+          if (m.visita_id && m.visita_id === v.id) return true;
+          if (!m._isSaida && Math.abs(m._valorNorm - v._valorNorm) < 0.01) {
+            const desc = m._descricaoNorm.toLowerCase();
+            const cli = v._clienteNorm.toLowerCase();
+            if (desc.includes("visita") && cli !== "cliente" && desc.includes(cli)) {
+              return true;
+            }
+          }
+          return false;
+        });
+
+        if (!jaExisteNoFinanceiro) {
+          movs.push({
+            id: `visita_sync_${v.id}`,
+            visita_id: v.id,
+            _isSaida: false,
+            _tipoNorm: "entrada",
+            _dataNorm: v._dataNorm || hojeISO(),
+            _valorNorm: v._valorNorm,
+            _categoriaNorm: "Visita Técnica",
+            _descricaoNorm: `Visita Técnica - ${v._clienteNorm}`,
+            _pagamentoNorm: v.forma_pagamento || v.pagamento || "",
+            _osNumNorm: v.os_num || "",
+            origem: "visita",
+            _virtualVisita: true
+          });
+        }
+      }
+
+      return movs.sort((a, b) => (b._dataNorm || "").localeCompare(a._dataNorm || ""));
     }
 
     // Renderização Geral
     window.renderizarTudo = function () {
-      const movsNormalizadas = listaFinanceiro
-        .map(normalizarMovimentacao)
-        .sort((a, b) => (b._dataNorm || "").localeCompare(a._dataNorm || ""));
-
+      const movsNormalizadas = obterMovimentacoesConsolidadas();
       const movsPeriodo = movsNormalizadas.filter(m => pertenceAoPeriodo(m._dataNorm));
 
       const totalEntradas = movsPeriodo
@@ -746,9 +1020,9 @@
         ? `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-cyan-500/15 text-cyan-300">OS #${escaparHTML(m._osNumNorm)}</span>`
         : "";
 
-      const badgeOrigem = m.origem === "mobile"
-        ? `<span class="text-[10px] text-slate-500">📱 Mobile</span>`
-        : `<span class="text-[10px] text-slate-500">💻 Sistema</span>`;
+      let badgeOrigem = `<span class="text-[10px] text-slate-500">💻 Sistema</span>`;
+      if (m.origem === "mobile") badgeOrigem = `<span class="text-[10px] text-slate-500">📱 Mobile</span>`;
+      else if (m.origem === "visita" || m.visita_id) badgeOrigem = `<span class="text-[10px] text-amber-400/90">📍 Visita Concluída</span>`;
 
       const botoesSaida = isSaida
         ? `
@@ -868,8 +1142,13 @@
       // Filtra estritamente pelo botão selecionado no topo: Hoje, Este Mês ou Tudo
       const visitasFiltradas = visitasNorm.filter(v => pertenceAoPeriodo(v._dataNorm));
 
-      document.getElementById("subtituloPeriodoVisitas").textContent = `Exibindo: ${labelPeriodoAtual()}`;
+      const totalConcluidasPeriodo = visitasFiltradas
+        .filter(v => v._isConcluida)
+        .reduce((acc, v) => acc + v._valorNorm, 0);
+
+      document.getElementById("subtituloPeriodoVisitas").textContent = `Exibindo: ${labelPeriodoAtual()} • Toque na visita para Maps/WhatsApp`;
       document.getElementById("badgeTotalVisitas").textContent = `${visitasFiltradas.length} ${visitasFiltradas.length === 1 ? "Visita" : "Visitas"}`;
+      document.getElementById("resumoValorVisitasConcluidas").textContent = `Concluídas: ${formatarMoeda(totalConcluidasPeriodo)}`;
 
       const container = document.getElementById("listaVisitasMobile");
       if (visitasFiltradas.length === 0) {
@@ -878,22 +1157,217 @@
       }
 
       container.innerHTML = visitasFiltradas.map(v => {
-        const badgeStyle = v._isPendente
-          ? "bg-amber-500/15 text-amber-300"
-          : "bg-emerald-500/15 text-emerald-300";
+        const badgeStyle = v._isConcluida
+          ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30"
+          : (v._isPendente ? "bg-amber-500/15 text-amber-300" : "bg-slate-700/40 text-slate-400");
+
+        const mapsUrl = buildGoogleMapsUrl(v._enderecoNorm, v._mapsUrlNorm);
+        const whatsUrl = buildWhatsAppUrl(v._whatsappNorm, v._clienteNorm);
 
         return `
-          <div class="glass-card rounded-xl p-3.5">
-            <div class="flex items-center justify-between">
+          <div onclick="abrirDetalheVisita('${escaparHTML(v.id)}')" class="glass-card rounded-xl p-3.5 active:scale-[0.99] transition cursor-pointer">
+            <div class="flex items-center justify-between gap-2">
               <span class="text-xs font-bold text-amber-400">📅 ${formatarDataBR(v._dataNorm)} ${v._horaNorm ? "• " + escaparHTML(v._horaNorm) : ""}</span>
               <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${badgeStyle}">${escaparHTML(v._statusNorm)}</span>
             </div>
-            <p class="text-sm font-bold text-white mt-1">${escaparHTML(v._clienteNorm)}</p>
-            <p class="text-xs text-slate-400 mt-0.5">${escaparHTML(v._obsNorm)}</p>
+
+            <div class="flex items-start justify-between gap-2 mt-1">
+              <div class="min-w-0 flex-1">
+                <p class="text-sm font-bold text-white truncate">${escaparHTML(v._clienteNorm)}</p>
+                <p class="text-xs text-slate-400 mt-0.5 line-clamp-2">${escaparHTML(v._obsNorm)}</p>
+              </div>
+              <div class="text-right shrink-0">
+                <p class="text-xs font-extrabold ${v._isConcluida ? "text-emerald-400" : "text-slate-300"}">
+                  ${formatarMoeda(v._valorNorm)}
+                </p>
+                ${v._isConcluida ? `<span class="text-[10px] text-emerald-400/80">✔ Sinc. Caixa</span>` : ""}
+              </div>
+            </div>
+
+            ${v._enderecoNorm ? `<p class="text-[11px] text-blue-300/90 mt-1.5 truncate">📍 ${escaparHTML(v._enderecoNorm)}</p>` : ""}
+
+            <div class="flex items-center justify-between gap-2 mt-2.5 pt-2 border-t border-slate-800/80">
+              <div class="flex items-center gap-1.5">
+                ${mapsUrl
+                  ? `<a href="${escaparHTML(mapsUrl)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-500/15 hover:bg-blue-500/25 text-blue-300 text-[11px] font-bold">🗺️ Maps</a>`
+                  : `<span class="text-[10px] text-slate-500">Sem endereço</span>`
+                }
+                ${whatsUrl
+                  ? `<a href="${escaparHTML(whatsUrl)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 text-[11px] font-bold">💬 WhatsApp</a>`
+                  : ""
+                }
+              </div>
+              <span class="text-[11px] font-semibold text-cyan-400">Detalhes →</span>
+            </div>
           </div>
         `;
       }).join("");
     }
+
+    // MODAL DETALHES DA VISITA (ENDEREÇO GOOGLE MAPS, WHATSAPP E SINCRONIZAÇÃO DE VALOR)
+    window.abrirDetalheVisita = function (id) {
+      const raw = listaVisitas.find(x => x.id === id);
+      if (!raw) {
+        mostrarToast("Visita não encontrada.", true);
+        return;
+      }
+      const v = normalizarVisita(raw);
+
+      document.getElementById("detVisitaId").value = v.id;
+      document.getElementById("detVisitaCliente").textContent = v._clienteNorm;
+      document.getElementById("detVisitaDataHora").textContent = `📅 ${formatarDataBR(v._dataNorm)}${v._horaNorm ? " • " + v._horaNorm : ""}`;
+      document.getElementById("detVisitaProblema").textContent = v._obsNorm;
+
+      const badge = document.getElementById("detVisitaStatusBadge");
+      badge.textContent = v._statusNorm;
+      badge.className = v._isConcluida
+        ? "inline-block px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
+        : "inline-block px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-amber-500/20 text-amber-300";
+
+      document.getElementById("detVisitaValor").value = v._valorNorm > 0 ? v._valorNorm.toFixed(2) : "";
+
+      const statusSelect = document.getElementById("detVisitaStatusSelect");
+      const existeOpt = Array.from(statusSelect.options).some(opt => opt.value.toLowerCase() === v._statusNorm.toLowerCase());
+      if (!existeOpt && v._statusNorm) {
+        const opt = document.createElement("option");
+        opt.value = v._statusNorm;
+        opt.textContent = v._statusNorm;
+        statusSelect.appendChild(opt);
+      }
+      const matchedOpt = Array.from(statusSelect.options).find(opt => opt.value.toLowerCase() === v._statusNorm.toLowerCase());
+      statusSelect.value = matchedOpt ? matchedOpt.value : "Agendada";
+
+      document.getElementById("detVisitaEnderecoInput").value = v._enderecoNorm;
+      document.getElementById("detVisitaWhatsInput").value = v._whatsappNorm;
+      window.__visitaAtualMapsDirect = v._mapsUrlNorm;
+
+      atualizarLinksPreviewVisita();
+
+      const modal = document.getElementById("modalVisitaDetalhe");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    };
+
+    window.atualizarLinksPreviewVisita = function () {
+      const clienteNome = document.getElementById("detVisitaCliente").textContent || "";
+      const endereco = document.getElementById("detVisitaEnderecoInput").value.trim();
+      const whats = document.getElementById("detVisitaWhatsInput").value.trim();
+
+      const btnMaps = document.getElementById("btnAbrirMapsVisita");
+      const textoMaps = document.getElementById("detVisitaEnderecoTexto");
+      const hintMaps = document.getElementById("detVisitaMapsHint");
+      const mapsUrl = buildGoogleMapsUrl(endereco, window.__visitaAtualMapsDirect || "");
+
+      if (mapsUrl) {
+        textoMaps.textContent = endereco || "Abrir localização salva no Maps";
+        hintMaps.textContent = "Toque para abrir rota no Google Maps →";
+        btnMaps.href = mapsUrl;
+        btnMaps.onclick = null;
+        btnMaps.classList.remove("opacity-50");
+      } else {
+        textoMaps.textContent = "Nenhum endereço cadastrado";
+        hintMaps.textContent = "Adicione o endereço abaixo para abrir no Google Maps";
+        btnMaps.href = "#";
+        btnMaps.onclick = (e) => {
+          e.preventDefault();
+          mostrarToast("Cadastre o endereço abaixo para abrir no Google Maps.", true);
+        };
+        btnMaps.classList.add("opacity-50");
+      }
+
+      const btnWhats = document.getElementById("btnAbrirWhatsVisita");
+      const textoWhats = document.getElementById("detVisitaWhatsTexto");
+      const hintWhats = document.getElementById("detVisitaWhatsHint");
+      const whatsUrl = buildWhatsAppUrl(whats, clienteNome);
+
+      if (whatsUrl) {
+        textoWhats.textContent = whats;
+        hintWhats.textContent = "Toque para abrir conversa no WhatsApp →";
+        btnWhats.href = whatsUrl;
+        btnWhats.onclick = null;
+        btnWhats.classList.remove("opacity-50");
+      } else {
+        textoWhats.textContent = "Nenhum WhatsApp cadastrado";
+        hintWhats.textContent = "Adicione o telefone com DDD abaixo para chamar no WhatsApp";
+        btnWhats.href = "#";
+        btnWhats.onclick = (e) => {
+          e.preventDefault();
+          mostrarToast("Cadastre o WhatsApp abaixo para iniciar a conversa.", true);
+        };
+        btnWhats.classList.add("opacity-50");
+      }
+    };
+
+    window.fecharModalVisita = function () {
+      const modal = document.getElementById("modalVisitaDetalhe");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    };
+
+    window.salvarAtualizacaoVisita = async function (event) {
+      event.preventDefault();
+      const id = document.getElementById("detVisitaId").value.trim();
+      if (!id) return;
+
+      const raw = listaVisitas.find(x => x.id === id);
+      const vAtual = raw ? normalizarVisita(raw) : { _clienteNorm: "Cliente", _dataNorm: hojeISO() };
+
+      const btn = document.getElementById("btnSalvarVisita");
+      const valor = parseValorBR(document.getElementById("detVisitaValor").value);
+      const novoStatus = document.getElementById("detVisitaStatusSelect").value;
+      const endereco = document.getElementById("detVisitaEnderecoInput").value.trim();
+      const whatsapp = document.getElementById("detVisitaWhatsInput").value.trim();
+
+      btn.disabled = true;
+      btn.textContent = "Sincronizando...";
+
+      try {
+        await updateDoc(doc(db, "visitas", id), {
+          status: novoStatus,
+          valor: Number(valor.toFixed(2)),
+          valor_visita: Number(valor.toFixed(2)),
+          endereco,
+          whatsapp,
+          telefone: whatsapp,
+          atualizado_em: new Date().toISOString()
+        });
+
+        // Se a visita foi concluída com valor > 0, garante sincronização direta na coleção 'financeiro'
+        const stLower = novoStatus.toLowerCase();
+        const isConcluida = stLower.includes("conclu") || stLower.includes("realiz") || stLower.includes("finaliz");
+
+        if (isConcluida && valor > 0) {
+          const finExistente = listaFinanceiro.find(f => f.visita_id === id);
+          const payloadFin = {
+            tipo: "entrada",
+            categoria: "Visita Técnica",
+            descricao: `Visita Técnica - ${vAtual._clienteNorm}`,
+            valor: Number(valor.toFixed(2)),
+            data: vAtual._dataNorm || hojeISO(),
+            data_mov: vAtual._dataNorm || hojeISO(),
+            visita_id: id,
+            origem: "mobile",
+            atualizado_em: new Date().toISOString()
+          };
+
+          if (finExistente) {
+            await updateDoc(doc(db, "financeiro", finExistente.id), payloadFin);
+          } else {
+            payloadFin.criado_em = new Date().toISOString();
+            await addDoc(collection(db, "financeiro"), payloadFin);
+          }
+        }
+
+        mostrarToast("✅ Visita atualizada e sincronizada!");
+        fecharModalVisita();
+      } catch (err) {
+        console.error("Erro ao atualizar visita:", err);
+        mostrarToast("Erro ao salvar visita no Firebase.", true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Salvar & Sincronizar Visita";
+      }
+    };
 
     function atualizarSelectOS() {
       const select = document.getElementById("saidaOsVinc");
@@ -1144,7 +1618,6 @@
         setSyncStatus(false, detalhe);
       });
 
-      // Sincroniza todas as coleções possíveis de OS utilizadas pelo sistema desktop
       ["os", "ordens_servico", "ordensServico", "ordens"].forEach((colName) => {
         onSnapshot(collection(db, colName), (snap) => {
           osPorColecao[colName] = snap.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -1159,6 +1632,13 @@
         renderizarTudo();
       }, (err) => {
         console.warn("Aviso visitas:", err?.code);
+      });
+
+      onSnapshot(collection(db, "clientes"), (snap) => {
+        listaClientes = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderizarTudo();
+      }, (err) => {
+        console.warn("Aviso clientes:", err?.code);
       });
     }
 
