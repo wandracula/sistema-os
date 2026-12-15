@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0b1120" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>SMUNNA TECH • Painel Mobile</title>
+  <title>SMUNNA TECH • Mobile</title>
   <style>
     :root {
       --bg: #0b1120;
@@ -85,92 +85,81 @@
       color: var(--primary);
     }
 
-    .sync-status {
+    .live-indicator {
       font-size: 11px;
       color: var(--muted);
       margin-top: 2px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .header-actions {
       display: flex;
       align-items: center;
       gap: 6px;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--amber);
+      display: inline-block;
       flex-shrink: 0;
     }
 
-    .icon-btn {
+    .live-dot.online {
+      background: var(--emerald);
+      box-shadow: 0 0 8px rgba(16, 185, 129, 0.6);
+    }
+
+    .live-dot.offline {
+      background: var(--rose);
+    }
+
+    .pc-link {
       background: var(--surface);
       border: 1px solid var(--border);
       color: var(--text);
-      height: 36px;
-      padding: 0 10px;
+      height: 34px;
+      padding: 0 12px;
       border-radius: 10px;
       font-size: 12px;
       font-weight: 600;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      cursor: pointer;
       text-decoration: none;
+      flex-shrink: 0;
     }
 
-    .icon-btn:active { transform: scale(0.97); }
-    .icon-btn.spinning svg { animation: spin 0.9s linear infinite; }
+    .pc-link:active {
+      transform: scale(0.97);
+    }
 
-    @keyframes spin { to { transform: rotate(360deg); } }
+    main {
+      padding: 16px;
+    }
 
-    main { padding: 16px; }
-
-    .alert-banner {
-      background: var(--amber-bg);
-      border: 1px solid rgba(245, 158, 11, 0.35);
-      color: #fde68a;
-      border-radius: 14px;
-      padding: 12px 14px;
-      font-size: 12.5px;
-      margin-bottom: 14px;
+    .section {
       display: none;
-      flex-direction: column;
-      gap: 8px;
+      animation: fadeIn 0.18s ease;
     }
 
-    .alert-banner.error {
-      background: var(--rose-bg);
-      border-color: rgba(244, 63, 94, 0.35);
-      color: #fecdd3;
+    .section.active {
+      display: block;
     }
-
-    .alert-banner.visible { display: flex; }
-
-    .alert-actions {
-      display: flex;
-      gap: 8px;
-    }
-
-    .alert-btn {
-      background: rgba(255, 255, 255, 0.12);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      color: #fff;
-      padding: 6px 10px;
-      border-radius: 8px;
-      font-size: 11.5px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .section { display: none; animation: fadeIn 0.18s ease; }
-    .section.active { display: block; }
 
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(4px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
-    .section-title { font-size: 17px; font-weight: 700; margin-bottom: 4px; }
-    .section-sub { font-size: 12.5px; color: var(--muted); margin-bottom: 14px; }
+    .section-title {
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .section-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
 
     .kpi-grid {
       display: grid;
@@ -186,9 +175,24 @@
       padding: 14px;
     }
 
-    .kpi-label { font-size: 11.5px; color: var(--muted); margin-bottom: 6px; font-weight: 500; }
-    .kpi-value { font-size: 19px; font-weight: 800; letter-spacing: -0.3px; }
-    .kpi-foot { font-size: 11px; margin-top: 4px; color: var(--muted); }
+    .kpi-label {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+
+    .kpi-value {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+    }
+
+    .kpi-foot {
+      font-size: 11px;
+      margin-top: 4px;
+      color: var(--muted);
+    }
 
     .text-emerald { color: var(--emerald); }
     .text-amber { color: var(--amber); }
@@ -210,7 +214,10 @@
       margin-bottom: 10px;
     }
 
-    .card-title { font-size: 13.5px; font-weight: 700; }
+    .card-title {
+      font-size: 13.5px;
+      font-weight: 700;
+    }
 
     .progress-track {
       width: 100%;
@@ -255,7 +262,10 @@
       margin-bottom: 6px;
     }
 
-    .visit-client { font-size: 15px; font-weight: 700; }
+    .visit-client {
+      font-size: 15px;
+      font-weight: 700;
+    }
 
     .pill {
       font-size: 11px;
@@ -287,7 +297,11 @@
       margin-bottom: 10px;
     }
 
-    .visit-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .visit-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
 
     .action-chip {
       flex: 1;
@@ -352,8 +366,17 @@
       padding: 10px;
     }
 
-    .fin-box span { display: block; font-size: 10.5px; color: var(--muted); margin-bottom: 3px; }
-    .fin-box strong { font-size: 13.5px; font-weight: 800; }
+    .fin-box span {
+      display: block;
+      font-size: 10.5px;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+
+    .fin-box strong {
+      font-size: 13.5px;
+      font-weight: 800;
+    }
 
     .tx-item {
       background: var(--surface);
@@ -368,9 +391,26 @@
     }
 
     .tx-info { min-width: 0; }
-    .tx-title { font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .tx-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
-    .tx-amount { font-size: 14px; font-weight: 800; white-space: nowrap; }
+
+    .tx-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tx-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .tx-amount {
+      font-size: 14px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
 
     .empty-state {
       text-align: center;
@@ -419,7 +459,10 @@
       position: relative;
     }
 
-    .nav-btn.active { color: var(--primary); background: rgba(56, 189, 248, 0.12); }
+    .nav-btn.active {
+      color: var(--primary);
+      background: rgba(56, 189, 248, 0.12);
+    }
 
     .nav-badge {
       position: absolute;
@@ -437,76 +480,6 @@
       align-items: center;
       justify-content: center;
     }
-
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.76);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 60;
-    }
-
-    .modal-backdrop.open { display: flex; }
-
-    .modal {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px;
-      width: 100%;
-      max-width: 420px;
-      max-height: 90vh;
-      overflow-y: auto;
-    }
-
-    .modal h3 { font-size: 15px; margin-bottom: 6px; }
-    .modal p { font-size: 12px; color: var(--muted); margin-bottom: 12px; }
-
-    .field { margin-bottom: 10px; }
-    .field label { display: block; font-size: 11.5px; color: var(--muted); margin-bottom: 4px; }
-    .field input {
-      width: 100%;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 10px;
-      border-radius: 10px;
-      font-size: 13px;
-    }
-
-    .divider {
-      border-top: 1px solid var(--border);
-      margin: 14px 0;
-      padding-top: 12px;
-    }
-
-    .modal-actions { display: flex; gap: 8px; margin-top: 12px; }
-
-    .btn-primary {
-      flex: 1;
-      background: var(--primary);
-      color: #06101f;
-      border: none;
-      padding: 10px;
-      border-radius: 10px;
-      font-weight: 700;
-      font-size: 13px;
-      cursor: pointer;
-    }
-
-    .btn-secondary {
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 10px 14px;
-      border-radius: 10px;
-      font-weight: 600;
-      font-size: 13px;
-      cursor: pointer;
-    }
   </style>
 </head>
 <body>
@@ -516,37 +489,19 @@
         <div class="brand-title">
           SMUNNA TECH <span class="brand-badge">Mobile</span>
         </div>
-        <div class="sync-status" id="syncStatus">Verificando dados...</div>
+        <div class="live-indicator">
+          <span class="live-dot" id="liveDot"></span>
+          <span id="liveText">Conectando ao Firebase...</span>
+        </div>
       </div>
-      <div class="header-actions">
-        <button class="icon-btn" id="btnSync" title="Sincronizar agora">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
-            <path d="M21 12a9 9 0 0 1-15 6.7L3 16" />
-            <path d="M3 12a9 9 0 0 1 15-6.7L21 8" />
-            <path d="M3 21v-5h5" />
-            <path d="M21 3v5h-5" />
-          </svg>
-          Sync
-        </button>
-        <button class="icon-btn" id="btnConfig" title="Configurar Supabase ou Importar JSON">☁️</button>
-        <a class="icon-btn" href="index.html" title="Abrir Sistema Completo">PC</a>
-      </div>
+      <a class="pc-link" href="index.html" title="Abrir Sistema Completo">PC</a>
     </header>
 
     <main>
-      <!-- Banner de Diagnóstico de Sincronização -->
-      <div class="alert-banner" id="diagBanner">
-        <div id="diagText"></div>
-        <div class="alert-actions">
-          <button class="alert-btn" onclick="openModal()">Configurar Nuvem / JSON</button>
-          <button class="alert-btn" onclick="syncFromSupabase(false)">Tentar Novamente</button>
-        </div>
-      </div>
-
       <!-- ABA 1: VISÃO GERAL -->
       <section id="sec-overview" class="section active">
         <h1 class="section-title">Visão Geral</h1>
-        <p class="section-sub">Resumo rápido para acompanhamento no celular</p>
+        <p class="section-sub">Acompanhamento em tempo real</p>
 
         <div class="kpi-grid">
           <div class="kpi-card">
@@ -588,7 +543,7 @@
         <div class="card">
           <div class="card-header">
             <span class="card-title">Próxima Visita Agendada</span>
-            <button class="chip-btn" onclick="switchTab('visits')">Ver todas</button>
+            <button class="chip-btn" data-go-tab="visits">Ver todas</button>
           </div>
           <div id="nextVisitPreview" style="font-size: 13px; color: var(--muted);">
             Nenhuma visita pendente.
@@ -614,7 +569,7 @@
       <!-- ABA 3: FINANCEIRO -->
       <section id="sec-finance" class="section">
         <h1 class="section-title">Financeiro</h1>
-        <p class="section-sub">Modo somente leitura para acompanhamento</p>
+        <p class="section-sub">Somente acompanhamento</p>
 
         <div class="filter-row" id="finPeriodFilters">
           <button class="chip-btn active" data-period="mes">Este Mês</button>
@@ -650,7 +605,7 @@
 
   <nav class="bottom-nav">
     <div class="nav-inner">
-      <button class="nav-btn active" data-tab="overview" onclick="switchTab('overview')">
+      <button class="nav-btn active" data-tab="overview">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <rect x="3" y="3" width="7" height="7" rx="1.5" />
           <rect x="14" y="3" width="7" height="7" rx="1.5" />
@@ -660,7 +615,7 @@
         Visão Geral
       </button>
 
-      <button class="nav-btn" data-tab="visits" onclick="switchTab('visits')">
+      <button class="nav-btn" data-tab="visits">
         <span class="nav-badge" id="navVisitCount" style="display:none;">0</span>
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
@@ -669,7 +624,7 @@
         Visitas
       </button>
 
-      <button class="nav-btn" data-tab="finance" onclick="switchTab('finance')">
+      <button class="nav-btn" data-tab="finance">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <line x1="12" y1="1" x2="12" y2="23" />
           <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
@@ -679,75 +634,65 @@
     </div>
   </nav>
 
-  <!-- Modal Configuração Supabase + Importação JSON -->
-  <div class="modal-backdrop" id="cfgModal">
-    <div class="modal">
-      <h3>Conectar Dados no Celular</h3>
-      <p>Cole a mesma <strong>Project URL</strong> e <strong>Anon Key</strong> do Supabase usadas no seu PC (tabela <code>smunna_tech_sync</code>, ID <code>default_workspace</code>).</p>
-      <div class="field">
-        <label>Supabase Project URL</label>
-        <input type="url" id="inpSupaUrl" placeholder="https://xxxxx.supabase.co" />
-      </div>
-      <div class="field">
-        <label>Supabase Anon Public Key</label>
-        <input type="text" id="inpSupaKey" placeholder="eyJhbGciOi..." />
-      </div>
-      <div class="field">
-        <label>Workspace ID (padrão: default_workspace)</label>
-        <input type="text" id="inpWorkspaceId" value="default_workspace" />
-      </div>
-      <div class="modal-actions">
-        <button class="btn-secondary" onclick="closeModal()">Fechar</button>
-        <button class="btn-primary" onclick="saveSupaConfig()">Salvar e Sincronizar</button>
-      </div>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getFirestore, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
-      <div class="divider">
-        <h3>Ou importar arquivo de Backup (.json)</h3>
-        <p>Se preferir carregar imediatamente sem configurar nuvem, selecione o backup exportado do sistema principal.</p>
-        <input type="file" id="inpJsonFile" accept=".json,application/json" style="font-size:12px; color:var(--muted);" />
-      </div>
-    </div>
-  </div>
+    const firebaseConfig = {
+      apiKey: "AIzaSyBSQrG5bdCGC_6kUQxccgJxz2gtLiB2Kb4",
+      authDomain: "sistema-os-1284b.firebaseapp.com",
+      projectId: "sistema-os-1284b",
+      storageBucket: "sistema-os-1284b.firebasestorage.app",
+      messagingSenderId: "1032102605721",
+      appId: "1:1032102605721:web:7eba5fc6e4eb9fc17ad908"
+    };
 
-  <script>
-    const STORAGE_KEY = 'smunna_tech_sistema_v1';
-    const SUPA_CFG_KEY = 'smunna_tech_supabase_cfg_v1';
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    window.db = db;
+
+    const CACHE_KEY = "smunna_tech_mobile_cache_v1";
+    const LEGACY_LOCAL_KEY = "smunna_tech_sistema_v1";
     const MEI_LIMIT = 81000;
 
-    let appState = {
+    const appState = {
       visitas: [],
       financeiro: [],
       contratos: [],
       os: [],
-      clientes: []
+      ordens: []
     };
 
-    let visitFilter = 'todas';
-    let finPeriod = 'mes';
-    let finType = 'todos';
+    let visitFilter = "todas";
+    let finPeriod = "mes";
+    let finType = "todos";
 
     function formatBRL(val) {
       const num = Number(val) || 0;
-      return num.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+      return num.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
     }
 
     function normalizeText(str) {
-      return String(str || '')
+      return String(str || "")
         .toLowerCase()
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
         .trim();
     }
 
     function parseLocalDate(raw) {
       if (!raw) return null;
+      if (typeof raw === "object" && typeof raw.toDate === "function") {
+        const dt = raw.toDate();
+        return new Date(dt.getFullYear(), dt.getMonth(), dt.getDate());
+      }
       const str = String(raw).trim();
       if (/^\d{4}-\d{2}-\d{2}/.test(str)) {
-        const [y, m, d] = str.slice(0, 10).split('-').map(Number);
+        const [y, m, d] = str.slice(0, 10).split("-").map(Number);
         return new Date(y, m - 1, d);
       }
       if (/^\d{2}\/\d{2}\/\d{4}/.test(str)) {
-        const [d, m, y] = str.slice(0, 10).split('/').map(Number);
+        const [d, m, y] = str.slice(0, 10).split("/").map(Number);
         return new Date(y, m - 1, d);
       }
       const dt = new Date(str);
@@ -756,8 +701,8 @@
 
     function formatDateBR(raw) {
       const dt = parseLocalDate(raw);
-      if (!dt) return raw || 'Sem data';
-      return dt.toLocaleDateString('pt-BR');
+      if (!dt) return raw || "Sem data";
+      return dt.toLocaleDateString("pt-BR");
     }
 
     function getTodayMidnight() {
@@ -768,179 +713,72 @@
     function isVisitaPendente(v) {
       if (!v) return false;
       if (v.concluida === true || v.cancelada === true) return false;
-      const st = normalizeText(v.status || 'pendente');
-      const doneStates = ['concluida', 'concluido', 'finalizada', 'finalizado', 'realizada', 'realizado', 'cancelada', 'cancelado'];
+      const st = normalizeText(v.status || "pendente");
+      const doneStates = ["concluida", "concluido", "finalizada", "finalizado", "realizada", "realizado", "cancelada", "cancelado"];
       return !doneStates.includes(st);
     }
 
     function classifyVisitDate(v) {
       const dt = parseLocalDate(v.data || v.dataVisita || v.date);
-      if (!dt) return 'proximas';
+      if (!dt) return "proximas";
       const today = getTodayMidnight();
-      if (dt.getTime() === today.getTime()) return 'hoje';
-      if (dt.getTime() < today.getTime()) return 'atrasadas';
-      return 'proximas';
+      if (dt.getTime() === today.getTime()) return "hoje";
+      if (dt.getTime() < today.getTime()) return "atrasadas";
+      return "proximas";
     }
 
     function isEntrada(tx) {
-      const t = normalizeText(tx.tipo || tx.type || tx.natureza || '');
-      return ['entrada', 'receita', 'credito', 'gain', 'in'].includes(t);
+      const t = normalizeText(tx.tipo || tx.type || tx.natureza || "");
+      return ["entrada", "receita", "credito", "gain", "in"].includes(t);
     }
 
-    function showDiag(msg, isError = false) {
-      const banner = document.getElementById('diagBanner');
-      const text = document.getElementById('diagText');
-      if (!msg) {
-        banner.classList.remove('visible', 'error');
-        return;
-      }
-      text.innerHTML = msg;
-      banner.classList.add('visible');
-      banner.classList.toggle('error', isError);
+    function escapeHTML(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
     }
 
-    function extractArraysFromObject(obj) {
-      if (!obj || typeof obj !== 'object') return null;
-      const visitas = obj.visitas || obj.agendamentos || obj.visitasTecnicas || [];
-      const financeiro = obj.financeiro || obj.lancamentos || obj.movimentacoes || [];
-      const contratos = obj.contratos || obj.contratosMensais || [];
-      const os = obj.os || obj.ordens || obj.ordensServico || [];
-      const clientes = obj.clientes || [];
-      return {
-        visitas: Array.isArray(visitas) ? visitas : [],
-        financeiro: Array.isArray(financeiro) ? financeiro : [],
-        contratos: Array.isArray(contratos) ? contratos : [],
-        os: Array.isArray(os) ? os : [],
-        clientes: Array.isArray(clientes) ? clientes : []
-      };
+    function setConnectionState(state, label) {
+      const dot = document.getElementById("liveDot");
+      const text = document.getElementById("liveText");
+      dot.className = `live-dot ${state}`;
+      text.textContent = label;
     }
 
-    function loadFromLocalStorage() {
+    function loadInitialCache() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          const extracted = extractArraysFromObject(parsed);
-          if (extracted) {
-            appState = extracted;
-            setStatus(`Local: ${appState.visitas.length} visita(s) • ${appState.financeiro.length} lanç.`);
-            return true;
-          }
-        }
-      } catch (e) {
-        setStatus('Erro ao ler dados locais');
-      }
-      setStatus('Sem dados locais no aparelho');
-      return false;
+        const cached = localStorage.getItem(CACHE_KEY) || localStorage.getItem(LEGACY_LOCAL_KEY);
+        if (!cached) return;
+        const parsed = JSON.parse(cached);
+        if (Array.isArray(parsed.visitas)) appState.visitas = parsed.visitas;
+        if (Array.isArray(parsed.financeiro)) appState.financeiro = parsed.financeiro;
+        if (Array.isArray(parsed.contratos)) appState.contratos = parsed.contratos;
+        if (Array.isArray(parsed.os)) appState.os = parsed.os;
+      } catch {}
     }
 
-    function getSupaConfig() {
+    function saveCache() {
       try {
-        const raw = localStorage.getItem(SUPA_CFG_KEY);
-        if (!raw) return null;
-        const cfg = JSON.parse(raw);
-        const url = (cfg.url || cfg.supabaseUrl || cfg.projectUrl || '').replace(/\/+$/, '');
-        const key = cfg.anonKey || cfg.supabaseKey || cfg.key || '';
-        const workspaceId = cfg.workspaceId || cfg.id || 'default_workspace';
-        return (url && key) ? { url, key, workspaceId } : null;
-      } catch {
-        return null;
-      }
-    }
-
-    async function syncFromSupabase(silent = false) {
-      const cfg = getSupaConfig();
-      if (!cfg) {
-        showDiag(
-          '<strong>Nuvem não configurada neste celular:</strong> toque em <b>Configurar Nuvem / JSON</b> e cole a URL e a Anon Key do Supabase (ou importe o arquivo JSON de backup).',
-          false
-        );
-        if (!silent) openModal();
-        return;
-      }
-
-      const btn = document.getElementById('btnSync');
-      btn.classList.add('spinning');
-      setStatus('Buscando no Supabase...');
-
-      const headers = {
-        apikey: cfg.key,
-        Authorization: `Bearer ${cfg.key}`,
-        Accept: 'application/json'
-      };
-
-      try {
-        // 1. Busca exata pelo workspaceId (padrão: default_workspace)
-        let res = await fetch(
-          `${cfg.url}/rest/v1/smunna_tech_sync?id=eq.${encodeURIComponent(cfg.workspaceId)}&select=*`,
-          { headers }
-        );
-
-        if (!res.ok) {
-          const errText = await res.text();
-          throw new Error(`HTTP ${res.status}: ${errText.slice(0, 120)}`);
-        }
-
-        let rows = await res.json();
-
-        // 2. Fallback: se não achou esse ID, busca qualquer registro mais recente na tabela
-        if (!Array.isArray(rows) || rows.length === 0) {
-          const resAll = await fetch(
-            `${cfg.url}/rest/v1/smunna_tech_sync?select=*&order=updated_at.desc&limit=5`,
-            { headers }
-          );
-          if (resAll.ok) {
-            rows = await resAll.json();
-          }
-        }
-
-        if (!Array.isArray(rows) || rows.length === 0) {
-          setStatus('Tabela vazia no Supabase');
-          showDiag(
-            `<strong>Conectado ao Supabase, mas não há dados salvos na tabela <code>smunna_tech_sync</code>.</strong><br>Abra o <code>index.html</code> no seu PC e clique em sincronizar/enviar para a nuvem primeiro.`,
-            false
-          );
-          return;
-        }
-
-        const row = rows[0];
-        let payload = row.payload ?? row.data ?? row.estado ?? row.sistema ?? row.state ?? row;
-        if (typeof payload === 'string') {
-          payload = JSON.parse(payload);
-        }
-
-        const extracted = extractArraysFromObject(payload);
-        if (!extracted) {
-          throw new Error('Formato de payload inválido no registro.');
-        }
-
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-        appState = extracted;
-        renderAll();
-        showDiag(null);
-
-        const hora = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-        setStatus(`Sincronizado às ${hora} (${appState.visitas.length} visitas)`);
-      } catch (err) {
-        setStatus('Falha na sincronização');
-        showDiag(
-          `<strong>Não foi possível sincronizar com o Supabase:</strong><br>${escapeHTML(err.message)}`,
-          true
-        );
-      } finally {
-        btn.classList.remove('spinning');
-      }
-    }
-
-    function setStatus(msg) {
-      document.getElementById('syncStatus').textContent = msg;
+        localStorage.setItem(CACHE_KEY, JSON.stringify({
+          visitas: appState.visitas,
+          financeiro: appState.financeiro,
+          contratos: appState.contratos,
+          os: appState.os.length ? appState.os : appState.ordens
+        }));
+      } catch {}
     }
 
     function getPendingVisitsSorted() {
       const orderWeight = { atrasadas: 0, hoje: 1, proximas: 2 };
       return appState.visitas
         .filter(isVisitaPendente)
-        .map(v => ({ ...v, _bucket: classifyVisitDate(v), _dt: parseLocalDate(v.data || v.dataVisita || v.date) }))
+        .map(v => ({
+          ...v,
+          _bucket: classifyVisitDate(v),
+          _dt: parseLocalDate(v.data || v.dataVisita || v.date)
+        }))
         .sort((a, b) => {
           if (orderWeight[a._bucket] !== orderWeight[b._bucket]) {
             return orderWeight[a._bucket] - orderWeight[b._bucket];
@@ -948,27 +786,27 @@
           if (a._dt && b._dt && a._dt.getTime() !== b._dt.getTime()) {
             return a._dt - b._dt;
           }
-          return String(a.hora || a.horario || '').localeCompare(String(b.hora || b.horario || ''));
+          return String(a.hora || a.horario || "").localeCompare(String(b.hora || b.horario || ""));
         });
     }
 
     function renderOverview() {
       const pending = getPendingVisitsSorted();
-      const hojeCount = pending.filter(v => v._bucket === 'hoje').length;
-      const atrasadasCount = pending.filter(v => v._bucket === 'atrasadas').length;
+      const hojeCount = pending.filter(v => v._bucket === "hoje").length;
+      const atrasadasCount = pending.filter(v => v._bucket === "atrasadas").length;
 
-      document.getElementById('kpiVisitas').textContent = pending.length;
-      document.getElementById('kpiVisitasHoje').textContent =
+      document.getElementById("kpiVisitas").textContent = pending.length;
+      document.getElementById("kpiVisitasHoje").textContent =
         atrasadasCount > 0
           ? `${hojeCount} hoje • ${atrasadasCount} atrasada(s)`
           : `${hojeCount} agendada(s) para hoje`;
 
-      const navBadge = document.getElementById('navVisitCount');
+      const navBadge = document.getElementById("navVisitCount");
       if (pending.length > 0) {
-        navBadge.style.display = 'inline-flex';
+        navBadge.style.display = "inline-flex";
         navBadge.textContent = pending.length;
       } else {
-        navBadge.style.display = 'none';
+        navBadge.style.display = "none";
       }
 
       const now = new Date();
@@ -994,35 +832,36 @@
       });
 
       const saldoMes = entradasMes - saidasMes;
-      const elSaldo = document.getElementById('kpiSaldoMes');
+      const elSaldo = document.getElementById("kpiSaldoMes");
       elSaldo.textContent = formatBRL(saldoMes);
-      elSaldo.className = `kpi-value ${saldoMes >= 0 ? 'text-emerald' : 'text-rose'}`;
+      elSaldo.className = `kpi-value ${saldoMes >= 0 ? "text-emerald" : "text-rose"}`;
 
-      const mesNome = now.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
-      document.getElementById('kpiMesNome').textContent = mesNome.charAt(0).toUpperCase() + mesNome.slice(1);
-      document.getElementById('kpiEntradasMes').textContent = formatBRL(entradasMes);
-      document.getElementById('kpiSaidasMes').textContent = `Saídas: ${formatBRL(saidasMes)}`;
+      const mesNome = now.toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+      document.getElementById("kpiMesNome").textContent = mesNome.charAt(0).toUpperCase() + mesNome.slice(1);
+      document.getElementById("kpiEntradasMes").textContent = formatBRL(entradasMes);
+      document.getElementById("kpiSaidasMes").textContent = `Saídas: ${formatBRL(saidasMes)}`;
 
-      const contratosAtivos = appState.contratos.filter(c => normalizeText(c.status || 'ativo') === 'ativo').length;
-      const osAbertas = appState.os.filter(o => !['concluida', 'finalizada', 'cancelada', 'entregue'].includes(normalizeText(o.status))).length;
+      const osList = appState.os.length ? appState.os : appState.ordens;
+      const contratosAtivos = appState.contratos.filter(c => normalizeText(c.status || "ativo") === "ativo").length;
+      const osAbertas = osList.filter(o => !["concluida", "finalizada", "cancelada", "entregue"].includes(normalizeText(o.status))).length;
 
-      document.getElementById('kpiContratos').textContent = `${contratosAtivos} contrato(s)`;
-      document.getElementById('kpiOsAbertas').textContent = `${osAbertas} OS em aberto`;
+      document.getElementById("kpiContratos").textContent = `${contratosAtivos} contrato(s)`;
+      document.getElementById("kpiOsAbertas").textContent = `${osAbertas} OS em aberto`;
 
       const pct = Math.min(100, (faturamentoAno / MEI_LIMIT) * 100);
-      document.getElementById('meiPercent').textContent = `${pct.toFixed(1)}%`;
-      document.getElementById('meiBar').style.width = `${pct}%`;
-      document.getElementById('meiAtual').textContent = `Acumulado: ${formatBRL(faturamentoAno)}`;
+      document.getElementById("meiPercent").textContent = `${pct.toFixed(1)}%`;
+      document.getElementById("meiBar").style.width = `${pct}%`;
+      document.getElementById("meiAtual").textContent = `Acumulado: ${formatBRL(faturamentoAno)}`;
 
-      const preview = document.getElementById('nextVisitPreview');
+      const preview = document.getElementById("nextVisitPreview");
       if (pending.length === 0) {
-        preview.innerHTML = 'Nenhuma visita pendente no momento.';
+        preview.innerHTML = "Nenhuma visita pendente no momento.";
       } else {
         const next = pending[0];
-        const cliente = next.cliente || next.clienteNome || next.nome || 'Cliente';
+        const cliente = next.cliente || next.clienteNome || next.nome || "Cliente";
         const dataStr = formatDateBR(next.data || next.dataVisita);
-        const horaStr = next.hora || next.horario ? ` às ${next.hora || next.horario}` : '';
-        const servico = next.servico || next.descricao || next.observacoes || 'Visita técnica';
+        const horaStr = next.hora || next.horario ? ` às ${next.hora || next.horario}` : "";
+        const servico = next.servico || next.descricao || next.observacoes || "Visita técnica";
         preview.innerHTML = `
           <div style="color: var(--text); font-weight: 700; margin-bottom: 4px;">${escapeHTML(cliente)}</div>
           <div style="margin-bottom: 4px;">📅 ${dataStr}${escapeHTML(horaStr)}</div>
@@ -1032,10 +871,10 @@
     }
 
     function renderVisits() {
-      const container = document.getElementById('visitsList');
+      const container = document.getElementById("visitsList");
       let list = getPendingVisitsSorted();
 
-      if (visitFilter !== 'todas') {
+      if (visitFilter !== "todas") {
         list = list.filter(v => v._bucket === visitFilter);
       }
 
@@ -1045,23 +884,23 @@
       }
 
       container.innerHTML = list.map(v => {
-        const cliente = v.cliente || v.clienteNome || v.nome || 'Cliente não informado';
+        const cliente = v.cliente || v.clienteNome || v.nome || "Cliente não informado";
         const dataStr = formatDateBR(v.data || v.dataVisita);
-        const horaStr = v.hora || v.horario ? ` • ${v.hora || v.horario}` : '';
-        const endereco = v.endereco || v.local || '';
-        const telefone = String(v.telefone || v.whatsapp || '').replace(/\D/g, '');
-        const servico = v.servico || v.descricao || v.observacoes || v.motivo || '';
+        const horaStr = v.hora || v.horario ? ` • ${v.hora || v.horario}` : "";
+        const endereco = v.endereco || v.local || "";
+        const telefone = String(v.telefone || v.whatsapp || "").replace(/\D/g, "");
+        const servico = v.servico || v.descricao || v.observacoes || v.motivo || "";
         const valor = Number(v.valor || v.preco || 0);
 
         const badgeMap = {
-          hoje: ['Hoje', 'pill-today', 'today'],
-          atrasadas: ['Atrasada', 'pill-overdue', 'overdue'],
-          proximas: ['Agendada', 'pill-upcoming', '']
+          hoje: ["Hoje", "pill-today", "today"],
+          atrasadas: ["Atrasada", "pill-overdue", "overdue"],
+          proximas: ["Agendada", "pill-upcoming", ""]
         };
         const [badgeLabel, badgeClass, cardClass] = badgeMap[v._bucket];
 
-        const mapsUrl = endereco ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(endereco)}` : '';
-        const whatsUrl = telefone ? `https://wa.me/55${telefone}` : '';
+        const mapsUrl = endereco ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(endereco)}` : "";
+        const whatsUrl = telefone ? `https://wa.me/55${telefone}` : "";
 
         return `
           <div class="visit-card ${cardClass}">
@@ -1070,23 +909,23 @@
               <span class="pill ${badgeClass}">${badgeLabel}</span>
             </div>
             <div class="visit-meta">
-              <div>📅 ${dataStr}${escapeHTML(horaStr)} ${valor > 0 ? `• <strong>${formatBRL(valor)}</strong>` : ''}</div>
-              ${endereco ? `<div>📍 ${escapeHTML(endereco)}</div>` : ''}
+              <div>📅 ${dataStr}${escapeHTML(horaStr)} ${valor > 0 ? `• <strong>${formatBRL(valor)}</strong>` : ""}</div>
+              ${endereco ? `<div>📍 ${escapeHTML(endereco)}</div>` : ""}
             </div>
-            ${servico ? `<div class="visit-desc">${escapeHTML(servico)}</div>` : ''}
+            ${servico ? `<div class="visit-desc">${escapeHTML(servico)}</div>` : ""}
             ${(mapsUrl || whatsUrl) ? `
               <div class="visit-actions">
-                ${whatsUrl ? `<a class="action-chip whats" href="${whatsUrl}" target="_blank" rel="noopener">WhatsApp</a>` : ''}
-                ${mapsUrl ? `<a class="action-chip" href="${mapsUrl}" target="_blank" rel="noopener">Abrir Mapa</a>` : ''}
+                ${whatsUrl ? `<a class="action-chip whats" href="${whatsUrl}" target="_blank" rel="noopener">WhatsApp</a>` : ""}
+                ${mapsUrl ? `<a class="action-chip" href="${mapsUrl}" target="_blank" rel="noopener">Abrir Mapa</a>` : ""}
               </div>
-            ` : ''}
+            ` : ""}
           </div>
         `;
-      }).join('');
+      }).join("");
     }
 
     function renderFinance() {
-      const container = document.getElementById('financeList');
+      const container = document.getElementById("financeList");
       const now = new Date();
       const curMonth = now.getMonth();
       const curYear = now.getFullYear();
@@ -1095,11 +934,11 @@
       const prevYear = prevDate.getFullYear();
 
       const byPeriod = appState.financeiro.filter(tx => {
-        if (finPeriod === 'todos') return true;
+        if (finPeriod === "todos") return true;
         const dt = parseLocalDate(tx.data || tx.date);
         if (!dt) return false;
-        if (finPeriod === 'mes') return dt.getMonth() === curMonth && dt.getFullYear() === curYear;
-        if (finPeriod === 'anterior') return dt.getMonth() === prevMonth && dt.getFullYear() === prevYear;
+        if (finPeriod === "mes") return dt.getMonth() === curMonth && dt.getFullYear() === curYear;
+        if (finPeriod === "anterior") return dt.getMonth() === prevMonth && dt.getFullYear() === prevYear;
         return true;
       });
 
@@ -1112,16 +951,16 @@
       });
 
       const saldo = entradas - saidas;
-      document.getElementById('finEntradas').textContent = formatBRL(entradas);
-      document.getElementById('finSaidas').textContent = formatBRL(saidas);
-      const elSaldo = document.getElementById('finSaldo');
+      document.getElementById("finEntradas").textContent = formatBRL(entradas);
+      document.getElementById("finSaidas").textContent = formatBRL(saidas);
+      const elSaldo = document.getElementById("finSaldo");
       elSaldo.textContent = formatBRL(saldo);
-      elSaldo.className = saldo >= 0 ? 'text-emerald' : 'text-rose';
+      elSaldo.className = saldo >= 0 ? "text-emerald" : "text-rose";
 
       const filtered = byPeriod
         .filter(tx => {
-          if (finType === 'todos') return true;
-          return finType === 'entrada' ? isEntrada(tx) : !isEntrada(tx);
+          if (finType === "todos") return true;
+          return finType === "entrada" ? isEntrada(tx) : !isEntrada(tx);
         })
         .sort((a, b) => {
           const da = parseLocalDate(a.data || a.date);
@@ -1136,8 +975,8 @@
 
       container.innerHTML = filtered.map(tx => {
         const entrada = isEntrada(tx);
-        const titulo = tx.descricao || tx.titulo || tx.categoria || (entrada ? 'Receita' : 'Despesa');
-        const cliente = tx.cliente || tx.clienteNome || '';
+        const titulo = tx.descricao || tx.titulo || tx.categoria || (entrada ? "Receita" : "Despesa");
+        const cliente = tx.cliente || tx.clienteNome || "";
         const dataStr = formatDateBR(tx.data || tx.date);
         const val = Number(tx.valor || tx.amount || 0);
 
@@ -1145,14 +984,14 @@
           <div class="tx-item">
             <div class="tx-info">
               <div class="tx-title">${escapeHTML(titulo)}</div>
-              <div class="tx-sub">${dataStr}${cliente ? ` • ${escapeHTML(cliente)}` : ''}</div>
+              <div class="tx-sub">${dataStr}${cliente ? ` • ${escapeHTML(cliente)}` : ""}</div>
             </div>
-            <div class="tx-amount ${entrada ? 'text-emerald' : 'text-rose'}">
-              ${entrada ? '+' : '-'} ${formatBRL(val)}
+            <div class="tx-amount ${entrada ? "text-emerald" : "text-rose"}">
+              ${entrada ? "+" : "-"} ${formatBRL(val)}
             </div>
           </div>
         `;
-      }).join('');
+      }).join("");
     }
 
     function renderAll() {
@@ -1162,109 +1001,76 @@
     }
 
     function switchTab(tab) {
-      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-
-      document.getElementById(`sec-${tab}`).classList.add('active');
-      document.querySelector(`.nav-btn[data-tab="${tab}"]`).classList.add('active');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById(`sec-${tab}`).classList.add("active");
+      document.querySelector(`.nav-btn[data-tab="${tab}"]`).classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    function escapeHTML(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    function openModal() {
-      const cfg = getSupaConfig();
-      if (cfg) {
-        document.getElementById('inpSupaUrl').value = cfg.url;
-        document.getElementById('inpSupaKey').value = cfg.key;
-        document.getElementById('inpWorkspaceId').value = cfg.workspaceId || 'default_workspace';
-      }
-      document.getElementById('cfgModal').classList.add('open');
-    }
-
-    function closeModal() {
-      document.getElementById('cfgModal').classList.remove('open');
-    }
-
-    function saveSupaConfig() {
-      const url = document.getElementById('inpSupaUrl').value.trim().replace(/\/+$/, '');
-      const key = document.getElementById('inpSupaKey').value.trim();
-      const workspaceId = document.getElementById('inpWorkspaceId').value.trim() || 'default_workspace';
-      if (!url || !key) return;
-      localStorage.setItem(SUPA_CFG_KEY, JSON.stringify({ url, anonKey: key, workspaceId }));
-      closeModal();
-      syncFromSupabase(false);
-    }
-
-    document.getElementById('inpJsonFile').addEventListener('change', e => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = ev => {
-        try {
-          const parsed = JSON.parse(ev.target.result);
-          const payload = parsed.payload || parsed.data || parsed;
-          const extracted = extractArraysFromObject(payload);
-          if (!extracted) throw new Error('JSON inválido');
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-          appState = extracted;
-          renderAll();
-          showDiag(null);
-          setStatus(`Backup importado (${appState.visitas.length} visitas)`);
-          closeModal();
-        } catch (err) {
-          alert('Arquivo JSON inválido ou incompatível.');
-        }
-      };
-      reader.readAsText(file);
+    // Navegação inferior e atalhos
+    document.querySelectorAll(".nav-btn[data-tab]").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
     });
 
-    document.getElementById('visitFilters').addEventListener('click', e => {
-      const btn = e.target.closest('[data-vfilter]');
+    document.querySelectorAll("[data-go-tab]").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.goTab));
+    });
+
+    // Filtros
+    document.getElementById("visitFilters").addEventListener("click", e => {
+      const btn = e.target.closest("[data-vfilter]");
       if (!btn) return;
-      document.querySelectorAll('#visitFilters .chip-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
+      document.querySelectorAll("#visitFilters .chip-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
       visitFilter = btn.dataset.vfilter;
       renderVisits();
     });
 
-    document.getElementById('finPeriodFilters').addEventListener('click', e => {
-      const btn = e.target.closest('[data-period]');
+    document.getElementById("finPeriodFilters").addEventListener("click", e => {
+      const btn = e.target.closest("[data-period]");
       if (!btn) return;
-      document.querySelectorAll('#finPeriodFilters .chip-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
+      document.querySelectorAll("#finPeriodFilters .chip-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
       finPeriod = btn.dataset.period;
       renderFinance();
     });
 
-    document.getElementById('finTypeFilters').addEventListener('click', e => {
-      const btn = e.target.closest('[data-type]');
+    document.getElementById("finTypeFilters").addEventListener("click", e => {
+      const btn = e.target.closest("[data-type]");
       if (!btn) return;
-      document.querySelectorAll('#finTypeFilters .chip-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
+      document.querySelectorAll("#finTypeFilters .chip-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
       finType = btn.dataset.type;
       renderFinance();
     });
 
-    document.getElementById('btnSync').addEventListener('click', () => syncFromSupabase(false));
-    document.getElementById('btnConfig').addEventListener('click', openModal);
-
-    window.addEventListener('storage', e => {
-      if (e.key === STORAGE_KEY) {
-        loadFromLocalStorage();
-        renderAll();
-      }
-    });
-
-    loadFromLocalStorage();
+    // Carrega cache instantâneo antes da resposta do Firestore
+    loadInitialCache();
     renderAll();
-    syncFromSupabase(true);
+
+    // Escuta direta e em tempo real nas coleções do Firestore
+    const collectionsToWatch = ["visitas", "financeiro", "contratos", "os", "ordens"];
+
+    collectionsToWatch.forEach(colName => {
+      onSnapshot(
+        collection(db, colName),
+        snapshot => {
+          appState[colName] = snapshot.docs.map(docSnap => ({
+            id: docSnap.id,
+            ...docSnap.data()
+          }));
+          saveCache();
+          renderAll();
+          const hora = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+          setConnectionState("online", `Firebase conectado • ${hora}`);
+        },
+        error => {
+          console.error(`Erro no Firestore (${colName}):`, error);
+          setConnectionState("offline", "Sem conexão com o Firebase");
+        }
+      );
+    });
   </script>
 </body>
 </html>
