@@ -3,27 +3,43 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#0b1120" />
+  <meta name="theme-color" content="#060a14" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>SMUNNA TECH • Mobile</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #0b1120;
-      --surface: #131c31;
-      --surface-2: #1b2640;
-      --border: rgba(148, 163, 184, 0.14);
-      --text: #f1f5f9;
-      --muted: #94a3b8;
+      --bg: #060a14;
+      --bg-elevated: #0c1324;
+      --surface: rgba(17, 25, 44, 0.86);
+      --surface-solid: #11192c;
+      --surface-2: rgba(27, 38, 66, 0.72);
+      --border: rgba(148, 163, 184, 0.12);
+      --border-strong: rgba(148, 163, 184, 0.22);
+      --highlight: rgba(255, 255, 255, 0.06);
+      --text: #f8fafc;
+      --text-soft: #cbd5e1;
+      --muted: #8b9bb4;
       --primary: #38bdf8;
+      --primary-deep: #0284c7;
       --primary-bg: rgba(56, 189, 248, 0.14);
       --emerald: #10b981;
+      --emerald-bright: #34d399;
       --emerald-bg: rgba(16, 185, 129, 0.14);
       --amber: #f59e0b;
+      --amber-bright: #fbbf24;
       --amber-bg: rgba(245, 158, 11, 0.14);
       --rose: #f43f5e;
+      --rose-bright: #fb7185;
       --rose-bg: rgba(244, 63, 94, 0.14);
-      --radius: 16px;
+      --indigo: #818cf8;
+      --indigo-bg: rgba(129, 140, 248, 0.14);
+      --radius: 18px;
+      --radius-sm: 13px;
+      --shadow-card: 0 10px 30px -10px rgba(0, 0, 0, 0.65), inset 0 1px 0 var(--highlight);
     }
 
     * {
@@ -34,12 +50,22 @@
     }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      background: var(--bg);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 15% -5%, rgba(56, 189, 248, 0.13) 0%, transparent 42%),
+        radial-gradient(circle at 88% 8%, rgba(16, 185, 129, 0.09) 0%, transparent 38%),
+        radial-gradient(circle at 50% 100%, rgba(99, 102, 241, 0.07) 0%, transparent 45%);
+      background-attachment: fixed;
       color: var(--text);
       min-height: 100vh;
-      padding-bottom: calc(84px + env(safe-area-inset-bottom));
-      line-height: 1.4;
+      padding-bottom: calc(104px + env(safe-area-inset-bottom));
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
     }
 
     .app-shell {
@@ -47,18 +73,44 @@
       margin: 0 auto;
     }
 
+    /* HEADER PREMIUM */
     header {
       position: sticky;
       top: 0;
       z-index: 30;
-      background: rgba(11, 17, 32, 0.92);
-      backdrop-filter: blur(12px);
+      background: rgba(6, 10, 20, 0.82);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
       border-bottom: 1px solid var(--border);
       padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
+    }
+
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #38bdf8 0%, #2563eb 55%, #1d4ed8 100%);
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 800;
+      font-size: 14px;
+      color: #ffffff;
+      letter-spacing: -0.5px;
+      flex-shrink: 0;
     }
 
     .brand {
@@ -68,22 +120,27 @@
     }
 
     .brand-title {
+      font-family: 'Plus Jakarta Sans', sans-serif;
       font-size: 15px;
       font-weight: 800;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.3px;
       display: flex;
       align-items: center;
       gap: 6px;
+      color: #ffffff;
     }
 
     .brand-badge {
-      font-size: 10px;
-      font-weight: 700;
+      font-family: 'Inter', sans-serif;
+      font-size: 9.5px;
+      font-weight: 800;
       text-transform: uppercase;
-      padding: 2px 6px;
-      border-radius: 6px;
-      background: rgba(56, 189, 248, 0.16);
-      color: var(--primary);
+      letter-spacing: 0.6px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(99, 102, 241, 0.2));
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      color: #7dd3fc;
     }
 
     .live-indicator {
@@ -106,39 +163,49 @@
 
     .live-dot.online {
       background: var(--emerald);
-      box-shadow: 0 0 8px rgba(16, 185, 129, 0.6);
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.75);
     }
 
     .live-dot.offline {
       background: var(--rose);
+      box-shadow: 0 0 8px rgba(244, 63, 94, 0.7);
     }
 
-    .pc-link {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text);
-      height: 34px;
-      padding: 0 12px;
-      border-radius: 10px;
-      font-size: 12px;
-      font-weight: 600;
-      display: inline-flex;
+    .header-actions {
+      display: flex;
       align-items: center;
-      text-decoration: none;
+      gap: 8px;
       flex-shrink: 0;
     }
 
+    .pc-link {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      color: var(--text-soft);
+      height: 34px;
+      padding: 0 11px;
+      border-radius: 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      text-decoration: none;
+      transition: all 0.16s ease;
+    }
+
     .pc-link:active {
-      transform: scale(0.97);
+      transform: scale(0.96);
+      background: rgba(255, 255, 255, 0.08);
     }
 
     main {
-      padding: 16px;
+      padding: 16px 16px 20px;
     }
 
     .section {
       display: none;
-      animation: fadeIn 0.18s ease;
+      animation: fadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
     .section.active {
@@ -146,22 +213,157 @@
     }
 
     @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(4px); }
+      from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
-    .section-title {
-      font-size: 17px;
-      font-weight: 700;
-      margin-bottom: 4px;
-    }
-
-    .section-sub {
-      font-size: 12.5px;
-      color: var(--muted);
+    .section-head-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
       margin-bottom: 14px;
     }
 
+    .section-title {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      color: #ffffff;
+    }
+
+    .section-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* HERO BALANCE CARD */
+    .hero-card {
+      position: relative;
+      overflow: hidden;
+      border-radius: 22px;
+      padding: 18px;
+      margin-bottom: 14px;
+      background:
+        radial-gradient(circle at 100% 0%, rgba(56, 189, 248, 0.22) 0%, transparent 52%),
+        radial-gradient(circle at 0% 100%, rgba(16, 185, 129, 0.16) 0%, transparent 50%),
+        linear-gradient(145deg, #131e36 0%, #0d1527 100%);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      box-shadow: 0 18px 38px -14px rgba(2, 6, 23, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .hero-eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: #94a3b8;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hero-month-pill {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: capitalize;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      color: #cbd5e1;
+    }
+
+    .hero-balance {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: -0.8px;
+      margin-top: 6px;
+      line-height: 1.1;
+    }
+
+    .btn-saida-primary {
+      background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      padding: 9px 13px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      box-shadow: 0 8px 20px -6px rgba(244, 63, 94, 0.55);
+      transition: transform 0.15s ease, filter 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .btn-saida-primary:active {
+      transform: scale(0.95);
+    }
+
+    .hero-metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .hero-metric-box {
+      background: rgba(6, 10, 20, 0.42);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .metric-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .metric-icon.in {
+      background: rgba(16, 185, 129, 0.16);
+      color: var(--emerald-bright);
+    }
+
+    .metric-icon.out {
+      background: rgba(244, 63, 94, 0.16);
+      color: var(--rose-bright);
+    }
+
+    .metric-label {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .metric-val {
+      font-size: 13.5px;
+      font-weight: 800;
+      margin-top: 1px;
+    }
+
+    /* KPI GRID */
     .kpi-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -171,22 +373,47 @@
 
     .kpi-card {
       background: var(--surface);
+      backdrop-filter: blur(12px);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 14px;
+      box-shadow: var(--shadow-card);
+      transition: transform 0.15s ease, border-color 0.15s ease;
+      cursor: pointer;
+    }
+
+    .kpi-card:active {
+      transform: scale(0.98);
+      border-color: var(--border-strong);
+    }
+
+    .kpi-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
     }
 
     .kpi-label {
       font-size: 11.5px;
       color: var(--muted);
-      margin-bottom: 6px;
-      font-weight: 500;
+      font-weight: 600;
+    }
+
+    .kpi-badge-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .kpi-value {
-      font-size: 19px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 20px;
       font-weight: 800;
-      letter-spacing: -0.3px;
+      letter-spacing: -0.4px;
     }
 
     .kpi-foot {
@@ -195,45 +422,56 @@
       color: var(--muted);
     }
 
-    .text-emerald { color: var(--emerald); }
-    .text-amber { color: var(--amber); }
-    .text-rose { color: var(--rose); }
+    .text-emerald { color: var(--emerald-bright); }
+    .text-amber { color: var(--amber-bright); }
+    .text-rose { color: var(--rose-bright); }
     .text-primary { color: var(--primary); }
 
+    /* GENERIC GLASS CARD */
     .card {
       background: var(--surface);
+      backdrop-filter: blur(12px);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 15px;
+      padding: 16px;
       margin-bottom: 12px;
+      box-shadow: var(--shadow-card);
     }
 
     .card-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
       margin-bottom: 10px;
     }
 
     .card-title {
+      font-family: 'Plus Jakarta Sans', sans-serif;
       font-size: 13.5px;
       font-weight: 700;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 7px;
     }
 
     .progress-track {
       width: 100%;
-      height: 10px;
-      background: var(--surface-2);
+      height: 9px;
+      background: rgba(6, 10, 20, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.05);
       border-radius: 999px;
       overflow: hidden;
-      margin: 8px 0;
+      margin: 10px 0 8px;
     }
 
     .progress-fill {
       height: 100%;
-      background: linear-gradient(90deg, var(--primary), var(--emerald));
+      background: linear-gradient(90deg, #38bdf8 0%, #10b981 100%);
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.45);
       border-radius: 999px;
-      transition: width 0.3s ease;
+      transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
     .progress-meta {
@@ -243,40 +481,68 @@
       color: var(--muted);
     }
 
-    /* Cards de Visita */
+    /* CARDS DE VISITA */
     .visit-card {
       background: var(--surface);
+      backdrop-filter: blur(12px);
       border: 1px solid var(--border);
       border-left: 4px solid var(--amber);
       border-radius: var(--radius);
       padding: 14px;
-      margin-bottom: 10px;
+      margin-bottom: 11px;
+      box-shadow: var(--shadow-card);
       cursor: pointer;
-      transition: border-color 0.18s ease, background 0.18s ease;
+      transition: border-color 0.18s ease, background 0.18s ease, transform 0.15s ease;
     }
 
     .visit-card:active {
-      background: #162038;
+      background: rgba(24, 35, 62, 0.92);
     }
 
     .visit-card.overdue { border-left-color: var(--rose); }
     .visit-card.today { border-left-color: var(--emerald); }
     .visit-card.done {
       border-left-color: var(--primary);
-      opacity: 0.92;
+      opacity: 0.94;
     }
 
     .visit-top {
       display: flex;
       justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-      margin-bottom: 6px;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .visit-client-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .client-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.18), rgba(129, 140, 248, 0.18));
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      color: #bae6fd;
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
     }
 
     .visit-client {
-      font-size: 15px;
+      font-size: 14.5px;
       font-weight: 700;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .visit-badges {
@@ -287,21 +553,22 @@
     }
 
     .pill {
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
-      padding: 3px 8px;
+      padding: 3px 9px;
       border-radius: 999px;
       white-space: nowrap;
+      letter-spacing: 0.2px;
     }
 
-    .pill-today { background: var(--emerald-bg); color: var(--emerald); }
-    .pill-overdue { background: var(--rose-bg); color: var(--rose); }
-    .pill-upcoming { background: var(--amber-bg); color: var(--amber); }
-    .pill-done { background: var(--primary-bg); color: var(--primary); }
+    .pill-today { background: var(--emerald-bg); color: var(--emerald-bright); border: 1px solid rgba(16, 185, 129, 0.25); }
+    .pill-overdue { background: var(--rose-bg); color: var(--rose-bright); border: 1px solid rgba(244, 63, 94, 0.25); }
+    .pill-upcoming { background: var(--amber-bg); color: var(--amber-bright); border: 1px solid rgba(245, 158, 11, 0.25); }
+    .pill-done { background: var(--primary-bg); color: var(--primary); border: 1px solid rgba(56, 189, 248, 0.25); }
 
     .chevron-icon {
       color: var(--muted);
-      transition: transform 0.2s ease;
+      transition: transform 0.22s ease;
       flex-shrink: 0;
     }
 
@@ -311,7 +578,7 @@
     }
 
     .visit-meta {
-      font-size: 12.5px;
+      font-size: 12px;
       color: var(--muted);
       display: flex;
       flex-wrap: wrap;
@@ -320,18 +587,27 @@
       margin-bottom: 8px;
     }
 
+    .visit-val-tag {
+      color: var(--emerald-bright);
+      font-weight: 700;
+      background: rgba(16, 185, 129, 0.1);
+      padding: 1px 7px;
+      border-radius: 6px;
+    }
+
     .visit-desc {
-      font-size: 13px;
-      color: var(--text);
-      background: var(--surface-2);
-      padding: 8px 10px;
-      border-radius: 10px;
+      font-size: 12.5px;
+      color: var(--text-soft);
+      background: rgba(6, 10, 20, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      padding: 9px 11px;
+      border-radius: 11px;
     }
 
     .visit-tap-hint {
       font-size: 11px;
       color: var(--muted);
-      margin-top: 8px;
+      margin-top: 9px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -341,7 +617,7 @@
       display: none;
     }
 
-    /* Gaveta expandida ao clicar na visita */
+    /* GAVETA EXPANDIDA AO CLICAR NA VISITA */
     .visit-drawer {
       display: none;
       margin-top: 12px;
@@ -353,7 +629,7 @@
 
     .visit-card.expanded .visit-drawer {
       display: flex;
-      animation: fadeIn 0.16s ease;
+      animation: fadeIn 0.18s ease;
     }
 
     .contact-row {
@@ -363,30 +639,31 @@
       gap: 10px;
       background: var(--surface-2);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 13px;
       padding: 10px 12px;
       text-decoration: none;
       color: var(--text);
-      min-height: 46px;
+      min-height: 48px;
+      transition: transform 0.14s ease;
     }
 
     .contact-row:active {
-      transform: scale(0.99);
+      transform: scale(0.985);
     }
 
     .contact-row.disabled {
-      opacity: 0.55;
+      opacity: 0.52;
       pointer-events: none;
     }
 
     .contact-row.whats-row {
-      border-color: rgba(16, 185, 129, 0.3);
-      background: rgba(16, 185, 129, 0.08);
+      border-color: rgba(16, 185, 129, 0.32);
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(16, 185, 129, 0.05));
     }
 
     .contact-row.maps-row {
-      border-color: rgba(56, 189, 248, 0.3);
-      background: rgba(56, 189, 248, 0.08);
+      border-color: rgba(56, 189, 248, 0.32);
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.12), rgba(56, 189, 248, 0.05));
     }
 
     .contact-left {
@@ -397,8 +674,8 @@
     }
 
     .contact-icon {
-      width: 34px;
-      height: 34px;
+      width: 36px;
+      height: 36px;
       border-radius: 10px;
       display: inline-flex;
       align-items: center;
@@ -407,12 +684,12 @@
     }
 
     .whats-row .contact-icon {
-      background: rgba(16, 185, 129, 0.18);
-      color: var(--emerald);
+      background: rgba(16, 185, 129, 0.2);
+      color: var(--emerald-bright);
     }
 
     .maps-row .contact-icon {
-      background: rgba(56, 189, 248, 0.18);
+      background: rgba(56, 189, 248, 0.2);
       color: var(--primary);
     }
 
@@ -426,32 +703,32 @@
     }
 
     .contact-label {
-      font-size: 10.5px;
+      font-size: 10px;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.3px;
+      letter-spacing: 0.4px;
       color: var(--muted);
     }
 
     .contact-value {
       font-size: 13px;
       font-weight: 600;
-      color: var(--text);
+      color: #ffffff;
       word-break: break-word;
     }
 
     .contact-action-tag {
       font-size: 11px;
-      font-weight: 700;
-      padding: 4px 8px;
-      border-radius: 8px;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 9px;
       white-space: nowrap;
       flex-shrink: 0;
     }
 
     .whats-row .contact-action-tag {
       background: var(--emerald);
-      color: #052e16;
+      color: #022c22;
     }
 
     .maps-row .contact-action-tag {
@@ -459,6 +736,7 @@
       color: #06101f;
     }
 
+    /* FILTROS & CHIPS */
     .filter-row {
       display: flex;
       gap: 6px;
@@ -474,98 +752,278 @@
       background: var(--surface);
       border: 1px solid var(--border);
       color: var(--muted);
-      padding: 7px 12px;
+      padding: 7px 13px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 600;
       white-space: nowrap;
       cursor: pointer;
+      transition: all 0.15s ease;
     }
 
     .chip-btn.active {
-      background: var(--primary);
-      color: #06101f;
-      border-color: var(--primary);
+      background: linear-gradient(135deg, #38bdf8, #0ea5e9);
+      color: #04101f;
+      border-color: transparent;
+      font-weight: 700;
+      box-shadow: 0 4px 14px rgba(56, 189, 248, 0.3);
     }
 
+    /* FINANCEIRO SUMMARY & SEARCH */
     .fin-summary {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .fin-box {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px;
+      border-radius: 14px;
+      padding: 11px 10px;
+      box-shadow: var(--shadow-card);
     }
 
     .fin-box span {
       display: block;
       font-size: 10.5px;
+      font-weight: 600;
       color: var(--muted);
-      margin-bottom: 3px;
+      margin-bottom: 4px;
     }
 
     .fin-box strong {
+      font-family: 'Plus Jakarta Sans', sans-serif;
       font-size: 13.5px;
       font-weight: 800;
     }
 
-    .tx-item {
+    .search-box {
+      position: relative;
+      margin-bottom: 12px;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 8px;
+      border-radius: 13px;
+      padding: 10px 14px 10px 38px;
+      color: #ffffff;
+      font-size: 12.5px;
+      outline: none;
+      transition: border-color 0.16s ease;
+    }
+
+    .search-input::placeholder {
+      color: var(--muted);
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+    }
+
+    /* TRANSACTION ITEMS */
+    .tx-item {
+      background: var(--surface);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 12px 13px;
+      margin-bottom: 9px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .tx-main {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
     }
 
-    .tx-info { min-width: 0; }
+    .tx-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .tx-dir-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .tx-dir-badge.in {
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.24);
+      color: var(--emerald-bright);
+    }
+
+    .tx-dir-badge.out {
+      background: rgba(244, 63, 94, 0.14);
+      border: 1px solid rgba(244, 63, 94, 0.24);
+      color: var(--rose-bright);
+    }
+
+    .tx-info {
+      min-width: 0;
+    }
 
     .tx-title {
       font-size: 13.5px;
-      font-weight: 600;
+      font-weight: 700;
+      color: #ffffff;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
     .tx-sub {
-      font-size: 11.5px;
+      font-size: 11px;
       color: var(--muted);
       margin-top: 2px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .tx-tag-os {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: rgba(56, 189, 248, 0.14);
+      color: #7dd3fc;
     }
 
     .tx-amount {
+      font-family: 'Plus Jakarta Sans', sans-serif;
       font-size: 14px;
       font-weight: 800;
       white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .tx-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 9px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .tx-action-btn {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      color: var(--text-soft);
+      padding: 6px 10px;
+      border-radius: 9px;
+      font-size: 11px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .tx-action-btn:active {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .tx-action-btn.del {
+      flex: 0 0 auto;
+      padding: 6px 11px;
+      color: var(--rose-bright);
+      border-color: rgba(244, 63, 94, 0.24);
+      background: rgba(244, 63, 94, 0.08);
+    }
+
+    /* RECENT SAÍDAS MINI LIST ON OVERVIEW */
+    .mini-saida-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      cursor: pointer;
+    }
+
+    .mini-saida-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .mini-saida-row:first-child {
+      padding-top: 2px;
     }
 
     .empty-state {
       text-align: center;
-      padding: 28px 16px;
+      padding: 30px 16px;
       background: var(--surface);
-      border: 1px dashed var(--border);
+      border: 1px dashed var(--border-strong);
       border-radius: var(--radius);
       color: var(--muted);
       font-size: 13px;
     }
 
+    /* FLOATING ACTION BUTTON FOR SAÍDA */
+    .fab-saida {
+      position: fixed;
+      right: 16px;
+      bottom: calc(82px + env(safe-area-inset-bottom));
+      z-index: 35;
+      background: linear-gradient(135deg, #f43f5e 0%, #be123c 100%);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+      padding: 12px 16px;
+      border-radius: 999px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 12.5px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      box-shadow: 0 12px 28px -6px rgba(244, 63, 94, 0.65);
+      cursor: pointer;
+      transition: transform 0.16s ease;
+    }
+
+    .fab-saida:active {
+      transform: scale(0.94);
+    }
+
+    /* BOTTOM NAVIGATION */
     nav.bottom-nav {
       position: fixed;
       bottom: 0;
       left: 0;
       right: 0;
       z-index: 40;
-      background: rgba(19, 28, 49, 0.96);
-      backdrop-filter: blur(14px);
+      background: rgba(11, 17, 32, 0.9);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
       border-top: 1px solid var(--border);
       padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
     }
@@ -580,125 +1038,476 @@
 
     .nav-btn {
       background: transparent;
-      border: none;
+      border: 1px solid transparent;
       color: var(--muted);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       gap: 4px;
-      padding: 6px 4px;
-      border-radius: 12px;
+      padding: 7px 4px;
+      border-radius: 14px;
       font-size: 11px;
       font-weight: 600;
       cursor: pointer;
       position: relative;
+      transition: all 0.16s ease;
     }
 
     .nav-btn.active {
       color: var(--primary);
       background: rgba(56, 189, 248, 0.12);
+      border-color: rgba(56, 189, 248, 0.2);
+      font-weight: 700;
     }
 
     .nav-badge {
       position: absolute;
-      top: 3px;
-      right: 22%;
-      background: var(--amber);
-      color: #0b1120;
+      top: 4px;
+      right: 24%;
+      background: linear-gradient(135deg, #fbbf24, #f59e0b);
+      color: #060a14;
       font-size: 10px;
       font-weight: 800;
       min-width: 17px;
       height: 17px;
-      padding: 0 4px;
+      padding: 0 5px;
       border-radius: 999px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      box-shadow: 0 2px 8px rgba(245, 158, 11, 0.45);
+    }
+
+    /* BOTTOM-SHEET MODAL FOR SAÍDA */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 520px;
+      background: linear-gradient(180deg, #131c33 0%, #0b1120 100%);
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 26px 26px 0 0;
+      padding: 12px 18px calc(22px + env(safe-area-inset-bottom));
+      max-height: 92vh;
+      overflow-y: auto;
+      box-shadow: 0 -20px 50px rgba(0, 0, 0, 0.85);
+      animation: sheetSlideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes sheetSlideUp {
+      from { transform: translateY(100%); opacity: 0.6; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .sheet-handle {
+      width: 40px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.3);
+      margin: 0 auto 14px;
+    }
+
+    .sheet-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sheet-tag {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--rose-bg);
+      color: var(--rose-bright);
+      border: 1px solid rgba(244, 63, 94, 0.25);
+    }
+
+    .sheet-title {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 18px;
+      font-weight: 800;
+      color: #ffffff;
+      margin-top: 5px;
+    }
+
+    .sheet-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .form-group {
+      margin-top: 14px;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-soft);
+      margin-bottom: 6px;
+    }
+
+    .form-control {
+      width: 100%;
+      background: rgba(6, 10, 20, 0.72);
+      border: 1px solid var(--border-strong);
+      border-radius: 13px;
+      padding: 11px 13px;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 13.5px;
+      outline: none;
+      transition: border-color 0.16s ease;
+    }
+
+    .form-control:focus {
+      border-color: var(--rose);
+    }
+
+    .form-control.valor-input {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--rose-bright);
+    }
+
+    .quick-vals {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .quick-val-btn {
+      flex: 1;
+      background: rgba(244, 63, 94, 0.1);
+      border: 1px solid rgba(244, 63, 94, 0.22);
+      color: #fda4af;
+      padding: 6px 4px;
+      border-radius: 9px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .quick-val-btn:active {
+      background: rgba(244, 63, 94, 0.22);
+    }
+
+    .sheet-footer {
+      margin-top: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .btn-submit-saida {
+      width: 100%;
+      background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      padding: 13px;
+      border-radius: 14px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 10px 24px -6px rgba(244, 63, 94, 0.55);
+    }
+
+    .btn-submit-saida:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .sheet-edit-actions {
+      display: none;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .sheet-edit-actions.visible {
+      display: grid;
+    }
+
+    .btn-delete-saida {
+      background: rgba(244, 63, 94, 0.12);
+      border: 1px solid rgba(244, 63, 94, 0.3);
+      color: var(--rose-bright);
+      padding: 10px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-cancel-saida {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: var(--text-soft);
+      padding: 10px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* TOAST */
+    .toast-banner {
+      position: fixed;
+      top: calc(68px + env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      z-index: 80;
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: #f8fafc;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.7);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .toast-banner.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast-banner.error {
+      border-color: rgba(244, 63, 94, 0.55);
+      color: #fecdd3;
     }
   </style>
 </head>
 <body>
   <div class="app-shell">
     <header>
-      <div class="brand">
-        <div class="brand-title">
-          SMUNNA TECH <span class="brand-badge">Mobile</span>
-        </div>
-        <div class="live-indicator">
-          <span class="live-dot" id="liveDot"></span>
-          <span id="liveText">Conectando ao Firebase...</span>
+      <div class="brand-wrap">
+        <div class="brand-logo">ST</div>
+        <div class="brand">
+          <div class="brand-title">
+            SMUNNA TECH <span class="brand-badge">Mobile</span>
+          </div>
+          <div class="live-indicator">
+            <span class="live-dot" id="liveDot"></span>
+            <span id="liveText">Conectando ao Firebase...</span>
+          </div>
         </div>
       </div>
-      <a class="pc-link" href="index.html" title="Abrir Sistema Completo">PC</a>
+      <div class="header-actions">
+        <a class="pc-link" href="index.html" title="Abrir Sistema Completo">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <rect x="2" y="3" width="20" height="14" rx="2" />
+            <line x1="8" y1="21" x2="16" y2="21" />
+            <line x1="12" y1="17" x2="12" y2="21" />
+          </svg>
+          PC
+        </a>
+      </div>
     </header>
 
     <main>
       <!-- ABA 1: VISÃO GERAL -->
       <section id="sec-overview" class="section active">
-        <h1 class="section-title">Visão Geral</h1>
-        <p class="section-sub">Acompanhamento em tempo real</p>
+        <div class="section-head-row">
+          <div>
+            <h1 class="section-title">Visão Geral</h1>
+            <p class="section-sub">Gestão operacional e caixa em tempo real</p>
+          </div>
+        </div>
 
+        <!-- HERO BALANCE CARD -->
+        <div class="hero-card">
+          <div class="hero-top">
+            <div>
+              <div class="hero-eyebrow">
+                Saldo Líquido
+                <span class="hero-month-pill" id="kpiMesNome">Mês atual</span>
+              </div>
+              <div class="hero-balance tabular text-emerald" id="kpiSaldoMes">R$ 0,00</div>
+            </div>
+            <button type="button" class="btn-saida-primary" id="btnHeroNovaSaida">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6">
+                <line x1="5" y1="12" x2="19" y2="12" />
+              </svg>
+              Nova Saída
+            </button>
+          </div>
+
+          <div class="hero-metrics">
+            <div class="hero-metric-box">
+              <div class="metric-icon in">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                  <line x1="7" y1="17" x2="17" y2="7" />
+                  <polyline points="7 7 17 7 17 17" />
+                </svg>
+              </div>
+              <div>
+                <div class="metric-label">Entradas (Mês)</div>
+                <div class="metric-val tabular text-emerald" id="kpiEntradasMes">R$ 0,00</div>
+              </div>
+            </div>
+
+            <div class="hero-metric-box">
+              <div class="metric-icon out">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                  <line x1="7" y1="7" x2="17" y2="17" />
+                  <polyline points="17 7 17 17 7 17" />
+                </svg>
+              </div>
+              <div>
+                <div class="metric-label">Saídas (Mês)</div>
+                <div class="metric-val tabular text-rose" id="kpiSaidasMesVal">R$ 0,00</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- KPI CARDS -->
         <div class="kpi-grid">
-          <div class="kpi-card">
-            <div class="kpi-label">Visitas a Fazer</div>
-            <div class="kpi-value text-amber" id="kpiVisitas">0</div>
+          <div class="kpi-card" data-go-tab="visits">
+            <div class="kpi-top">
+              <div class="kpi-label">Visitas a Fazer</div>
+              <div class="kpi-badge-icon" style="background: var(--amber-bg); color: var(--amber-bright);">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                  <circle cx="12" cy="10" r="3" />
+                </svg>
+              </div>
+            </div>
+            <div class="kpi-value tabular text-amber" id="kpiVisitas">0</div>
             <div class="kpi-foot" id="kpiVisitasHoje">0 para hoje</div>
           </div>
-          <div class="kpi-card">
-            <div class="kpi-label">Saldo do Mês</div>
-            <div class="kpi-value text-emerald" id="kpiSaldoMes">R$ 0,00</div>
-            <div class="kpi-foot" id="kpiMesNome">Mês atual</div>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-label">Entradas (Mês)</div>
-            <div class="kpi-value text-primary" id="kpiEntradasMes">R$ 0,00</div>
-            <div class="kpi-foot" id="kpiSaidasMes">Saídas: R$ 0,00</div>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-label">Operação Ativa</div>
-            <div class="kpi-value" id="kpiContratos">0</div>
+
+          <div class="kpi-card" data-go-tab="finance">
+            <div class="kpi-top">
+              <div class="kpi-label">Operação Ativa</div>
+              <div class="kpi-badge-icon" style="background: var(--indigo-bg); color: var(--indigo);">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
+                </svg>
+              </div>
+            </div>
+            <div class="kpi-value tabular" id="kpiContratos">0</div>
             <div class="kpi-foot" id="kpiOsAbertas">0 OS em aberto</div>
           </div>
         </div>
 
+        <!-- FATURAMENTO ANUAL MEI -->
         <div class="card">
           <div class="card-header">
-            <span class="card-title">Faturamento Anual MEI</span>
-            <span class="pill pill-today" id="meiPercent">0%</span>
+            <span class="card-title">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2">
+                <polyline points="22 7 13.5 15.5 8.5 10.5 2 17" />
+                <polyline points="16 7 22 7 22 13" />
+              </svg>
+              Teto Anual MEI
+            </span>
+            <span class="pill pill-today tabular" id="meiPercent">0%</span>
           </div>
           <div class="progress-track">
             <div class="progress-fill" id="meiBar" style="width: 0%"></div>
           </div>
-          <div class="progress-meta">
+          <div class="progress-meta tabular">
             <span id="meiAtual">Acumulado: R$ 0,00</span>
             <span>Limite: R$ 81.000,00</span>
           </div>
         </div>
 
+        <!-- PRÓXIMA VISITA -->
         <div class="card">
           <div class="card-header">
-            <span class="card-title">Próxima Visita Agendada</span>
-            <button class="chip-btn" data-go-tab="visits">Ver todas</button>
+            <span class="card-title">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2.2">
+                <circle cx="12" cy="12" r="10" />
+                <polyline points="12 6 12 12 16 14" />
+              </svg>
+              Próxima Visita Agendada
+            </span>
+            <button type="button" class="chip-btn" data-go-tab="visits">Ver todas</button>
           </div>
           <div id="nextVisitPreview" style="font-size: 13px; color: var(--muted);">
             Nenhuma visita pendente.
+          </div>
+        </div>
+
+        <!-- ÚLTIMAS SAÍDAS -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fb7185" stroke-width="2.2">
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <polyline points="19 12 12 19 5 12" />
+              </svg>
+              Últimas Saídas
+            </span>
+            <button type="button" class="chip-btn" data-go-tab="finance">Ver caixa</button>
+          </div>
+          <div id="recentSaidasPreview">
+            <div style="font-size: 12.5px; color: var(--muted);">Nenhuma saída registrada ainda.</div>
           </div>
         </div>
       </section>
 
       <!-- ABA 2: VISITAS -->
       <section id="sec-visits" class="section">
-        <h1 class="section-title">Visitas Técnicas</h1>
-        <p class="section-sub">Toque em uma visita para abrir endereço e WhatsApp</p>
+        <div class="section-head-row">
+          <div>
+            <h1 class="section-title">Visitas Técnicas</h1>
+            <p class="section-sub">Toque em uma visita para abrir endereço e WhatsApp</p>
+          </div>
+        </div>
 
         <div class="filter-row" id="visitFilters">
-          <button class="chip-btn active" data-vfilter="pendentes">Pendentes</button>
-          <button class="chip-btn" data-vfilter="hoje">Hoje</button>
-          <button class="chip-btn" data-vfilter="atrasadas">Atrasadas</button>
-          <button class="chip-btn" data-vfilter="proximas">Próximas</button>
-          <button class="chip-btn" data-vfilter="realizadas">Realizadas</button>
-          <button class="chip-btn" data-vfilter="todas">Todas</button>
+          <button type="button" class="chip-btn active" data-vfilter="pendentes">Pendentes</button>
+          <button type="button" class="chip-btn" data-vfilter="hoje">Hoje</button>
+          <button type="button" class="chip-btn" data-vfilter="atrasadas">Atrasadas</button>
+          <button type="button" class="chip-btn" data-vfilter="proximas">Próximas</button>
+          <button type="button" class="chip-btn" data-vfilter="realizadas">Realizadas</button>
+          <button type="button" class="chip-btn" data-vfilter="todas">Todas</button>
         </div>
 
         <div id="visitsList"></div>
@@ -706,34 +1515,52 @@
 
       <!-- ABA 3: FINANCEIRO -->
       <section id="sec-finance" class="section">
-        <h1 class="section-title">Financeiro</h1>
-        <p class="section-sub">Caixa consolidado com Ordens de Serviço</p>
+        <div class="section-head-row">
+          <div>
+            <h1 class="section-title">Financeiro</h1>
+            <p class="section-sub">Caixa consolidado com OS e saídas</p>
+          </div>
+          <button type="button" class="btn-saida-primary" id="btnFinNovaSaida">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6">
+              <line x1="5" y1="12" x2="19" y2="12" />
+            </svg>
+            Saída
+          </button>
+        </div>
 
         <div class="filter-row" id="finPeriodFilters">
-          <button class="chip-btn active" data-period="mes">Este Mês</button>
-          <button class="chip-btn" data-period="anterior">Mês Anterior</button>
-          <button class="chip-btn" data-period="todos">Todo Período</button>
+          <button type="button" class="chip-btn active" data-period="mes">Este Mês</button>
+          <button type="button" class="chip-btn" data-period="anterior">Mês Anterior</button>
+          <button type="button" class="chip-btn" data-period="todos">Todo Período</button>
         </div>
 
         <div class="fin-summary">
           <div class="fin-box">
             <span>Entradas</span>
-            <strong class="text-emerald" id="finEntradas">R$ 0,00</strong>
+            <strong class="tabular text-emerald" id="finEntradas">R$ 0,00</strong>
           </div>
           <div class="fin-box">
             <span>Saídas</span>
-            <strong class="text-rose" id="finSaidas">R$ 0,00</strong>
+            <strong class="tabular text-rose" id="finSaidas">R$ 0,00</strong>
           </div>
           <div class="fin-box">
             <span>Saldo</span>
-            <strong id="finSaldo">R$ 0,00</strong>
+            <strong class="tabular" id="finSaldo">R$ 0,00</strong>
           </div>
         </div>
 
         <div class="filter-row" id="finTypeFilters">
-          <button class="chip-btn active" data-type="todos">Todos Lançamentos</button>
-          <button class="chip-btn" data-type="entrada">Somente Entradas</button>
-          <button class="chip-btn" data-type="saida">Somente Saídas</button>
+          <button type="button" class="chip-btn active" data-type="todos">Todos Lançamentos</button>
+          <button type="button" class="chip-btn" data-type="saida">Somente Saídas</button>
+          <button type="button" class="chip-btn" data-type="entrada">Somente Entradas</button>
+        </div>
+
+        <div class="search-box">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="11" cy="11" r="8" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+          </svg>
+          <input type="text" id="finSearchInput" class="search-input" placeholder="Buscar por descrição, cliente, categoria ou OS..." />
         </div>
 
         <div id="financeList"></div>
@@ -741,19 +1568,28 @@
     </main>
   </div>
 
+  <!-- FLOATING ACTION BUTTON: REGISTRAR SAÍDA -->
+  <button type="button" class="fab-saida" id="fabNovaSaida" aria-label="Registrar Saída">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8">
+      <line x1="5" y1="12" x2="19" y2="12" />
+    </svg>
+    Saída R$
+  </button>
+
+  <!-- BOTTOM NAV -->
   <nav class="bottom-nav">
     <div class="nav-inner">
-      <button class="nav-btn active" data-tab="overview">
+      <button type="button" class="nav-btn active" data-tab="overview">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <rect x="3" y="3" width="7" height="7" rx="1.5" />
-          <rect x="14" y="3" width="7" height="7" rx="1.5" />
-          <rect x="14" y="14" width="7" height="7" rx="1.5" />
-          <rect x="3" y="14" width="7" height="7" rx="1.5" />
+          <rect x="3" y="3" width="7" height="7" rx="1.8" />
+          <rect x="14" y="3" width="7" height="7" rx="1.8" />
+          <rect x="14" y="14" width="7" height="7" rx="1.8" />
+          <rect x="3" y="14" width="7" height="7" rx="1.8" />
         </svg>
         Visão Geral
       </button>
 
-      <button class="nav-btn" data-tab="visits">
+      <button type="button" class="nav-btn" data-tab="visits">
         <span class="nav-badge" id="navVisitCount" style="display:none;">0</span>
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
@@ -762,7 +1598,7 @@
         Visitas
       </button>
 
-      <button class="nav-btn" data-tab="finance">
+      <button type="button" class="nav-btn" data-tab="finance">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <line x1="12" y1="1" x2="12" y2="23" />
           <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
@@ -772,9 +1608,103 @@
     </div>
   </nav>
 
+  <!-- MODAL BOTTOM-SHEET: CRIAR / EDITAR SAÍDA -->
+  <div class="modal-overlay" id="modalSaidaOverlay">
+    <div class="modal-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <div>
+          <span class="sheet-tag" id="modalSaidaTag">Saída de Caixa</span>
+          <h2 class="sheet-title" id="modalSaidaTitle">Nova Saída de Dinheiro</h2>
+        </div>
+        <button type="button" class="sheet-close" id="btnCloseSaida" aria-label="Fechar">✕</button>
+      </div>
+
+      <form id="formSaida">
+        <input type="hidden" id="saidaEditId" value="" />
+
+        <div class="form-grid-2">
+          <div>
+            <label class="form-label" for="saidaValorInput">Valor (R$) *</label>
+            <input type="number" id="saidaValorInput" class="form-control valor-input tabular" step="0.01" min="0.01" inputmode="decimal" placeholder="0,00" required />
+          </div>
+          <div>
+            <label class="form-label" for="saidaDataInput">Data *</label>
+            <input type="date" id="saidaDataInput" class="form-control" required />
+          </div>
+        </div>
+
+        <div class="quick-vals">
+          <button type="button" class="quick-val-btn" data-add-val="20">+ R$ 20</button>
+          <button type="button" class="quick-val-btn" data-add-val="50">+ R$ 50</button>
+          <button type="button" class="quick-val-btn" data-add-val="100">+ R$ 100</button>
+          <button type="button" class="quick-val-btn" data-add-val="200">+ R$ 200</button>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="saidaCategoriaInput">Categoria *</label>
+          <select id="saidaCategoriaInput" class="form-control" required>
+            <option value="Compra de Peças / Estoque">Compra de Peças / Estoque</option>
+            <option value="Taxa DAS / Impostos MEI">Taxa DAS / Impostos MEI</option>
+            <option value="Combustível / Deslocamento">Combustível / Deslocamento</option>
+            <option value="Ferramentas / Equipamentos">Ferramentas / Equipamentos</option>
+            <option value="Internet / Telefonia">Internet / Telefonia</option>
+            <option value="Software / Sistemas / Nuvem">Software / Sistemas / Nuvem</option>
+            <option value="Pró-Labore / Retirada">Pró-Labore / Retirada</option>
+            <option value="Alimentação em Visita">Alimentação em Visita</option>
+            <option value="Outras Despesas">Outras Despesas</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="saidaDescricaoInput">Descrição da Saída *</label>
+          <input type="text" id="saidaDescricaoInput" class="form-control" placeholder="Ex: SSD 480GB Kingston, Guia DAS MEI, Gasolina..." required />
+        </div>
+
+        <div class="form-grid-2">
+          <div>
+            <label class="form-label" for="saidaPagamentoInput">Pagamento</label>
+            <select id="saidaPagamentoInput" class="form-control">
+              <option value="PIX">PIX</option>
+              <option value="Dinheiro">Dinheiro</option>
+              <option value="Cartão de Débito">Cartão de Débito</option>
+              <option value="Cartão de Crédito">Cartão de Crédito</option>
+              <option value="Boleto / Transferência">Boleto / Transferência</option>
+            </select>
+          </div>
+          <div>
+            <label class="form-label" for="saidaOsSelect">Vincular OS (Opcional)</label>
+            <select id="saidaOsSelect" class="form-control">
+              <option value="">Sem vínculo</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="sheet-footer">
+          <button type="submit" class="btn-submit-saida" id="btnSubmitSaida">Registrar Saída</button>
+          <div class="sheet-edit-actions" id="sheetEditActions">
+            <button type="button" class="btn-delete-saida" id="btnDeleteSaidaModal">🗑️ Excluir Saída</button>
+            <button type="button" class="btn-cancel-saida" id="btnCancelSaidaModal">Cancelar</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast-banner" id="toastBanner"></div>
+
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-    import { getFirestore, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      addDoc,
+      updateDoc,
+      deleteDoc,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyBSQrG5bdCGC_6kUQxccgJxz2gtLiB2Kb4",
@@ -807,6 +1737,34 @@
     let visitFilter = "pendentes";
     let finPeriod = "mes";
     let finType = "todos";
+    let finSearch = "";
+
+    function showToast(message, isError = false) {
+      const el = document.getElementById("toastBanner");
+      el.textContent = message;
+      el.className = `toast-banner show${isError ? " error" : ""}`;
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        el.classList.remove("show");
+      }, 3000);
+    }
+
+    function todayLocalISO() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function toInputDateISO(raw) {
+      const dt = parseLocalDate(raw);
+      if (!dt) return todayLocalISO();
+      const y = dt.getFullYear();
+      const m = String(dt.getMonth() + 1).padStart(2, "0");
+      const d = String(dt.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
 
     function parseMoney(raw) {
       if (typeof raw === "number") return isFinite(raw) ? raw : 0;
@@ -831,7 +1789,7 @@
       return String(str || "")
         .toLowerCase()
         .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[̀-ͯ]/g, "")
         .trim();
     }
 
@@ -871,6 +1829,14 @@
       return new Date(now.getFullYear(), now.getMonth(), now.getDate());
     }
 
+    function getInitials(name) {
+      const clean = String(name || "CL").trim();
+      if (!clean) return "CL";
+      const parts = clean.split(/\s+/);
+      if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+      return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+    }
+
     function getAllOs() {
       const map = new Map();
       [...appState.ordens_servico, ...appState.os, ...appState.ordens].forEach((item, idx) => {
@@ -902,10 +1868,10 @@
       const referencedNumbers = new Set();
 
       baseList.forEach(tx => {
-        const ref = tx.referencia_id || tx.referenciaId || tx.os_id || tx.osId;
+        const ref = tx.referencia_id || tx.referenciaId || tx.os_id || tx.osId || tx.visita_id;
         if (ref) referencedIds.add(String(ref));
         const descNorm = normalizeText(tx.descricao || tx.titulo || "");
-        const match = descNorm.match(/\bos\s*#?\s*(\d+)\b/);
+        const match = descNorm.match(/os\s*#?\s*(\d+)/);
         if (match) referencedNumbers.add(match[1]);
       });
 
@@ -933,6 +1899,34 @@
           valor: amount,
           data_mov: os.data_conclusao || os.dataConclusao || os.data_pagamento || os.data_saida || os.data_entrada || os.data || os.createdAt || os.updatedAt || null,
           _fromOs: true
+        });
+      });
+
+      appState.visitas.forEach(v => {
+        if (!isVisitaConcluida(v)) return;
+        const vAmount = parseMoney(v.valor ?? v.valor_visita ?? v.preco ?? 0);
+        if (vAmount <= 0) return;
+        const vId = String(v.id || "");
+        if (vId && referencedIds.has(vId)) return;
+
+        const contact = resolveVisitContact(v);
+        const alreadyMatch = baseList.some(tx => {
+          if (getTxDirection(tx) !== "entrada") return false;
+          const val = Math.abs(parseMoney(tx.valor ?? tx.amount ?? 0));
+          const desc = normalizeText(tx.descricao || tx.titulo || "");
+          return Math.abs(val - vAmount) < 0.01 && desc.includes("visita") && desc.includes(normalizeText(contact.clientName));
+        });
+        if (alreadyMatch) return;
+
+        baseList.push({
+          id: `visita_${vId}`,
+          tipo: "entrada",
+          categoria: "Visita Técnica",
+          descricao: `Visita Técnica - ${contact.clientName}`,
+          cliente_nome: contact.clientName,
+          valor: vAmount,
+          data_mov: v.data_visita || v.dataVisita || v.data || v.date || null,
+          _fromVisita: true
         });
       });
 
@@ -1045,7 +2039,8 @@
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
     }
 
     function setConnectionState(state, label) {
@@ -1080,6 +2075,25 @@
           clientes: appState.clientes
         }));
       } catch {}
+    }
+
+    function populateOsSelect() {
+      const select = document.getElementById("saidaOsSelect");
+      if (!select) return;
+      const currentVal = select.value;
+      const osList = getAllOs().sort((a, b) => {
+        const na = parseInt(String(a.numero || a.num || "0").replace(/\D/g, ""), 10) || 0;
+        const nb = parseInt(String(b.numero || b.num || "0").replace(/\D/g, ""), 10) || 0;
+        return nb - na;
+      });
+
+      select.innerHTML = `<option value="">Sem vínculo</option>` + osList.map(os => {
+        const num = String(os.numero || os.num || os.codigo || os.id?.slice(0, 5) || "").replace(/^#/, "");
+        const cli = os.cliente_nome || os.cliente || os.clienteNome || "Cliente";
+        return `<option value="${escapeHTML(os.id || "")}" data-num="${escapeHTML(num)}">OS #${escapeHTML(num)} • ${escapeHTML(cli)}</option>`;
+      }).join("");
+
+      if (currentVal) select.value = currentVal;
     }
 
     function getVisitsEnriched() {
@@ -1172,12 +2186,12 @@
       const saldoMes = entradasMes - saidasMes;
       const elSaldo = document.getElementById("kpiSaldoMes");
       elSaldo.textContent = formatBRL(saldoMes);
-      elSaldo.className = `kpi-value ${saldoMes >= 0 ? "text-emerald" : "text-rose"}`;
+      elSaldo.className = `hero-balance tabular ${saldoMes >= 0 ? "text-emerald" : "text-rose"}`;
 
-      const mesNome = now.toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
-      document.getElementById("kpiMesNome").textContent = mesNome.charAt(0).toUpperCase() + mesNome.slice(1);
+      const mesNome = now.toLocaleDateString("pt-BR", { month: "short", year: "numeric" });
+      document.getElementById("kpiMesNome").textContent = mesNome.replace(".", "");
       document.getElementById("kpiEntradasMes").textContent = formatBRL(entradasMes);
-      document.getElementById("kpiSaidasMes").textContent = `Saídas: ${formatBRL(saidasMes)}`;
+      document.getElementById("kpiSaidasMesVal").textContent = formatBRL(saidasMes);
 
       const osList = getAllOs();
       const contratosAtivos = appState.contratos.filter(c => normalizeText(c.status || "ativo") === "ativo").length;
@@ -1202,10 +2216,48 @@
         const horaStr = horaRaw ? ` às ${horaRaw}` : "";
         const servico = next.motivo || next.servico || next.descricao || next.observacoes || "Visita técnica";
         preview.innerHTML = `
-          <div style="color: var(--text); font-weight: 700; margin-bottom: 4px;">${escapeHTML(contact.clientName)}</div>
-          <div style="margin-bottom: 4px;">📅 ${dataStr}${escapeHTML(horaStr)}</div>
-          <div>🔧 ${escapeHTML(servico)}</div>
+          <div style="color: #ffffff; font-weight: 700; font-size: 14px; margin-bottom: 4px;">${escapeHTML(contact.clientName)}</div>
+          <div style="margin-bottom: 4px; color: var(--amber-bright); font-weight: 600;">📅 ${dataStr}${escapeHTML(horaStr)}</div>
+          <div style="color: var(--text-soft);">🔧 ${escapeHTML(servico)}</div>
         `;
+      }
+
+      // Preview das últimas 3 saídas
+      const recentSaidas = appState.financeiro
+        .filter(tx => getTxDirection(tx) === "saida")
+        .sort((a, b) => {
+          const da = parseLocalDate(getTxDateRaw(a));
+          const db = parseLocalDate(getTxDateRaw(b));
+          return (db ? db.getTime() : 0) - (da ? da.getTime() : 0);
+        })
+        .slice(0, 3);
+
+      const saidasContainer = document.getElementById("recentSaidasPreview");
+      if (recentSaidas.length === 0) {
+        saidasContainer.innerHTML = `
+          <div style="font-size: 12.5px; color: var(--muted); display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+            <span>Nenhuma saída registrada ainda.</span>
+            <button type="button" class="chip-btn" onclick="window.abrirModalSaida()">+ Lançar</button>
+          </div>
+        `;
+      } else {
+        saidasContainer.innerHTML = recentSaidas.map(tx => {
+          const title = tx.descricao || tx.titulo || tx.categoria || "Saída";
+          const cat = tx.categoria || "Despesa";
+          const dt = formatDateBR(getTxDateRaw(tx));
+          const val = Math.abs(parseMoney(tx.valor ?? tx.amount ?? 0));
+          return `
+            <div class="mini-saida-row" onclick="window.editarSaida('${escapeHTML(tx.id)}')">
+              <div style="min-width: 0;">
+                <div style="font-size: 13px; font-weight: 700; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHTML(title)}</div>
+                <div style="font-size: 11px; color: var(--muted);">${dt} • ${escapeHTML(cat)}</div>
+              </div>
+              <div class="tabular text-rose" style="font-size: 13px; font-weight: 800; white-space: nowrap;">
+                - ${formatBRL(val)}
+              </div>
+            </div>
+          `;
+        }).join("");
       }
     }
 
@@ -1253,7 +2305,7 @@
         const horaStr = horaRaw ? ` • ${horaRaw}` : "";
         const tecnico = v.tecnico ? ` • Técnico: ${v.tecnico}` : "";
         const servico = v.motivo || v.servico || v.descricao || v.observacoes || "";
-        const valor = parseMoney(v.valor ?? v.preco ?? 0);
+        const valor = parseMoney(v.valor ?? v.valor_visita ?? v.preco ?? 0);
 
         const [badgeLabel, badgeClass, cardClass] = badgeMap[v._bucket] || ["Agendada", "pill-upcoming", ""];
         const isExpanded = expandedVisits.has(v._key);
@@ -1332,7 +2384,10 @@
         return `
           <div class="visit-card ${cardClass} ${isExpanded ? "expanded" : ""}" data-visit-key="${escapeHTML(v._key)}">
             <div class="visit-top">
-              <div class="visit-client">${escapeHTML(contact.clientName)}</div>
+              <div class="visit-client-wrap">
+                <div class="client-avatar">${escapeHTML(getInitials(contact.clientName))}</div>
+                <div class="visit-client">${escapeHTML(contact.clientName)}</div>
+              </div>
               <div class="visit-badges">
                 <span class="pill ${badgeClass}">${badgeLabel}</span>
                 <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
@@ -1342,11 +2397,12 @@
             </div>
             <div class="visit-meta">
               <span>📅 ${dataStr}${escapeHTML(horaStr)}${escapeHTML(tecnico)}</span>
-              ${valor > 0 ? `<span>• <strong>${formatBRL(valor)}</strong></span>` : ""}
+              ${valor > 0 ? `<span class="visit-val-tag tabular">${formatBRL(valor)}</span>` : ""}
             </div>
             ${servico ? `<div class="visit-desc">${escapeHTML(servico)}</div>` : ""}
             <div class="visit-tap-hint">
               <span>Toque para ver endereço e WhatsApp</span>
+              <span style="color: var(--primary); font-weight: 600;">Abrir →</span>
             </div>
             <div class="visit-drawer">
               ${whatsRowHtml}
@@ -1390,12 +2446,18 @@
       document.getElementById("finSaidas").textContent = formatBRL(saidas);
       const elSaldo = document.getElementById("finSaldo");
       elSaldo.textContent = formatBRL(saldo);
-      elSaldo.className = saldo >= 0 ? "text-emerald" : "text-rose";
+      elSaldo.className = `tabular ${saldo >= 0 ? "text-emerald" : "text-rose"}`;
+
+      const query = normalizeText(finSearch);
 
       const filtered = byPeriod
         .filter(tx => {
-          if (finType === "todos") return true;
-          return getTxDirection(tx) === finType;
+          if (finType !== "todos" && getTxDirection(tx) !== finType) return false;
+          if (!query) return true;
+          const hay = normalizeText(
+            `${tx.descricao || ""} ${tx.titulo || ""} ${tx.categoria || ""} ${tx.cliente_nome || tx.cliente || ""} ${tx.os_num || ""}`
+          );
+          return hay.includes(query);
         })
         .sort((a, b) => {
           const da = parseLocalDate(getTxDateRaw(a));
@@ -1413,28 +2475,61 @@
         const titulo = tx.descricao || tx.titulo || tx.categoria || (isIn ? "Receita" : "Despesa");
         const cliente = tx.cliente_nome || tx.cliente || tx.clienteNome || "";
         const categoria = tx.categoria && tx.descricao ? tx.categoria : "";
+        const pagamento = tx.forma_pagamento || tx.pagamento || "";
+        const osNum = tx.os_num || "";
         const dataStr = formatDateBR(getTxDateRaw(tx));
         const val = Math.abs(parseMoney(tx.valor ?? tx.amount ?? 0));
 
         const subParts = [dataStr];
         if (cliente) subParts.push(escapeHTML(cliente));
         if (categoria) subParts.push(escapeHTML(categoria));
+        if (pagamento) subParts.push(escapeHTML(pagamento));
+
+        const canEditSaida = !isIn && !tx._fromOs && !tx._fromVisita && tx.id;
+
+        const actionsHtml = canEditSaida
+          ? `
+            <div class="tx-actions">
+              <button type="button" class="tx-action-btn" onclick="window.editarSaida('${escapeHTML(tx.id)}')">
+                ✏️ Editar Saída
+              </button>
+              <button type="button" class="tx-action-btn del" onclick="window.excluirSaida('${escapeHTML(tx.id)}')" title="Excluir Saída">
+                🗑️
+              </button>
+            </div>
+          `
+          : "";
 
         return `
           <div class="tx-item">
-            <div class="tx-info">
-              <div class="tx-title">${escapeHTML(titulo)}</div>
-              <div class="tx-sub">${subParts.join(" • ")}</div>
+            <div class="tx-main">
+              <div class="tx-left">
+                <div class="tx-dir-badge ${isIn ? "in" : "out"}">
+                  ${isIn
+                    ? `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>`
+                    : `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="7" y1="7" x2="17" y2="17"/><polyline points="17 7 17 17 7 17"/></svg>`
+                  }
+                </div>
+                <div class="tx-info">
+                  <div class="tx-title">${escapeHTML(titulo)}</div>
+                  <div class="tx-sub">
+                    <span>${subParts.join(" • ")}</span>
+                    ${osNum ? `<span class="tx-tag-os">OS #${escapeHTML(osNum)}</span>` : ""}
+                  </div>
+                </div>
+              </div>
+              <div class="tx-amount tabular ${isIn ? "text-emerald" : "text-rose"}">
+                ${isIn ? "+" : "-"} ${formatBRL(val)}
+              </div>
             </div>
-            <div class="tx-amount ${isIn ? "text-emerald" : "text-rose"}">
-              ${isIn ? "+" : "-"} ${formatBRL(val)}
-            </div>
+            ${actionsHtml}
           </div>
         `;
       }).join("");
     }
 
     function renderAll() {
+      populateOsSelect();
       renderOverview();
       renderVisits();
       renderFinance();
@@ -1447,6 +2542,154 @@
       document.querySelector(`.nav-btn[data-tab="${tab}"]`).classList.add("active");
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
+
+    // MODAL SAÍDA FUNCTIONS
+    window.abrirModalSaida = function () {
+      document.getElementById("saidaEditId").value = "";
+      document.getElementById("modalSaidaTag").textContent = "Saída de Caixa";
+      document.getElementById("modalSaidaTitle").textContent = "Nova Saída de Dinheiro";
+      document.getElementById("btnSubmitSaida").textContent = "Registrar Saída";
+      document.getElementById("sheetEditActions").classList.remove("visible");
+
+      document.getElementById("saidaValorInput").value = "";
+      document.getElementById("saidaDataInput").value = todayLocalISO();
+      document.getElementById("saidaCategoriaInput").value = "Compra de Peças / Estoque";
+      document.getElementById("saidaDescricaoInput").value = "";
+      document.getElementById("saidaPagamentoInput").value = "PIX";
+      document.getElementById("saidaOsSelect").value = "";
+
+      document.getElementById("modalSaidaOverlay").classList.add("open");
+      setTimeout(() => document.getElementById("saidaValorInput").focus(), 140);
+    };
+
+    window.editarSaida = function (id) {
+      const item = appState.financeiro.find(x => x.id === id);
+      if (!item) {
+        showToast("Lançamento não encontrado.", true);
+        return;
+      }
+
+      document.getElementById("saidaEditId").value = item.id;
+      document.getElementById("modalSaidaTag").textContent = "Editando Lançamento";
+      document.getElementById("modalSaidaTitle").textContent = "Editar Saída";
+      document.getElementById("btnSubmitSaida").textContent = "Salvar Alterações";
+      document.getElementById("sheetEditActions").classList.add("visible");
+
+      const val = Math.abs(parseMoney(item.valor ?? item.amount ?? 0));
+      document.getElementById("saidaValorInput").value = val > 0 ? val.toFixed(2) : "";
+      document.getElementById("saidaDataInput").value = toInputDateISO(getTxDateRaw(item));
+
+      const catSelect = document.getElementById("saidaCategoriaInput");
+      const catVal = item.categoria || "Outras Despesas";
+      if (!Array.from(catSelect.options).some(o => o.value === catVal)) {
+        const opt = document.createElement("option");
+        opt.value = catVal;
+        opt.textContent = catVal;
+        catSelect.appendChild(opt);
+      }
+      catSelect.value = catVal;
+
+      document.getElementById("saidaDescricaoInput").value = item.descricao || item.titulo || "";
+      document.getElementById("saidaPagamentoInput").value = item.forma_pagamento || item.pagamento || "PIX";
+      document.getElementById("saidaOsSelect").value = item.os_id || item.referencia_id || "";
+
+      document.getElementById("modalSaidaOverlay").classList.add("open");
+    };
+
+    window.fecharModalSaida = function () {
+      document.getElementById("modalSaidaOverlay").classList.remove("open");
+    };
+
+    window.excluirSaida = async function (id) {
+      if (!id) return;
+      if (!confirm("Deseja excluir esta saída? O saldo será recalculado automaticamente.")) return;
+      try {
+        await deleteDoc(doc(db, "financeiro", id));
+        showToast("🗑️ Saída excluída.");
+        fecharModalSaida();
+      } catch (err) {
+        console.error("Erro ao excluir saída:", err);
+        showToast("Erro ao excluir saída no Firebase.", true);
+      }
+    };
+
+    document.getElementById("formSaida").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const editId = document.getElementById("saidaEditId").value.trim();
+      const valor = parseMoney(document.getElementById("saidaValorInput").value);
+      const dataStr = document.getElementById("saidaDataInput").value;
+      const categoria = document.getElementById("saidaCategoriaInput").value;
+      const descricao = document.getElementById("saidaDescricaoInput").value.trim();
+      const pagamento = document.getElementById("saidaPagamentoInput").value;
+      const osSelect = document.getElementById("saidaOsSelect");
+      const osId = osSelect.value;
+      const osNum = osId ? (osSelect.options[osSelect.selectedIndex]?.dataset?.num || "") : "";
+
+      if (valor <= 0) {
+        showToast("Informe um valor maior que R$ 0,00.", true);
+        return;
+      }
+
+      const btn = document.getElementById("btnSubmitSaida");
+      btn.disabled = true;
+      btn.textContent = "Salvando...";
+
+      const payload = {
+        tipo: "saida",
+        categoria,
+        descricao,
+        titulo: descricao,
+        valor: Number(valor.toFixed(2)),
+        data: dataStr,
+        data_mov: dataStr,
+        forma_pagamento: pagamento,
+        os_id: osId || "",
+        os_num: osNum || "",
+        origem: "mobile",
+        atualizado_em: new Date().toISOString()
+      };
+
+      try {
+        if (editId) {
+          await updateDoc(doc(db, "financeiro", editId), payload);
+          showToast("✅ Saída atualizada!");
+        } else {
+          payload.criado_em = new Date().toISOString();
+          await addDoc(collection(db, "financeiro"), payload);
+          showToast("✅ Saída registrada no caixa!");
+        }
+        fecharModalSaida();
+      } catch (err) {
+        console.error("Erro ao salvar saída:", err);
+        showToast("Erro ao salvar no Firebase. Verifique a conexão.", true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = editId ? "Salvar Alterações" : "Registrar Saída";
+      }
+    });
+
+    // Quick add value buttons
+    document.querySelectorAll("[data-add-val]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const add = parseFloat(btn.dataset.addVal) || 0;
+        const input = document.getElementById("saidaValorInput");
+        const current = parseMoney(input.value);
+        input.value = (current + add).toFixed(2);
+      });
+    });
+
+    document.getElementById("btnHeroNovaSaida").addEventListener("click", window.abrirModalSaida);
+    document.getElementById("btnFinNovaSaida").addEventListener("click", window.abrirModalSaida);
+    document.getElementById("fabNovaSaida").addEventListener("click", window.abrirModalSaida);
+    document.getElementById("btnCloseSaida").addEventListener("click", window.fecharModalSaida);
+    document.getElementById("btnCancelSaidaModal").addEventListener("click", window.fecharModalSaida);
+    document.getElementById("btnDeleteSaidaModal").addEventListener("click", () => {
+      const id = document.getElementById("saidaEditId").value.trim();
+      window.excluirSaida(id);
+    });
+    document.getElementById("modalSaidaOverlay").addEventListener("click", (e) => {
+      if (e.target.id === "modalSaidaOverlay") window.fecharModalSaida();
+    });
 
     document.querySelectorAll(".nav-btn[data-tab]").forEach(btn => {
       btn.addEventListener("click", () => switchTab(btn.dataset.tab));
@@ -1496,6 +2739,11 @@
       document.querySelectorAll("#finTypeFilters .chip-btn").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
       finType = btn.dataset.type;
+      renderFinance();
+    });
+
+    document.getElementById("finSearchInput").addEventListener("input", e => {
+      finSearch = e.target.value;
       renderFinance();
     });
 
