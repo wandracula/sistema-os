@@ -1,0 +1,2272 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#060a14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>SMUNNA TECH • Mobile</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #060a14;
+      --bg-elevated: #0c1324;
+      --surface: rgba(17, 25, 44, 0.86);
+      --surface-solid: #11192c;
+      --surface-2: rgba(27, 38, 66, 0.72);
+      --border: rgba(148, 163, 184, 0.12);
+      --border-strong: rgba(148, 163, 184, 0.22);
+      --highlight: rgba(255, 255, 255, 0.06);
+      --text: #f8fafc;
+      --text-soft: #cbd5e1;
+      --muted: #8b9bb4;
+      --primary: #38bdf8;
+      --primary-deep: #0284c7;
+      --primary-bg: rgba(56, 189, 248, 0.14);
+      --emerald: #10b981;
+      --emerald-bright: #34d399;
+      --emerald-bg: rgba(16, 185, 129, 0.14);
+      --amber: #f59e0b;
+      --amber-bright: #fbbf24;
+      --amber-bg: rgba(245, 158, 11, 0.14);
+      --rose: #f43f5e;
+      --rose-bright: #fb7185;
+      --rose-bg: rgba(244, 63, 94, 0.14);
+      --indigo: #818cf8;
+      --indigo-bright: #a5b4fc;
+      --indigo-bg: rgba(129, 140, 248, 0.15);
+      --radius: 18px;
+      --radius-sm: 13px;
+      --shadow-card: 0 10px 30px -10px rgba(0, 0, 0, 0.65), inset 0 1px 0 var(--highlight);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    select option {
+      background: #0f172a;
+      color: #f8fafc;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 15% -5%, rgba(56, 189, 248, 0.13) 0%, transparent 42%),
+        radial-gradient(circle at 88% 8%, rgba(16, 185, 129, 0.09) 0%, transparent 38%),
+        radial-gradient(circle at 50% 100%, rgba(99, 102, 241, 0.08) 0%, transparent 45%);
+      background-attachment: fixed;
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: calc(108px + env(safe-area-inset-bottom));
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+    .app-shell { max-width: 520px; margin: 0 auto; }
+
+    /* HEADER */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(6, 10, 20, 0.84);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+      padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-wrap { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .brand-logo {
+      width: 38px; height: 38px; border-radius: 12px;
+      background: linear-gradient(135deg, #38bdf8 0%, #2563eb 55%, #1d4ed8 100%);
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 14px;
+      color: #ffffff; letter-spacing: -0.5px; flex-shrink: 0;
+    }
+    .brand { display: flex; flex-direction: column; min-width: 0; }
+    .brand-title {
+      font-family: 'Plus Jakarta Sans', sans-serif; font-size: 15px; font-weight: 800;
+      letter-spacing: 0.3px; display: flex; align-items: center; gap: 6px; color: #ffffff;
+    }
+    .brand-badge {
+      font-family: 'Inter', sans-serif; font-size: 9.5px; font-weight: 800;
+      text-transform: uppercase; letter-spacing: 0.6px; padding: 2px 7px; border-radius: 999px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(99, 102, 241, 0.2));
+      border: 1px solid rgba(56, 189, 248, 0.28); color: #7dd3fc;
+    }
+    .live-indicator { font-size: 11px; color: var(--muted); margin-top: 2px; display: flex; align-items: center; gap: 6px; }
+    .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--amber); display: inline-block; flex-shrink: 0; }
+    .live-dot.online { background: var(--emerald); box-shadow: 0 0 10px rgba(16, 185, 129, 0.75); }
+    .live-dot.offline { background: var(--rose); box-shadow: 0 0 8px rgba(244, 63, 94, 0.7); }
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .pc-link {
+      background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border); color: var(--text-soft);
+      height: 34px; padding: 0 11px; border-radius: 10px; font-size: 11.5px; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 5px; text-decoration: none; transition: all 0.16s ease;
+    }
+    .pc-link:active { transform: scale(0.96); background: rgba(255, 255, 255, 0.08); }
+
+    main { padding: 16px 16px 20px; }
+    .section { display: none; animation: fadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1); }
+    .section.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .section-head-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+    .section-title { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 19px; font-weight: 800; letter-spacing: -0.3px; color: #ffffff; }
+    .section-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    /* ACTION BUTTONS */
+    .btn-saida-primary,
+    .btn-entrada-primary,
+    .btn-lembrete-primary {
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 9px 12px; border-radius: 12px; font-size: 12px; font-weight: 800;
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      cursor: pointer; transition: transform 0.15s ease; flex-shrink: 0;
+    }
+    .btn-saida-primary {
+      background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%);
+      color: #ffffff; box-shadow: 0 8px 20px -6px rgba(244, 63, 94, 0.55);
+    }
+    .btn-entrada-primary {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: #022c22; box-shadow: 0 8px 20px -6px rgba(16, 185, 129, 0.5);
+    }
+    .btn-lembrete-primary {
+      background: linear-gradient(135deg, #818cf8 0%, #6366f1 100%);
+      color: #ffffff; padding: 9px 13px; box-shadow: 0 8px 20px -6px rgba(99, 102, 241, 0.55);
+    }
+    .btn-saida-primary:active,
+    .btn-entrada-primary:active,
+    .btn-lembrete-primary:active { transform: scale(0.95); }
+    .inline-btn-pair { display: flex; gap: 6px; flex-shrink: 0; }
+
+    /* HERO BALANCE CARD */
+    .hero-card {
+      position: relative; overflow: hidden; border-radius: 22px; padding: 18px; margin-bottom: 14px;
+      background:
+        radial-gradient(circle at 100% 0%, rgba(56, 189, 248, 0.22) 0%, transparent 52%),
+        radial-gradient(circle at 0% 100%, rgba(16, 185, 129, 0.16) 0%, transparent 50%),
+        linear-gradient(145deg, #131e36 0%, #0d1527 100%);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      box-shadow: 0 18px 38px -14px rgba(2, 6, 23, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+    .hero-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .hero-eyebrow {
+      font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.7px;
+      color: #94a3b8; display: flex; align-items: center; gap: 6px;
+    }
+    .hero-month-pill {
+      font-size: 10px; font-weight: 700; text-transform: capitalize; padding: 2px 8px;
+      border-radius: 999px; background: rgba(255, 255, 255, 0.07); color: #cbd5e1;
+    }
+    .hero-balance {
+      font-family: 'Plus Jakarta Sans', sans-serif; font-size: 31px; font-weight: 800;
+      letter-spacing: -0.8px; margin-top: 6px; line-height: 1.1;
+    }
+    .hero-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 14px; }
+    .hero-metrics {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+      margin-top: 14px; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .hero-metric-box {
+      background: rgba(6, 10, 20, 0.42); border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 14px; padding: 10px 12px; display: flex; align-items: center; gap: 10px;
+    }
+    .metric-icon { width: 30px; height: 30px; border-radius: 9px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .metric-icon.in { background: rgba(16, 185, 129, 0.16); color: var(--emerald-bright); }
+    .metric-icon.out { background: rgba(244, 63, 94, 0.16); color: var(--rose-bright); }
+    .metric-label { font-size: 10.5px; font-weight: 600; color: var(--muted); }
+    .metric-val { font-size: 13.5px; font-weight: 800; margin-top: 1px; }
+
+    /* KPI GRID */
+    .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    .kpi-card {
+      background: var(--surface); backdrop-filter: blur(12px); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow-card);
+      transition: transform 0.15s ease, border-color 0.15s ease; cursor: pointer;
+    }
+    .kpi-card:active { transform: scale(0.98); border-color: var(--border-strong); }
+    .kpi-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+    .kpi-label { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+    .kpi-badge-icon { width: 28px; height: 28px; border-radius: 9px; display: flex; align-items: center; justify-content: center; }
+    .kpi-value { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 20px; font-weight: 800; letter-spacing: -0.4px; }
+    .kpi-foot { font-size: 11px; margin-top: 4px; color: var(--muted); }
+
+    .text-emerald { color: var(--emerald-bright); }
+    .text-amber { color: var(--amber-bright); }
+    .text-rose { color: var(--rose-bright); }
+    .text-primary { color: var(--primary); }
+    .text-indigo { color: var(--indigo-bright); }
+
+    /* GENERIC GLASS CARD */
+    .card {
+      background: var(--surface); backdrop-filter: blur(12px); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 16px; margin-bottom: 12px; box-shadow: var(--shadow-card);
+    }
+    .card-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .card-title {
+      font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13.5px; font-weight: 700;
+      color: #ffffff; display: flex; align-items: center; gap: 7px;
+    }
+    .progress-track {
+      width: 100%; height: 9px; background: rgba(6, 10, 20, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 999px; overflow: hidden; margin: 10px 0 8px;
+    }
+    .progress-fill {
+      height: 100%; background: linear-gradient(90deg, #38bdf8 0%, #10b981 100%);
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.45); border-radius: 999px;
+      transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .progress-meta { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); }
+
+    /* PILLS */
+    .pill {
+      font-size: 10.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+      white-space: nowrap; letter-spacing: 0.2px;
+    }
+    .pill-today { background: var(--emerald-bg); color: var(--emerald-bright); border: 1px solid rgba(16, 185, 129, 0.25); }
+    .pill-overdue { background: var(--rose-bg); color: var(--rose-bright); border: 1px solid rgba(244, 63, 94, 0.25); }
+    .pill-upcoming { background: var(--amber-bg); color: var(--amber-bright); border: 1px solid rgba(245, 158, 11, 0.25); }
+    .pill-done { background: var(--primary-bg); color: var(--primary); border: 1px solid rgba(56, 189, 248, 0.25); }
+    .pill-indigo { background: var(--indigo-bg); color: var(--indigo-bright); border: 1px solid rgba(129, 140, 248, 0.28); }
+    .pill-muted { background: rgba(148, 163, 184, 0.12); color: var(--muted); border: 1px solid rgba(148, 163, 184, 0.2); }
+
+    /* VISITAS */
+    .visit-card {
+      background: var(--surface); backdrop-filter: blur(12px); border: 1px solid var(--border);
+      border-left: 4px solid var(--amber); border-radius: var(--radius); padding: 14px;
+      margin-bottom: 11px; box-shadow: var(--shadow-card); cursor: pointer;
+      transition: border-color 0.18s ease, background 0.18s ease;
+    }
+    .visit-card:active { background: rgba(24, 35, 62, 0.92); }
+    .visit-card.overdue { border-left-color: var(--rose); }
+    .visit-card.today { border-left-color: var(--emerald); }
+    .visit-card.done { border-left-color: var(--primary); opacity: 0.94; }
+    .visit-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; }
+    .visit-client-wrap { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .client-avatar {
+      width: 34px; height: 34px; border-radius: 11px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.18), rgba(129, 140, 248, 0.18));
+      border: 1px solid rgba(56, 189, 248, 0.22); color: #bae6fd; font-size: 12px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .visit-client { font-size: 14.5px; font-weight: 700; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .visit-badges { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .chevron-icon { color: var(--muted); transition: transform 0.22s ease; flex-shrink: 0; }
+    .visit-card.expanded .chevron-icon { transform: rotate(180deg); color: var(--primary); }
+    .visit-meta { font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 8px; }
+    .visit-val-tag { color: var(--emerald-bright); font-weight: 700; background: rgba(16, 185, 129, 0.1); padding: 1px 7px; border-radius: 6px; }
+    .visit-desc {
+      font-size: 12.5px; color: var(--text-soft); background: rgba(6, 10, 20, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.04); padding: 9px 11px; border-radius: 11px;
+    }
+    .visit-tap-hint { font-size: 11px; color: var(--muted); margin-top: 9px; display: flex; align-items: center; justify-content: space-between; }
+    .visit-card.expanded .visit-tap-hint { display: none; }
+    .visit-drawer {
+      display: none; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border);
+      flex-direction: column; gap: 8px;
+    }
+    .visit-card.expanded .visit-drawer { display: flex; animation: fadeIn 0.18s ease; }
+
+    .contact-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 13px;
+      padding: 10px 12px; text-decoration: none; color: var(--text); min-height: 48px;
+    }
+    .contact-row:active { transform: scale(0.985); }
+    .contact-row.disabled { opacity: 0.52; pointer-events: none; }
+    .contact-row.whats-row { border-color: rgba(16, 185, 129, 0.32); background: linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(16, 185, 129, 0.05)); }
+    .contact-row.maps-row { border-color: rgba(56, 189, 248, 0.32); background: linear-gradient(135deg, rgba(56, 189, 248, 0.12), rgba(56, 189, 248, 0.05)); }
+    .contact-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .contact-icon { width: 36px; height: 36px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .whats-row .contact-icon { background: rgba(16, 185, 129, 0.2); color: var(--emerald-bright); }
+    .maps-row .contact-icon { background: rgba(56, 189, 248, 0.2); color: var(--primary); }
+    .disabled .contact-icon { background: rgba(148, 163, 184, 0.14); color: var(--muted); }
+    .contact-info { min-width: 0; }
+    .contact-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; color: var(--muted); }
+    .contact-value { font-size: 13px; font-weight: 600; color: #ffffff; word-break: break-word; }
+    .contact-action-tag { font-size: 11px; font-weight: 800; padding: 5px 10px; border-radius: 9px; white-space: nowrap; flex-shrink: 0; }
+    .whats-row .contact-action-tag { background: var(--emerald); color: #022c22; }
+    .maps-row .contact-action-tag { background: var(--primary); color: #06101f; }
+
+    /* LEMBRETES */
+    .rem-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .rem-card {
+      background: var(--surface); backdrop-filter: blur(12px); border: 1px solid var(--border);
+      border-left: 4px solid var(--indigo); border-radius: var(--radius); padding: 13px 14px;
+      margin-bottom: 10px; box-shadow: var(--shadow-card);
+    }
+    .rem-card.cobranca { border-left-color: var(--amber); }
+    .rem-card.visita { border-left-color: var(--primary); }
+    .rem-card.geral { border-left-color: var(--indigo); }
+    .rem-card.overdue { border-left-color: var(--rose); }
+    .rem-card.done { border-left-color: rgba(148, 163, 184, 0.35); opacity: 0.72; }
+    .rem-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .rem-left { display: flex; align-items: flex-start; gap: 10px; min-width: 0; flex: 1; }
+    .rem-type-icon {
+      width: 34px; height: 34px; border-radius: 10px; display: flex; align-items: center;
+      justify-content: center; font-size: 16px; flex-shrink: 0; margin-top: 1px;
+    }
+    .rem-type-icon.cobranca { background: var(--amber-bg); border: 1px solid rgba(245, 158, 11, 0.28); color: var(--amber-bright); }
+    .rem-type-icon.visita { background: var(--primary-bg); border: 1px solid rgba(56, 189, 248, 0.28); color: var(--primary); }
+    .rem-type-icon.geral { background: var(--indigo-bg); border: 1px solid rgba(129, 140, 248, 0.28); color: var(--indigo-bright); }
+    .rem-title { font-size: 14px; font-weight: 700; color: #ffffff; line-height: 1.3; }
+    .rem-card.done .rem-title { text-decoration: line-through; color: var(--text-soft); }
+    .rem-meta { font-size: 11.5px; color: var(--muted); margin-top: 4px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .rem-val-tag {
+      color: var(--amber-bright); background: var(--amber-bg); border: 1px solid rgba(245, 158, 11, 0.25);
+      font-weight: 700; font-size: 10.5px; padding: 1px 7px; border-radius: 6px;
+    }
+    .rem-desc {
+      margin-top: 9px; font-size: 12.5px; color: var(--text-soft); background: rgba(6, 10, 20, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.04); padding: 8px 11px; border-radius: 10px; white-space: pre-wrap;
+    }
+    .rem-actions {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+      margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .rem-action-btn {
+      flex: 1 1 auto; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border);
+      color: var(--text-soft); padding: 7px 10px; border-radius: 10px; font-size: 11px; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      cursor: pointer; text-decoration: none; white-space: nowrap;
+    }
+    .rem-action-btn:active { transform: scale(0.97); }
+    .rem-action-btn.done-btn { background: var(--emerald-bg); border-color: rgba(16, 185, 129, 0.3); color: var(--emerald-bright); }
+    .rem-action-btn.pay-btn { background: rgba(16, 185, 129, 0.2); border-color: rgba(16, 185, 129, 0.45); color: #6ee7b7; }
+    .rem-action-btn.whats-btn { background: rgba(34, 197, 94, 0.14); border-color: rgba(34, 197, 94, 0.32); color: #86efac; }
+    .rem-action-btn.del-btn { flex: 0 0 auto; padding: 7px 10px; color: var(--rose-bright); border-color: rgba(244, 63, 94, 0.24); background: rgba(244, 63, 94, 0.08); }
+
+    /* FILTROS */
+    .filter-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 11px; scrollbar-width: none; }
+    .filter-row::-webkit-scrollbar { display: none; }
+    .chip-btn {
+      background: var(--surface); border: 1px solid var(--border); color: var(--muted);
+      padding: 7px 12px; border-radius: 999px; font-size: 11.5px; font-weight: 600;
+      white-space: nowrap; cursor: pointer; transition: all 0.15s ease;
+    }
+    .chip-btn.active {
+      background: linear-gradient(135deg, #38bdf8, #0ea5e9); color: #04101f;
+      border-color: transparent; font-weight: 700; box-shadow: 0 4px 14px rgba(56, 189, 248, 0.3);
+    }
+    .chip-btn.indigo-active.active {
+      background: linear-gradient(135deg, #818cf8, #6366f1); color: #ffffff;
+      box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35);
+    }
+
+    /* FINANCEIRO */
+    .fin-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .fin-box { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 11px 10px; box-shadow: var(--shadow-card); }
+    .fin-box span { display: block; font-size: 10.5px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+    .fin-box strong { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13.5px; font-weight: 800; }
+    .search-box { position: relative; margin-bottom: 12px; }
+    .search-box svg { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+    .search-input {
+      width: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: 13px;
+      padding: 10px 14px 10px 38px; color: #ffffff; font-size: 12.5px; outline: none;
+    }
+    .search-input::placeholder { color: var(--muted); }
+    .search-input:focus { border-color: var(--primary); }
+
+    .tx-item {
+      background: var(--surface); backdrop-filter: blur(10px); border: 1px solid var(--border);
+      border-radius: 15px; padding: 12px 13px; margin-bottom: 9px; box-shadow: var(--shadow-card);
+    }
+    .tx-main { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .tx-left { display: flex; align-items: flex-start; gap: 11px; min-width: 0; flex: 1; }
+    .tx-dir-badge {
+      width: 36px; height: 36px; border-radius: 11px; display: flex; align-items: center;
+      justify-content: center; flex-shrink: 0; margin-top: 1px;
+    }
+    .tx-dir-badge.in { background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.24); color: var(--emerald-bright); }
+    .tx-dir-badge.out { background: rgba(244, 63, 94, 0.14); border: 1px solid rgba(244, 63, 94, 0.24); color: var(--rose-bright); }
+    .tx-info { min-width: 0; flex: 1; }
+    .tx-title { font-size: 13.5px; font-weight: 700; color: #ffffff; line-height: 1.3; word-break: break-word; }
+    .tx-sub { font-size: 11px; color: var(--muted); margin-top: 3px; display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+    .tx-notes {
+      margin-top: 6px; font-size: 11.5px; color: var(--text-soft); background: rgba(6, 10, 20, 0.42);
+      border: 1px solid rgba(255, 255, 255, 0.04); padding: 6px 9px; border-radius: 9px; white-space: pre-wrap;
+    }
+    .tx-tag-os { font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 5px; background: rgba(56, 189, 248, 0.14); color: #7dd3fc; }
+    .tx-tag-auto { font-size: 9.5px; font-weight: 700; padding: 1px 6px; border-radius: 5px; background: rgba(148, 163, 184, 0.14); color: var(--muted); }
+    .tx-amount { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; font-weight: 800; white-space: nowrap; flex-shrink: 0; padding-top: 2px; }
+    .tx-actions { display: flex; align-items: center; gap: 8px; margin-top: 10px; padding-top: 9px; border-top: 1px solid rgba(255, 255, 255, 0.06); }
+    .tx-action-btn {
+      flex: 1; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border); color: var(--text-soft);
+      padding: 6px 10px; border-radius: 9px; font-size: 11px; font-weight: 600;
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px; cursor: pointer;
+    }
+    .tx-action-btn:active { background: rgba(255, 255, 255, 0.1); }
+    .tx-action-btn.del { flex: 0 0 auto; padding: 6px 11px; color: var(--rose-bright); border-color: rgba(244, 63, 94, 0.24); background: rgba(244, 63, 94, 0.08); }
+
+    .mini-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.06); cursor: pointer; }
+    .mini-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .mini-row:first-child { padding-top: 2px; }
+    .empty-state {
+      text-align: center; padding: 28px 16px; background: var(--surface);
+      border: 1px dashed var(--border-strong); border-radius: var(--radius); color: var(--muted); font-size: 13px;
+    }
+
+    /* FAB CONTEXTUAL */
+    .fab-main {
+      position: fixed; right: 16px; bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 35;
+      background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
+      border: 1px solid rgba(255, 255, 255, 0.24); color: #04101f; padding: 12px 16px;
+      border-radius: 999px; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 12.5px; font-weight: 800;
+      display: inline-flex; align-items: center; gap: 7px;
+      box-shadow: 0 12px 28px -6px rgba(14, 165, 233, 0.6); cursor: pointer;
+    }
+    .fab-main.mode-reminder {
+      background: linear-gradient(135deg, #818cf8 0%, #6366f1 100%); color: #ffffff;
+      box-shadow: 0 12px 28px -6px rgba(99, 102, 241, 0.65);
+    }
+    .fab-main:active { transform: scale(0.94); }
+
+    /* BOTTOM NAV (4 ABAS) */
+    nav.bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
+      background: rgba(11, 17, 32, 0.92); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid var(--border); padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+    }
+    .nav-inner { max-width: 520px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+    .nav-btn {
+      background: transparent; border: 1px solid transparent; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+      padding: 7px 2px; border-radius: 13px; font-size: 10.5px; font-weight: 600; cursor: pointer; position: relative;
+    }
+    .nav-btn.active { color: var(--primary); background: rgba(56, 189, 248, 0.12); border-color: rgba(56, 189, 248, 0.22); font-weight: 700; }
+    .nav-btn[data-tab="reminders"].active { color: var(--indigo-bright); background: rgba(129, 140, 248, 0.14); border-color: rgba(129, 140, 248, 0.25); }
+    .nav-badge {
+      position: absolute; top: 3px; right: 16%; background: linear-gradient(135deg, #fbbf24, #f59e0b);
+      color: #060a14; font-size: 9.5px; font-weight: 800; min-width: 16px; height: 16px; padding: 0 4px;
+      border-radius: 999px; display: inline-flex; align-items: center; justify-content: center;
+      box-shadow: 0 2px 8px rgba(245, 158, 11, 0.45);
+    }
+    .nav-badge.indigo { background: linear-gradient(135deg, #a5b4fc, #6366f1); color: #0f172a; box-shadow: 0 2px 8px rgba(99, 102, 241, 0.5); }
+
+    /* MODAIS */
+    .modal-overlay {
+      position: fixed; inset: 0; z-index: 60; background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      display: none; align-items: flex-end; justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-sheet {
+      width: 100%; max-width: 520px; background: linear-gradient(180deg, #131c33 0%, #0b1120 100%);
+      border-top: 1px solid rgba(255, 255, 255, 0.14); border-radius: 26px 26px 0 0;
+      padding: 12px 18px calc(22px + env(safe-area-inset-bottom)); max-height: 92vh; overflow-y: auto;
+      box-shadow: 0 -20px 50px rgba(0, 0, 0, 0.85); animation: sheetSlideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes sheetSlideUp { from { transform: translateY(100%); opacity: 0.6; } to { transform: translateY(0); opacity: 1; } }
+    .sheet-handle { width: 40px; height: 4px; border-radius: 999px; background: rgba(148, 163, 184, 0.3); margin: 0 auto 14px; }
+    .sheet-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+    .sheet-tag {
+      display: inline-block; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px;
+      padding: 3px 8px; border-radius: 6px; background: var(--rose-bg); color: var(--rose-bright); border: 1px solid rgba(244, 63, 94, 0.25);
+    }
+    .sheet-tag.entrada { background: var(--emerald-bg); color: var(--emerald-bright); border-color: rgba(16, 185, 129, 0.28); }
+    .sheet-tag.lembrete { background: var(--indigo-bg); color: var(--indigo-bright); border-color: rgba(129, 140, 248, 0.3); }
+    .sheet-title { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 18px; font-weight: 800; color: #ffffff; margin-top: 5px; }
+    .sheet-close {
+      width: 34px; height: 34px; border-radius: 50%; background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border); color: var(--muted); font-size: 16px;
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+
+    .type-switch {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px;
+      background: rgba(6, 10, 20, 0.65); padding: 5px; border-radius: 14px; border: 1px solid var(--border);
+    }
+    .type-switch-btn {
+      background: transparent; border: 1px solid transparent; color: var(--muted); padding: 10px 8px;
+      border-radius: 10px; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; font-weight: 800;
+      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .type-switch-btn.active-saida { background: linear-gradient(135deg, rgba(244, 63, 94, 0.24), rgba(225, 29, 72, 0.18)); border-color: rgba(244, 63, 94, 0.45); color: #fda4af; }
+    .type-switch-btn.active-entrada { background: linear-gradient(135deg, rgba(16, 185, 129, 0.24), rgba(5, 150, 105, 0.18)); border-color: rgba(16, 185, 129, 0.45); color: #6ee7b7; }
+
+    .form-group { margin-top: 13px; }
+    .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 13px; }
+    .form-label { display: block; font-size: 11.5px; font-weight: 600; color: var(--text-soft); margin-bottom: 6px; }
+    .form-control {
+      width: 100%; background: rgba(6, 10, 20, 0.72); border: 1px solid var(--border-strong);
+      border-radius: 13px; padding: 11px 13px; color: #ffffff; font-family: inherit; font-size: 13.5px; outline: none;
+    }
+    textarea.form-control { resize: vertical; min-height: 70px; }
+    .form-control:focus { border-color: var(--rose); }
+    .modal-sheet.mode-entrada .form-control:focus { border-color: var(--emerald); }
+    .modal-sheet.mode-lembrete .form-control:focus { border-color: var(--indigo); }
+    .form-control.valor-input { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 18px; font-weight: 800; color: var(--rose-bright); }
+    .modal-sheet.mode-entrada .form-control.valor-input { color: var(--emerald-bright); }
+    .modal-sheet.mode-lembrete .form-control.valor-input { color: var(--amber-bright); }
+
+    .quick-vals { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+    .quick-val-btn {
+      flex: 1; background: rgba(244, 63, 94, 0.1); border: 1px solid rgba(244, 63, 94, 0.22);
+      color: #fda4af; padding: 6px 6px; border-radius: 9px; font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .modal-sheet.mode-entrada .quick-val-btn { background: rgba(16, 185, 129, 0.12); border-color: rgba(16, 185, 129, 0.28); color: #6ee7b7; }
+    .quick-date-btn {
+      flex: 1; background: rgba(129, 140, 248, 0.12); border: 1px solid rgba(129, 140, 248, 0.28);
+      color: #c7d2fe; padding: 6px 8px; border-radius: 9px; font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+
+    .check-banner {
+      display: none; align-items: center; gap: 9px; margin-top: 12px;
+      background: rgba(129, 140, 248, 0.12); border: 1px solid rgba(129, 140, 248, 0.3);
+      border-radius: 12px; padding: 10px 12px; font-size: 12px; color: #e0e7ff;
+    }
+    .check-banner.visible { display: flex; }
+    .check-banner input[type="checkbox"] { width: 17px; height: 17px; accent-color: #10b981; flex-shrink: 0; }
+
+    .sheet-footer { margin-top: 18px; display: flex; flex-direction: column; gap: 8px; }
+    .btn-submit-modal {
+      width: 100%; background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%);
+      border: 1px solid rgba(255, 255, 255, 0.18); color: #ffffff; padding: 13px; border-radius: 14px;
+      font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; font-weight: 800; cursor: pointer;
+      box-shadow: 0 10px 24px -6px rgba(244, 63, 94, 0.55);
+    }
+    .modal-sheet.mode-entrada .btn-submit-modal { background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: #022c22; box-shadow: 0 10px 24px -6px rgba(16, 185, 129, 0.5); }
+    .modal-sheet.mode-lembrete .btn-submit-modal { background: linear-gradient(135deg, #818cf8 0%, #6366f1 100%); color: #ffffff; box-shadow: 0 10px 24px -6px rgba(99, 102, 241, 0.55); }
+    .btn-submit-modal:disabled { opacity: 0.6; cursor: not-allowed; }
+    .sheet-edit-actions { display: none; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .sheet-edit-actions.visible { display: grid; }
+    .btn-delete-modal { background: rgba(244, 63, 94, 0.12); border: 1px solid rgba(244, 63, 94, 0.3); color: var(--rose-bright); padding: 10px; border-radius: 12px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .btn-cancel-modal { background: rgba(255, 255, 255, 0.06); border: 1px solid var(--border); color: var(--text-soft); padding: 10px; border-radius: 12px; font-size: 12px; font-weight: 700; cursor: pointer; }
+
+    /* TOAST */
+    .toast-banner {
+      position: fixed; top: calc(68px + env(safe-area-inset-top)); left: 50%;
+      transform: translateX(-50%) translateY(-10px); z-index: 80;
+      background: rgba(15, 23, 42, 0.96); backdrop-filter: blur(12px);
+      border: 1px solid rgba(56, 189, 248, 0.4); color: #f8fafc;
+      padding: 10px 16px; border-radius: 12px; font-size: 12px; font-weight: 700;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.7); opacity: 0; pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease; max-width: 92vw; text-align: center;
+    }
+    .toast-banner.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .toast-banner.error { border-color: rgba(244, 63, 94, 0.55); color: #fecdd3; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header>
+      <div class="brand-wrap">
+        <div class="brand-logo">ST</div>
+        <div class="brand">
+          <div class="brand-title">SMUNNA TECH <span class="brand-badge">Mobile</span></div>
+          <div class="live-indicator">
+            <span class="live-dot" id="liveDot"></span>
+            <span id="liveText">Conectando ao Firebase...</span>
+          </div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <a class="pc-link" href="index.html" title="Abrir Sistema Completo">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <rect x="2" y="3" width="20" height="14" rx="2" />
+            <line x1="8" y1="21" x2="16" y2="21" />
+            <line x1="12" y1="17" x2="12" y2="21" />
+          </svg>
+          PC
+        </a>
+      </div>
+    </header>
+
+    <main>
+      <!-- ABA 1: VISÃO GERAL -->
+      <section id="sec-overview" class="section active">
+        <div class="section-head-row">
+          <div>
+            <h1 class="section-title">Visão Geral</h1>
+            <p class="section-sub">Gestão operacional, lembretes e caixa em tempo real</p>
+          </div>
+        </div>
+
+        <div class="hero-card">
+          <div class="hero-top">
+            <div>
+              <div class="hero-eyebrow">
+                Saldo Líquido
+                <span class="hero-month-pill" id="kpiMesNome">Mês atual</span>
+              </div>
+              <div class="hero-balance tabular text-emerald" id="kpiSaldoMes">R$ 0,00</div>
+            </div>
+          </div>
+
+          <div class="hero-actions">
+            <button type="button" class="btn-entrada-primary" id="btnHeroNovaEntrada">＋ Nova Entrada</button>
+            <button type="button" class="btn-saida-primary" id="btnHeroNovaSaida">− Nova Saída</button>
+          </div>
+
+          <div class="hero-metrics">
+            <div class="hero-metric-box">
+              <div class="metric-icon in">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                  <line x1="7" y1="17" x2="17" y2="7" />
+                  <polyline points="7 7 17 7 17 17" />
+                </svg>
+              </div>
+              <div>
+                <div class="metric-label">Entradas (Mês)</div>
+                <div class="metric-val tabular text-emerald" id="kpiEntradasMes">R$ 0,00</div>
+              </div>
+            </div>
+
+            <div class="hero-metric-box">
+              <div class="metric-icon out">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                  <line x1="7" y1="7" x2="17" y2="17" />
+                  <polyline points="17 7 17 17 7 17" />
+                </svg>
+              </div>
+              <div>
+                <div class="metric-label">Saídas (Mês)</div>
+                <div class="metric-val tabular text-rose" id="kpiSaidasMesVal">R$ 0,00</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card" data-go-tab="visits">
+            <div class="kpi-top">
+              <div class="kpi-label">Visitas a Fazer</div>
+              <div class="kpi-badge-icon" style="background: var(--amber-bg); color: var(--amber-bright);">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                  <circle cx="12" cy="10" r="3" />
+                </svg>
+              </div>
+            </div>
+            <div class="kpi-value tabular text-amber" id="kpiVisitas">0</div>
+            <div class="kpi-foot" id="kpiVisitasHoje">0 para hoje</div>
+          </div>
+
+          <div class="kpi-card" data-go-tab="reminders">
+            <div class="kpi-top">
+              <div class="kpi-label">Lembretes Ativos</div>
+              <div class="kpi-badge-icon" style="background: var(--indigo-bg); color: var(--indigo-bright);">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                  <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                </svg>
+              </div>
+            </div>
+            <div class="kpi-value tabular text-indigo" id="kpiLembretes">0</div>
+            <div class="kpi-foot" id="kpiLembretesSub">0 cobrança(s)</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2">
+                <polyline points="22 7 13.5 15.5 8.5 10.5 2 17" />
+                <polyline points="16 7 22 7 22 13" />
+              </svg>
+              Teto Anual MEI
+            </span>
+            <span class="pill pill-today tabular" id="meiPercent">0%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="meiBar" style="width: 0%"></div>
+          </div>
+          <div class="progress-meta tabular">
+            <span id="meiAtual">Acumulado: R$ 0,00</span>
+            <span>Limite: R$ 81.000,00</span>
+          </div>
+          <div style="font-size: 11px; color: var(--muted); margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.06);" id="kpiOperacaoLine">
+            0 contrato(s) ativo(s) • 0 OS em aberto
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">🔔 Próximos Lembretes</span>
+            <button type="button" class="chip-btn" data-go-tab="reminders">Ver todos</button>
+          </div>
+          <div id="recentLembretesPreview">
+            <div style="font-size: 12.5px; color: var(--muted);">Nenhum lembrete pendente.</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">📍 Próxima Visita Agendada</span>
+            <button type="button" class="chip-btn" data-go-tab="visits">Ver todas</button>
+          </div>
+          <div id="nextVisitPreview" style="font-size: 13px; color: var(--muted);">Nenhuma visita pendente.</div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">💵 Últimas Movimentações</span>
+            <button type="button" class="chip-btn" data-go-tab="finance">Ver caixa</button>
+          </div>
+          <div id="recentMovsPreview">
+            <div style="font-size: 12.5px; color: var(--muted);">Nenhuma movimentação manual registrada ainda.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ABA 2: VISITAS -->
+      <section id="sec-visits" class="section">
+        <div class="section-head-row">
+          <div>
+            <h1 class="section-title">Visitas Técnicas</h1>
+            <p class="section-sub">Toque em uma visita para abrir endereço e WhatsApp</p>
+          </div>
+        </div>
+
+        <div class="filter-row" id="visitFilters">
+          <button type="button" class="chip-btn active" data-vfilter="pendentes">Pendentes</button>
+          <button type="button" class="chip-btn" data-vfilter="hoje">Hoje</button>
+          <button type="button" class="chip-btn" data-vfilter="atrasadas">Atrasadas</button>
+          <button type="button" class="chip-btn" data-vfilter="proximas">Próximas</button>
+          <button type="button" class="chip-btn" data-vfilter="realizadas">Realizadas</button>
+          <button type="button" class="chip-btn" data-vfilter="todas">Todas</button>
+        </div>
+
+        <div id="visitsList"></div>
+      </section>
+
+      <!-- ABA 3: LEMBRETES -->
+      <section id="sec-reminders" class="section">
+        <div class="section-head-row">
+          <div>
+            <h1 class="section-title">Lembretes</h1>
+            <p class="section-sub">Cobranças, pedidos de visita e alertas futuros</p>
+          </div>
+          <button type="button" class="btn-lembrete-primary" id="btnNovoLembrete">＋ Novo</button>
+        </div>
+
+        <div class="rem-summary">
+          <div class="fin-box">
+            <span>Pendentes</span>
+            <strong class="tabular text-indigo" id="remStatPendentes">0</strong>
+          </div>
+          <div class="fin-box">
+            <span>Atrasados</span>
+            <strong class="tabular text-rose" id="remStatAtrasados">0</strong>
+          </div>
+          <div class="fin-box">
+            <span>A Cobrar</span>
+            <strong class="tabular text-amber" id="remStatACobrar">R$ 0,00</strong>
+          </div>
+        </div>
+
+        <div class="filter-row" id="remStatusFilters">
+          <button type="button" class="chip-btn indigo-active active" data-rstatus="pendentes">Pendentes</button>
+          <button type="button" class="chip-btn indigo-active" data-rstatus="hoje">Hoje</button>
+          <button type="button" class="chip-btn indigo-active" data-rstatus="atrasados">Atrasados</button>
+          <button type="button" class="chip-btn indigo-active" data-rstatus="proximos">Próximos</button>
+          <button type="button" class="chip-btn indigo-active" data-rstatus="concluidos">Concluídos</button>
+          <button type="button" class="chip-btn indigo-active" data-rstatus="todos">Todos</button>
+        </div>
+
+        <div class="filter-row" id="remTypeFilters">
+          <button type="button" class="chip-btn active" data-rtype="todos">Todos os Tipos</button>
+          <button type="button" class="chip-btn" data-rtype="cobranca">💰 Cobranças</button>
+          <button type="button" class="chip-btn" data-rtype="visita">📍 Visitas</button>
+          <button type="button" class="chip-btn" data-rtype="geral">🔔 Geral</button>
+        </div>
+
+        <div class="search-box">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="11" cy="11" r="8" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+          </svg>
+          <input type="text" id="remSearchInput" class="search-input" placeholder="Buscar lembrete, cliente ou observação..." />
+        </div>
+
+        <div id="remindersList"></div>
+      </section>
+
+      <!-- ABA 4: FINANCEIRO -->
+      <section id="sec-finance" class="section">
+        <div class="section-head-row">
+          <div>
+            <h1 class="section-title">Financeiro</h1>
+            <p class="section-sub">Entradas, saídas e discriminação de valores</p>
+          </div>
+          <div class="inline-btn-pair">
+            <button type="button" class="btn-entrada-primary" id="btnFinNovaEntrada">+ Entr.</button>
+            <button type="button" class="btn-saida-primary" id="btnFinNovaSaida">− Saída</button>
+          </div>
+        </div>
+
+        <div class="filter-row" id="finPeriodFilters">
+          <button type="button" class="chip-btn active" data-period="mes">Este Mês</button>
+          <button type="button" class="chip-btn" data-period="anterior">Mês Anterior</button>
+          <button type="button" class="chip-btn" data-period="todos">Todo Período</button>
+        </div>
+
+        <div class="fin-summary">
+          <div class="fin-box">
+            <span>Entradas</span>
+            <strong class="tabular text-emerald" id="finEntradas">R$ 0,00</strong>
+          </div>
+          <div class="fin-box">
+            <span>Saídas</span>
+            <strong class="tabular text-rose" id="finSaidas">R$ 0,00</strong>
+          </div>
+          <div class="fin-box">
+            <span>Saldo</span>
+            <strong class="tabular" id="finSaldo">R$ 0,00</strong>
+          </div>
+        </div>
+
+        <div class="filter-row" id="finTypeFilters">
+          <button type="button" class="chip-btn active" data-type="todos">Todos Lançamentos</button>
+          <button type="button" class="chip-btn" data-type="entrada">Somente Entradas</button>
+          <button type="button" class="chip-btn" data-type="saida">Somente Saídas</button>
+        </div>
+
+        <div class="search-box">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="11" cy="11" r="8" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+          </svg>
+          <input type="text" id="finSearchInput" class="search-input" placeholder="Buscar por descrição, cliente, categoria ou OS..." />
+        </div>
+
+        <div id="financeList"></div>
+      </section>
+    </main>
+  </div>
+
+  <button type="button" class="fab-main" id="fabContextual" aria-label="Novo Lançamento">
+    <span id="fabLabel">± Caixa</span>
+  </button>
+
+  <nav class="bottom-nav">
+    <div class="nav-inner">
+      <button type="button" class="nav-btn active" data-tab="overview">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="7" height="7" rx="1.8" />
+          <rect x="14" y="3" width="7" height="7" rx="1.8" />
+          <rect x="14" y="14" width="7" height="7" rx="1.8" />
+          <rect x="3" y="14" width="7" height="7" rx="1.8" />
+        </svg>
+        Geral
+      </button>
+
+      <button type="button" class="nav-btn" data-tab="visits">
+        <span class="nav-badge" id="navVisitCount" style="display:none;">0</span>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+          <circle cx="12" cy="10" r="3" />
+        </svg>
+        Visitas
+      </button>
+
+      <button type="button" class="nav-btn" data-tab="reminders">
+        <span class="nav-badge indigo" id="navReminderCount" style="display:none;">0</span>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+          <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+        </svg>
+        Lembretes
+      </button>
+
+      <button type="button" class="nav-btn" data-tab="finance">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="12" y1="1" x2="12" y2="23" />
+          <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+        </svg>
+        Caixa
+      </button>
+    </div>
+  </nav>
+
+  <datalist id="clientesDatalist"></datalist>
+
+  <!-- MODAL FINANCEIRO: ENTRADA / SAÍDA -->
+  <div class="modal-overlay" id="modalFinOverlay">
+    <div class="modal-sheet" id="modalFinSheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <div>
+          <span class="sheet-tag" id="modalFinTag">Saída de Caixa</span>
+          <h2 class="sheet-title" id="modalFinTitle">Nova Movimentação</h2>
+        </div>
+        <button type="button" class="sheet-close" id="btnCloseFin" aria-label="Fechar">✕</button>
+      </div>
+
+      <div class="type-switch">
+        <button type="button" class="type-switch-btn" id="switchBtnEntrada" data-tx-mode="entrada">＋ Entrada</button>
+        <button type="button" class="type-switch-btn active-saida" id="switchBtnSaida" data-tx-mode="saida">− Saída</button>
+      </div>
+
+      <form id="formFin">
+        <input type="hidden" id="finEditId" value="" />
+        <input type="hidden" id="finTipoInput" value="saida" />
+        <input type="hidden" id="finLinkedReminderId" value="" />
+
+        <div class="form-grid-2">
+          <div>
+            <label class="form-label" for="finValorInput">Valor (R$) *</label>
+            <input type="number" id="finValorInput" class="form-control valor-input tabular" step="0.01" min="0.01" inputmode="decimal" placeholder="0,00" required />
+          </div>
+          <div>
+            <label class="form-label" for="finDataInput">Data *</label>
+            <input type="date" id="finDataInput" class="form-control" required />
+          </div>
+        </div>
+
+        <div class="quick-vals">
+          <button type="button" class="quick-val-btn" data-add-val="20">+ R$ 20</button>
+          <button type="button" class="quick-val-btn" data-add-val="50">+ R$ 50</button>
+          <button type="button" class="quick-val-btn" data-add-val="100">+ R$ 100</button>
+          <button type="button" class="quick-val-btn" data-add-val="200">+ R$ 200</button>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="finCategoriaInput">Categoria *</label>
+          <select id="finCategoriaInput" class="form-control" required></select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" id="finClienteLabel" for="finClienteInput">Cliente / Fornecedor (Opcional)</label>
+          <input type="text" id="finClienteInput" class="form-control" list="clientesDatalist" placeholder="Ex: Wanderson, Empresa X..." />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" id="finDescricaoLabel" for="finDescricaoInput">Descrição / Discriminação *</label>
+          <input type="text" id="finDescricaoInput" class="form-control" placeholder="Ex: SSD 480GB Kingston, Guia DAS MEI, Gasolina..." required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="finObsInput">Detalhamento de Valores / Obs. (Opcional)</label>
+          <textarea id="finObsInput" class="form-control" placeholder="Ex: R$ 120 mão de obra + R$ 30 deslocamento..."></textarea>
+        </div>
+
+        <div class="form-grid-2">
+          <div>
+            <label class="form-label" for="finPagamentoInput">Pagamento</label>
+            <select id="finPagamentoInput" class="form-control">
+              <option value="PIX">PIX</option>
+              <option value="Dinheiro">Dinheiro</option>
+              <option value="Cartão de Débito">Cartão de Débito</option>
+              <option value="Cartão de Crédito">Cartão de Crédito</option>
+              <option value="Boleto / Transferência">Boleto / Transferência</option>
+            </select>
+          </div>
+          <div>
+            <label class="form-label" for="finOsSelect">Vincular OS (Opcional)</label>
+            <select id="finOsSelect" class="form-control">
+              <option value="">Sem vínculo</option>
+            </select>
+          </div>
+        </div>
+
+        <label class="check-banner" id="finCompleteReminderBanner">
+          <input type="checkbox" id="finCompleteReminderCheck" checked />
+          <span id="finCompleteReminderText">Marcar este lembrete de cobrança como concluído ao salvar.</span>
+        </label>
+
+        <div class="sheet-footer">
+          <button type="submit" class="btn-submit-modal" id="btnSubmitFin">Registrar Saída</button>
+          <div class="sheet-edit-actions" id="sheetFinEditActions">
+            <button type="button" class="btn-delete-modal" id="btnDeleteFinModal">🗑️ Excluir</button>
+            <button type="button" class="btn-cancel-modal" id="btnCancelFinModal">Cancelar</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL LEMBRETES -->
+  <div class="modal-overlay" id="modalRemOverlay">
+    <div class="modal-sheet mode-lembrete">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <div>
+          <span class="sheet-tag lembrete" id="modalRemTag">Novo Lembrete</span>
+          <h2 class="sheet-title" id="modalRemTitle">Adicionar Lembrete</h2>
+        </div>
+        <button type="button" class="sheet-close" id="btnCloseRem" aria-label="Fechar">✕</button>
+      </div>
+
+      <form id="formRem">
+        <input type="hidden" id="remEditId" value="" />
+
+        <div class="form-group">
+          <label class="form-label" for="remTipoInput">Tipo do Lembrete *</label>
+          <select id="remTipoInput" class="form-control" required>
+            <option value="cobranca">💰 Cobrança / Pagamento Pendente</option>
+            <option value="visita">📍 Solicitação de Visita / Agendar</option>
+            <option value="geral">🔔 Lembrete Geral</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="remTituloInput">Título / Assunto *</label>
+          <input type="text" id="remTituloInput" class="form-control" placeholder="Ex: Cobrar cliente dia 20 / Visita em janeiro..." required />
+        </div>
+
+        <div class="form-grid-2">
+          <div>
+            <label class="form-label" for="remDataInput">Lembrar em *</label>
+            <input type="date" id="remDataInput" class="form-control" required />
+          </div>
+          <div>
+            <label class="form-label" for="remHoraInput">Hora (Opcional)</label>
+            <input type="time" id="remHoraInput" class="form-control" />
+          </div>
+        </div>
+
+        <div class="quick-vals" id="remQuickDates"></div>
+
+        <div class="form-grid-2">
+          <div>
+            <label class="form-label" for="remClienteInput">Cliente (Opcional)</label>
+            <input type="text" id="remClienteInput" class="form-control" list="clientesDatalist" placeholder="Nome do cliente" />
+          </div>
+          <div>
+            <label class="form-label" for="remValorInput">Valor R$ (Opcional)</label>
+            <input type="number" id="remValorInput" class="form-control valor-input tabular" step="0.01" min="0" inputmode="decimal" placeholder="0,00" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="remTelefoneInput">WhatsApp / Telefone (Opcional)</label>
+          <input type="tel" id="remTelefoneInput" class="form-control" placeholder="Ex: (84) 99999-9999" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="remDescInput">Observações / Detalhes (Opcional)</label>
+          <textarea id="remDescInput" class="form-control" placeholder="Ex: Não pagou serviço do PC, cobrar no PIX dia 20 / Pediu visita em janeiro..."></textarea>
+        </div>
+
+        <div class="sheet-footer">
+          <button type="submit" class="btn-submit-modal" id="btnSubmitRem">Salvar Lembrete</button>
+          <div class="sheet-edit-actions" id="sheetRemEditActions">
+            <button type="button" class="btn-delete-modal" id="btnDeleteRemModal">🗑️ Excluir</button>
+            <button type="button" class="btn-cancel-modal" id="btnCancelRemModal">Cancelar</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast-banner" id="toastBanner"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      addDoc,
+      updateDoc,
+      deleteDoc,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBSQrG5bdCGC_6kUQxccgJxz2gtLiB2Kb4",
+      authDomain: "sistema-os-1284b.firebaseapp.com",
+      projectId: "sistema-os-1284b",
+      storageBucket: "sistema-os-1284b.firebasestorage.app",
+      messagingSenderId: "1032102605721",
+      appId: "1:1032102605721:web:7eba5fc6e4eb9fc17ad908"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    window.db = db;
+
+    const CACHE_KEY = "smunna_tech_mobile_cache_v5";
+    const LEGACY_CACHE_KEYS = ["smunna_tech_mobile_cache_v4", "smunna_tech_sistema_v1"];
+    const MEI_LIMIT = 81000;
+
+    const CATEGORIAS_SAIDA = [
+      "Compra de Peças / Estoque",
+      "Taxa DAS / Impostos MEI",
+      "Combustível / Deslocamento",
+      "Ferramentas / Equipamentos",
+      "Internet / Telefonia",
+      "Software / Sistemas / Nuvem",
+      "Pró-Labore / Retirada",
+      "Alimentação em Visita",
+      "Outras Despesas"
+    ];
+
+    const CATEGORIAS_ENTRADA = [
+      "Serviço Externo / Visita Técnica",
+      "Manutenção / Ordem de Serviço",
+      "Pagamento de Pendência / Cobrança",
+      "Contrato Mensal",
+      "Venda de Peças / Equipamentos",
+      "Consultoria / Suporte Remoto",
+      "Outras Entradas"
+    ];
+
+    const appState = {
+      visitas: [],
+      lembretes: [],
+      financeiro: [],
+      contratos: [],
+      ordens_servico: [],
+      os: [],
+      ordens: [],
+      clientes: []
+    };
+
+    const expandedVisits = new Set();
+    let activeTab = "overview";
+    let visitFilter = "pendentes";
+    let remStatusFilter = "pendentes";
+    let remTypeFilter = "todos";
+    let remSearch = "";
+    let finPeriod = "mes";
+    let finType = "todos";
+    let finSearch = "";
+
+    function showToast(message, isError = false) {
+      const el = document.getElementById("toastBanner");
+      el.textContent = message;
+      el.className = `toast-banner show${isError ? " error" : ""}`;
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove("show"), 3200);
+    }
+
+    function toDateISO(dt) {
+      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+    }
+
+    function todayLocalISO() { return toDateISO(new Date()); }
+    function toInputDateISO(raw) { const dt = parseLocalDate(raw); return dt ? toDateISO(dt) : todayLocalISO(); }
+
+    function parseMoney(raw) {
+      if (typeof raw === "number") return isFinite(raw) ? raw : 0;
+      if (!raw) return 0;
+      let s = String(raw).replace(/[^\d,.-]/g, "").trim();
+      if (!s) return 0;
+      if (s.includes(",") && s.includes(".")) s = s.replace(/\./g, "").replace(",", ".");
+      else if (s.includes(",")) s = s.replace(",", ".");
+      const n = parseFloat(s);
+      return isFinite(n) ? n : 0;
+    }
+
+    function formatBRL(val) {
+      return parseMoney(val).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    }
+
+    function normalizeText(str) {
+      return String(str || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+    }
+
+    function parseLocalDate(raw) {
+      if (!raw) return null;
+      if (typeof raw === "object") {
+        if (typeof raw.toDate === "function") {
+          const dt = raw.toDate();
+          return new Date(dt.getFullYear(), dt.getMonth(), dt.getDate());
+        }
+        if (typeof raw.seconds === "number") {
+          const dt = new Date(raw.seconds * 1000);
+          return new Date(dt.getFullYear(), dt.getMonth(), dt.getDate());
+        }
+      }
+      const str = String(raw).trim();
+      if (/^\d{4}-\d{2}-\d{2}/.test(str)) {
+        const [y, m, d] = str.slice(0, 10).split("-").map(Number);
+        return new Date(y, m - 1, d);
+      }
+      if (/^\d{2}\/\d{2}\/\d{4}/.test(str)) {
+        const [d, m, y] = str.slice(0, 10).split("/").map(Number);
+        return new Date(y, m - 1, d);
+      }
+      const dt = new Date(str);
+      return isNaN(dt.getTime()) ? null : new Date(dt.getFullYear(), dt.getMonth(), dt.getDate());
+    }
+
+    function formatDateBR(raw) {
+      const dt = parseLocalDate(raw);
+      return dt ? dt.toLocaleDateString("pt-BR") : (typeof raw === "string" && raw ? raw : "Sem data");
+    }
+
+    function getTodayMidnight() {
+      const now = new Date();
+      return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    }
+
+    function getInitials(name) {
+      const clean = String(name || "CL").trim();
+      if (!clean) return "CL";
+      const parts = clean.split(/\s+/);
+      return parts.length === 1 ? parts[0].slice(0, 2).toUpperCase() : (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+    }
+
+    function getTxDateRaw(tx) {
+      return tx.data_mov || tx.dataMov || tx.data || tx.date || tx.created_at || tx.createdAt || null;
+    }
+
+    function getTxTimestamp(tx) {
+      const dt = parseLocalDate(getTxDateRaw(tx));
+      const base = dt ? dt.getTime() : 0;
+      const created = tx.atualizado_em || tx.criado_em || tx.createdAt || "";
+      const parsedCreated = created && typeof created === "string" ? Date.parse(created) : 0;
+      return { base, sub: isNaN(parsedCreated) ? 0 : parsedCreated };
+    }
+
+    function getTxDirection(tx) {
+      const t = normalizeText(tx.tipo || tx.type || tx.natureza || "");
+      if (["saida", "saidas", "despesa", "despesas", "debito", "loss", "out", "s"].includes(t)) return "saida";
+      if (["entrada", "entradas", "receita", "receitas", "credito", "gain", "in", "e"].includes(t)) return "entrada";
+      return parseMoney(tx.valor ?? tx.amount ?? 0) < 0 ? "saida" : "entrada";
+    }
+
+    function getAllOs() {
+      const map = new Map();
+      [...appState.ordens_servico, ...appState.os, ...appState.ordens].forEach((item, idx) => {
+        if (!item) return;
+        map.set(item.id || `os_idx_${idx}`, item);
+      });
+      return Array.from(map.values());
+    }
+
+    function getOsAmount(os) {
+      const direct = parseMoney(os.valor_total ?? os.valorTotal ?? os.valor ?? os.total ?? 0);
+      return direct > 0 ? direct : parseMoney(os.valor_servicos ?? os.valorServicos ?? 0) + parseMoney(os.valor_pecas ?? os.valorPecas ?? 0);
+    }
+
+    function isOsConcluidaOuPaga(os) {
+      if (!os) return false;
+      if (os.pago === true || os.concluida === true || os.faturada === true) return true;
+      return ["concluida", "concluido", "finalizada", "finalizado", "entregue", "paga", "pago", "faturada", "faturado"].includes(normalizeText(os.status || ""));
+    }
+
+    function isVisitaConcluida(v) {
+      if (!v) return false;
+      if (v.concluida === true) return true;
+      return ["concluida", "concluido", "finalizada", "finalizado", "realizada", "realizado"].includes(normalizeText(v.status || ""));
+    }
+
+    function isVisitaCancelada(v) {
+      if (!v) return false;
+      if (v.cancelada === true) return true;
+      return ["cancelada", "cancelado"].includes(normalizeText(v.status || ""));
+    }
+
+    function classifyVisitBucket(v) {
+      if (isVisitaConcluida(v)) return "realizadas";
+      if (isVisitaCancelada(v)) return "canceladas";
+      const dt = parseLocalDate(v.data_visita || v.dataVisita || v.data || v.date);
+      if (!dt) return "proximas";
+      const today = getTodayMidnight();
+      if (dt.getTime() === today.getTime()) return "hoje";
+      return dt.getTime() < today.getTime() ? "atrasadas" : "proximas";
+    }
+
+    function classifyReminderBucket(r) {
+      if (r && (r.concluido === true || normalizeText(r.status || "") === "concluido")) return "concluidos";
+      const dt = parseLocalDate(r.data_lembrete || r.data || r.date);
+      if (!dt) return "proximos";
+      const today = getTodayMidnight();
+      if (dt.getTime() === today.getTime()) return "hoje";
+      return dt.getTime() < today.getTime() ? "atrasados" : "proximos";
+    }
+
+    function findLinkedClient(clientId, clientName) {
+      if (!Array.isArray(appState.clientes)) return null;
+      if (clientId) {
+        const byId = appState.clientes.find(c => c.id === clientId);
+        if (byId) return byId;
+      }
+      if (clientName) {
+        const norm = normalizeText(clientName);
+        return appState.clientes.find(c => normalizeText(c.nome || c.cliente_nome) === norm) || null;
+      }
+      return null;
+    }
+
+    function resolveVisitContact(v) {
+      const clientName = v.cliente_nome || v.cliente || v.clienteNome || v.nome || "";
+      const linked = findLinkedClient(v.cliente_id, clientName);
+      return {
+        clientName: clientName || (linked && linked.nome) || "Cliente não informado",
+        rawPhone: String(v.telefone || v.whatsapp || v.celular || (linked && (linked.telefone || linked.whatsapp || linked.celular)) || "").trim(),
+        address: String(v.endereco || v.local || (linked && (linked.endereco || linked.local)) || "").trim()
+      };
+    }
+
+    function resolveReminderContact(r) {
+      const clientName = String(r.cliente_nome || r.cliente || "").trim();
+      const linked = findLinkedClient(r.cliente_id, clientName);
+      return {
+        clientName,
+        rawPhone: String(r.telefone || r.whatsapp || (linked && (linked.telefone || linked.whatsapp || linked.celular)) || "").trim()
+      };
+    }
+
+    function getConsolidatedFinance() {
+      const baseList = [...appState.financeiro];
+      const referencedIds = new Set();
+      const referencedNumbers = new Set();
+
+      baseList.forEach(tx => {
+        const ref = tx.referencia_id || tx.referenciaId || tx.os_id || tx.osId || tx.visita_id;
+        if (ref) referencedIds.add(String(ref));
+        const descNorm = normalizeText(tx.descricao || tx.titulo || "");
+        const match = descNorm.match(/\bos\s*#?\s*(\d+)\b/);
+        if (match) referencedNumbers.add(match[1]);
+      });
+
+      getAllOs().forEach(os => {
+        if (!isOsConcluidaOuPaga(os)) return;
+        const amount = getOsAmount(os);
+        if (amount <= 0) return;
+        const osId = String(os.id || "");
+        const osNum = String(os.numero || os.num || os.codigo || "").replace(/\D/g, "");
+        if ((osId && referencedIds.has(osId)) || (osNum && referencedNumbers.has(osNum))) return;
+
+        const tituloBase = osNum ? `OS #${osNum}` : "Ordem de Serviço";
+        const desc = os.servico || os.defeito || os.descricao || os.equipamento || "";
+        baseList.push({
+          id: `os_${osId}`,
+          tipo: "entrada",
+          categoria: "Ordem de Serviço",
+          descricao: desc ? `${tituloBase} - ${desc}` : tituloBase,
+          cliente_nome: os.cliente_nome || os.cliente || os.clienteNome || "",
+          valor: amount,
+          data_mov: os.data_conclusao || os.dataConclusao || os.data_pagamento || os.data_saida || os.data_entrada || os.data || os.createdAt || os.updatedAt || null,
+          _fromOs: true
+        });
+      });
+
+      appState.visitas.forEach(v => {
+        if (!isVisitaConcluida(v)) return;
+        const vAmount = parseMoney(v.valor ?? v.valor_visita ?? v.preco ?? 0);
+        if (vAmount <= 0) return;
+        const vId = String(v.id || "");
+        if (vId && referencedIds.has(vId)) return;
+
+        const contact = resolveVisitContact(v);
+        const alreadyMatch = baseList.some(tx => {
+          if (getTxDirection(tx) !== "entrada") return false;
+          const val = Math.abs(parseMoney(tx.valor ?? tx.amount ?? 0));
+          const desc = normalizeText(tx.descricao || tx.titulo || "");
+          return Math.abs(val - vAmount) < 0.01 && desc.includes("visita") && desc.includes(normalizeText(contact.clientName));
+        });
+        if (alreadyMatch) return;
+
+        baseList.push({
+          id: `visita_${vId}`,
+          tipo: "entrada",
+          categoria: "Visita Técnica",
+          descricao: `Visita Técnica - ${contact.clientName}`,
+          cliente_nome: contact.clientName,
+          valor: vAmount,
+          data_mov: v.data_visita || v.dataVisita || v.data || v.date || null,
+          _fromVisita: true
+        });
+      });
+
+      return baseList;
+    }
+
+    function buildWhatsAppData(rawPhone, messageText = "") {
+      const digits = String(rawPhone || "").replace(/\D/g, "").replace(/^0+/, "");
+      if (!digits) return null;
+      const waDigits = (digits.length === 10 || digits.length === 11) ? "55" + digits : digits;
+      const local = waDigits.startsWith("55") && waDigits.length >= 12 ? waDigits.slice(2) : waDigits;
+      let formatted = rawPhone;
+      if (local.length === 11) formatted = `(${local.slice(0, 2)}) ${local.slice(2, 7)}-${local.slice(7)}`;
+      else if (local.length === 10) formatted = `(${local.slice(0, 2)}) ${local.slice(2, 6)}-${local.slice(6)}`;
+      return {
+        url: `https://wa.me/${waDigits}${messageText ? `?text=${encodeURIComponent(messageText)}` : ""}`,
+        display: formatted
+      };
+    }
+
+    function buildMapsUrl(address) {
+      return address ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}` : null;
+    }
+
+    function escapeHTML(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function setConnectionState(state, label) {
+      document.getElementById("liveDot").className = `live-dot ${state}`;
+      document.getElementById("liveText").textContent = label;
+    }
+
+    function loadInitialCache() {
+      try {
+        let cached = localStorage.getItem(CACHE_KEY);
+        if (!cached) {
+          for (const k of LEGACY_CACHE_KEYS) {
+            const val = localStorage.getItem(k);
+            if (val) { cached = val; break; }
+          }
+        }
+        if (!cached) return;
+        const parsed = JSON.parse(cached);
+        ["visitas", "lembretes", "financeiro", "contratos", "ordens_servico", "os", "clientes"].forEach(k => {
+          if (Array.isArray(parsed[k])) appState[k] = parsed[k];
+        });
+      } catch {}
+    }
+
+    function saveCache() {
+      try {
+        localStorage.setItem(CACHE_KEY, JSON.stringify({
+          visitas: appState.visitas,
+          lembretes: appState.lembretes,
+          financeiro: appState.financeiro,
+          contratos: appState.contratos,
+          ordens_servico: appState.ordens_servico,
+          os: appState.os,
+          clientes: appState.clientes
+        }));
+      } catch {}
+    }
+
+    function populateClientesDatalist() {
+      const dl = document.getElementById("clientesDatalist");
+      if (!dl) return;
+      const names = new Set();
+      appState.clientes.forEach(c => { const n = String(c.nome || c.cliente_nome || "").trim(); if (n) names.add(n); });
+      appState.visitas.forEach(v => { const n = String(v.cliente_nome || v.cliente || "").trim(); if (n) names.add(n); });
+      dl.innerHTML = Array.from(names).sort((a, b) => a.localeCompare(b, "pt-BR")).map(n => `<option value="${escapeHTML(n)}"></option>`).join("");
+    }
+
+    function populateOsSelect() {
+      const select = document.getElementById("finOsSelect");
+      if (!select) return;
+      const cur = select.value;
+      const osList = getAllOs().sort((a, b) =>
+        (parseInt(String(b.numero || b.num || "0").replace(/\D/g, ""), 10) || 0) -
+        (parseInt(String(a.numero || a.num || "0").replace(/\D/g, ""), 10) || 0)
+      );
+      select.innerHTML = `<option value="">Sem vínculo</option>` + osList.map(os => {
+        const num = String(os.numero || os.num || os.codigo || os.id?.slice(0, 5) || "").replace(/^#/, "");
+        const cli = os.cliente_nome || os.cliente || os.clienteNome || "Cliente";
+        return `<option value="${escapeHTML(os.id || "")}" data-num="${escapeHTML(num)}">OS #${escapeHTML(num)} • ${escapeHTML(cli)}</option>`;
+      }).join("");
+      if (cur) select.value = cur;
+    }
+
+    function populateReminderQuickDates() {
+      const container = document.getElementById("remQuickDates");
+      if (!container) return;
+      const now = getTodayMidnight();
+      const amanha = new Date(now); amanha.setDate(now.getDate() + 1);
+      const dia20 = new Date(now.getFullYear(), now.getMonth(), 20);
+      if (now.getDate() > 20) dia20.setMonth(dia20.getMonth() + 1);
+      const proxMes = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+      const mesAbrev = proxMes.toLocaleDateString("pt-BR", { month: "short" }).replace(".", "");
+      const opts = [
+        { label: "Hoje", iso: toDateISO(now) },
+        { label: "Amanhã", iso: toDateISO(amanha) },
+        { label: `Dia 20/${String(dia20.getMonth() + 1).padStart(2, "0")}`, iso: toDateISO(dia20) },
+        { label: `01/${String(proxMes.getMonth() + 1).padStart(2, "0")} (${mesAbrev})`, iso: toDateISO(proxMes) }
+      ];
+      container.innerHTML = opts.map(o => `<button type="button" class="quick-date-btn" data-set-date="${o.iso}">${escapeHTML(o.label)}</button>`).join("");
+    }
+
+    function getVisitsEnriched() {
+      return appState.visitas.map((v, idx) => ({
+        ...v,
+        _key: v.id || `visit_${idx}`,
+        _bucket: classifyVisitBucket(v),
+        _dt: parseLocalDate(v.data_visita || v.dataVisita || v.data || v.date)
+      }));
+    }
+
+    function getPendingVisitsSorted() {
+      const w = { atrasadas: 0, hoje: 1, proximas: 2 };
+      return getVisitsEnriched()
+        .filter(v => ["atrasadas", "hoje", "proximas"].includes(v._bucket))
+        .sort((a, b) => {
+          if (w[a._bucket] !== w[b._bucket]) return w[a._bucket] - w[b._bucket];
+          if (a._dt && b._dt && a._dt.getTime() !== b._dt.getTime()) return a._dt - b._dt;
+          return String(a.hora_visita || a.hora || a.horario || "").localeCompare(String(b.hora_visita || b.hora || b.horario || ""));
+        });
+    }
+
+    function getCompletedVisitsSorted() {
+      return getVisitsEnriched()
+        .filter(v => v._bucket === "realizadas")
+        .sort((a, b) => (b._dt ? b._dt.getTime() : 0) - (a._dt ? a._dt.getTime() : 0));
+    }
+
+    function getRemindersEnriched() {
+      return appState.lembretes.map((r, idx) => ({
+        ...r,
+        _key: r.id || `rem_${idx}`,
+        _bucket: classifyReminderBucket(r),
+        _dt: parseLocalDate(r.data_lembrete || r.data || r.date),
+        _tipo: ["cobranca", "visita", "geral"].includes(r.tipo) ? r.tipo : "geral"
+      }));
+    }
+
+    function getPendingRemindersSorted() {
+      const w = { atrasados: 0, hoje: 1, proximos: 2 };
+      return getRemindersEnriched()
+        .filter(r => ["atrasados", "hoje", "proximos"].includes(r._bucket))
+        .sort((a, b) => {
+          if (w[a._bucket] !== w[b._bucket]) return w[a._bucket] - w[b._bucket];
+          const ta = a._dt ? a._dt.getTime() : Number.MAX_SAFE_INTEGER;
+          const tb = b._dt ? b._dt.getTime() : Number.MAX_SAFE_INTEGER;
+          if (ta !== tb) return ta - tb;
+          return String(a.hora_lembrete || "").localeCompare(String(b.hora_lembrete || ""));
+        });
+    }
+
+    function renderOverview() {
+      const pendingVisits = getPendingVisitsSorted();
+      const hojeCount = pendingVisits.filter(v => v._bucket === "hoje").length;
+      const atrasadasCount = pendingVisits.filter(v => v._bucket === "atrasadas").length;
+      document.getElementById("kpiVisitas").textContent = pendingVisits.length;
+      document.getElementById("kpiVisitasHoje").textContent = atrasadasCount > 0 ? `${hojeCount} hoje • ${atrasadasCount} atrasada(s)` : `${hojeCount} agendada(s) para hoje`;
+
+      const navVisitBadge = document.getElementById("navVisitCount");
+      navVisitBadge.style.display = pendingVisits.length > 0 ? "inline-flex" : "none";
+      navVisitBadge.textContent = pendingVisits.length;
+
+      const pendingRems = getPendingRemindersSorted();
+      const remCobrancas = pendingRems.filter(r => r._tipo === "cobranca").length;
+      const remAtrasados = pendingRems.filter(r => r._bucket === "atrasados").length;
+      document.getElementById("kpiLembretes").textContent = pendingRems.length;
+      document.getElementById("kpiLembretesSub").textContent = remAtrasados > 0 ? `${remAtrasados} atrasado(s) • ${remCobrancas} cobr.` : `${remCobrancas} cobrança(s) pendente(s)`;
+
+      const navRemBadge = document.getElementById("navReminderCount");
+      navRemBadge.style.display = pendingRems.length > 0 ? "inline-flex" : "none";
+      navRemBadge.textContent = pendingRems.length;
+
+      const now = new Date();
+      let entradasMes = 0, saidasMes = 0, faturamentoAno = 0;
+      getConsolidatedFinance().forEach(tx => {
+        const val = Math.abs(parseMoney(tx.valor ?? tx.amount ?? 0));
+        const dt = parseLocalDate(getTxDateRaw(tx));
+        const dir = getTxDirection(tx);
+        if (dt && dt.getFullYear() === now.getFullYear()) {
+          if (dir === "entrada") faturamentoAno += val;
+          if (dt.getMonth() === now.getMonth()) {
+            if (dir === "entrada") entradasMes += val;
+            else saidasMes += val;
+          }
+        }
+      });
+
+      const saldoMes = entradasMes - saidasMes;
+      const elSaldo = document.getElementById("kpiSaldoMes");
+      elSaldo.textContent = formatBRL(saldoMes);
+      elSaldo.className = `hero-balance tabular ${saldoMes >= 0 ? "text-emerald" : "text-rose"}`;
+      document.getElementById("kpiMesNome").textContent = now.toLocaleDateString("pt-BR", { month: "short", year: "numeric" }).replace(".", "");
+      document.getElementById("kpiEntradasMes").textContent = formatBRL(entradasMes);
+      document.getElementById("kpiSaidasMesVal").textContent = formatBRL(saidasMes);
+
+      const contratosAtivos = appState.contratos.filter(c => normalizeText(c.status || "ativo") === "ativo").length;
+      const osAbertas = getAllOs().filter(o => !["concluida", "concluido", "finalizada", "finalizado", "cancelada", "cancelado", "entregue"].includes(normalizeText(o.status))).length;
+      document.getElementById("kpiOperacaoLine").textContent = `${contratosAtivos} contrato(s) ativo(s) • ${osAbertas} OS em aberto`;
+
+      const pct = Math.min(100, (faturamentoAno / MEI_LIMIT) * 100);
+      document.getElementById("meiPercent").textContent = `${pct.toFixed(1)}%`;
+      document.getElementById("meiBar").style.width = `${pct}%`;
+      document.getElementById("meiAtual").textContent = `Acumulado: ${formatBRL(faturamentoAno)}`;
+
+      const remPreview = document.getElementById("recentLembretesPreview");
+      if (pendingRems.length === 0) {
+        remPreview.innerHTML = `<div style="font-size:12.5px;color:var(--muted);display:flex;align-items:center;justify-content:space-between;gap:8px;"><span>Nenhum lembrete pendente.</span><button type="button" class="chip-btn" data-open-rem="new">+ Criar</button></div>`;
+      } else {
+        const icons = { cobranca: "💰", visita: "📍", geral: "🔔" };
+        remPreview.innerHTML = pendingRems.slice(0, 3).map(r => {
+          const dtStr = formatDateBR(r.data_lembrete || r.data);
+          const val = parseMoney(r.valor || 0);
+          const cls = r._bucket === "atrasados" ? "pill-overdue" : r._bucket === "hoje" ? "pill-today" : "pill-indigo";
+          const txt = r._bucket === "atrasados" ? "Atrasado" : r._bucket === "hoje" ? "Hoje" : dtStr;
+          return `
+            <div class="mini-row" data-edit-rem="${escapeHTML(r.id || "")}">
+              <div style="min-width:0;">
+                <div style="font-size:13px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${icons[r._tipo]} ${escapeHTML(r.titulo || "Lembrete")}</div>
+                <div style="font-size:11px;color:var(--muted);">${dtStr}${r.cliente_nome ? ` • ${escapeHTML(r.cliente_nome)}` : ""}${val > 0 ? ` • <strong class="text-amber">${formatBRL(val)}</strong>` : ""}</div>
+              </div>
+              <span class="pill ${cls}">${txt}</span>
+            </div>`;
+        }).join("");
+      }
+
+      const preview = document.getElementById("nextVisitPreview");
+      if (pendingVisits.length === 0) {
+        preview.innerHTML = "Nenhuma visita pendente no momento.";
+      } else {
+        const next = pendingVisits[0];
+        const contact = resolveVisitContact(next);
+        const horaRaw = next.hora_visita || next.hora || next.horario || "";
+        preview.innerHTML = `
+          <div style="color:#fff;font-weight:700;font-size:14px;margin-bottom:4px;">${escapeHTML(contact.clientName)}</div>
+          <div style="margin-bottom:4px;color:var(--amber-bright);font-weight:600;">📅 ${formatDateBR(next.data_visita || next.dataVisita || next.data)}${horaRaw ? ` às ${escapeHTML(horaRaw)}` : ""}</div>
+          <div style="color:var(--text-soft);">🔧 ${escapeHTML(next.motivo || next.servico || next.descricao || next.observacoes || "Visita técnica")}</div>`;
+      }
+
+      const recentMovs = [...appState.financeiro].sort((a, b) => {
+        const ta = getTxTimestamp(a), tb = getTxTimestamp(b);
+        return tb.base !== ta.base ? tb.base - ta.base : tb.sub - ta.sub;
+      }).slice(0, 4);
+
+      const movsContainer = document.getElementById("recentMovsPreview");
+      if (recentMovs.length === 0) {
+        movsContainer.innerHTML = `<div style="font-size:12.5px;color:var(--muted);display:flex;align-items:center;justify-content:space-between;gap:8px;"><span>Nenhum lançamento manual ainda.</span><button type="button" class="chip-btn" data-open-fin="entrada">+ Entrada</button></div>`;
+      } else {
+        movsContainer.innerHTML = recentMovs.map(tx => {
+          const isIn = getTxDirection(tx) === "entrada";
+          const title = tx.descricao || tx.titulo || tx.categoria || (isIn ? "Entrada" : "Saída");
+          const val = Math.abs(parseMoney(tx.valor ?? tx.amount ?? 0));
+          return `
+            <div class="mini-row" data-edit-tx="${escapeHTML(tx.id || "")}">
+              <div style="min-width:0;">
+                <div style="font-size:13px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHTML(title)}</div>
+                <div style="font-size:11px;color:var(--muted);">${formatDateBR(getTxDateRaw(tx))} • ${escapeHTML(tx.categoria || (isIn ? "Recebimento" : "Despesa"))}</div>
+              </div>
+              <div class="tabular ${isIn ? "text-emerald" : "text-rose"}" style="font-size:13px;font-weight:800;white-space:nowrap;">${isIn ? "+" : "−"} ${formatBRL(val)}</div>
+            </div>`;
+        }).join("");
+      }
+    }
+
+    function renderVisits() {
+      const container = document.getElementById("visitsList");
+      const pending = getPendingVisitsSorted();
+      const completed = getCompletedVisitsSorted();
+      const list = visitFilter === "pendentes" ? pending : visitFilter === "realizadas" ? completed : visitFilter === "todas" ? [...pending, ...completed] : pending.filter(v => v._bucket === visitFilter);
+
+      if (list.length === 0) {
+        container.innerHTML = `<div class="empty-state">Nenhuma visita encontrada para este filtro.</div>`;
+        return;
+      }
+
+      const badgeMap = {
+        hoje: ["Hoje", "pill-today", "today"],
+        atrasadas: ["Atrasada", "pill-overdue", "overdue"],
+        proximas: ["Agendada", "pill-upcoming", ""],
+        realizadas: ["Realizada", "pill-done", "done"],
+        canceladas: ["Cancelada", "pill-overdue", "overdue"]
+      };
+
+      container.innerHTML = list.map(v => {
+        const contact = resolveVisitContact(v);
+        const horaRaw = v.hora_visita || v.hora || v.horario || "";
+        const servico = v.motivo || v.servico || v.descricao || v.observacoes || "";
+        const valor = parseMoney(v.valor ?? v.valor_visita ?? v.preco ?? 0);
+        const [badgeLabel, badgeClass, cardClass] = badgeMap[v._bucket] || ["Agendada", "pill-upcoming", ""];
+        const isExpanded = expandedVisits.has(v._key);
+        const whatsData = buildWhatsAppData(contact.rawPhone);
+        const mapsUrl = buildMapsUrl(contact.address);
+
+        const whatsRow = whatsData
+          ? `<a class="contact-row whats-row" href="${whatsData.url}" target="_blank" rel="noopener noreferrer" data-stop-toggle="true"><div class="contact-left"><span class="contact-icon">💬</span><div class="contact-info"><div class="contact-label">WhatsApp</div><div class="contact-value">${escapeHTML(whatsData.display)}</div></div></div><span class="contact-action-tag">Conversar</span></a>`
+          : `<div class="contact-row disabled"><div class="contact-left"><span class="contact-icon">💬</span><div class="contact-info"><div class="contact-label">WhatsApp</div><div class="contact-value">Telefone não cadastrado</div></div></div></div>`;
+
+        const mapsRow = mapsUrl
+          ? `<a class="contact-row maps-row" href="${mapsUrl}" target="_blank" rel="noopener noreferrer" data-stop-toggle="true"><div class="contact-left"><span class="contact-icon">📍</span><div class="contact-info"><div class="contact-label">Endereço</div><div class="contact-value">${escapeHTML(contact.address)}</div></div></div><span class="contact-action-tag">Maps</span></a>`
+          : `<div class="contact-row disabled"><div class="contact-left"><span class="contact-icon">📍</span><div class="contact-info"><div class="contact-label">Endereço</div><div class="contact-value">Endereço não cadastrado</div></div></div></div>`;
+
+        return `
+          <div class="visit-card ${cardClass} ${isExpanded ? "expanded" : ""}" data-visit-key="${escapeHTML(v._key)}">
+            <div class="visit-top">
+              <div class="visit-client-wrap">
+                <div class="client-avatar">${escapeHTML(getInitials(contact.clientName))}</div>
+                <div class="visit-client">${escapeHTML(contact.clientName)}</div>
+              </div>
+              <div class="visit-badges">
+                <span class="pill ${badgeClass}">${badgeLabel}</span>
+                <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="6 9 12 15 18 9" /></svg>
+              </div>
+            </div>
+            <div class="visit-meta">
+              <span>📅 ${formatDateBR(v.data_visita || v.dataVisita || v.data)}${horaRaw ? ` • ${escapeHTML(horaRaw)}` : ""}${v.tecnico ? ` • Técnico: ${escapeHTML(v.tecnico)}` : ""}</span>
+              ${valor > 0 ? `<span class="visit-val-tag tabular">${formatBRL(valor)}</span>` : ""}
+            </div>
+            ${servico ? `<div class="visit-desc">${escapeHTML(servico)}</div>` : ""}
+            <div class="visit-tap-hint"><span>Toque para ver endereço e WhatsApp</span><span style="color:var(--primary);font-weight:600;">Abrir →</span></div>
+            <div class="visit-drawer">${whatsRow}${mapsRow}</div>
+          </div>`;
+      }).join("");
+    }
+
+    function renderReminders() {
+      const container = document.getElementById("remindersList");
+      const all = getRemindersEnriched();
+      const pending = getPendingRemindersSorted();
+      document.getElementById("remStatPendentes").textContent = pending.length;
+      document.getElementById("remStatAtrasados").textContent = pending.filter(r => r._bucket === "atrasados").length;
+      document.getElementById("remStatACobrar").textContent = formatBRL(pending.filter(r => r._tipo === "cobranca").reduce((acc, r) => acc + parseMoney(r.valor || 0), 0));
+
+      const completed = all.filter(r => r._bucket === "concluidos").sort((a, b) => (b._dt ? b._dt.getTime() : 0) - (a._dt ? a._dt.getTime() : 0));
+      let list = remStatusFilter === "pendentes" ? pending : remStatusFilter === "concluidos" ? completed : remStatusFilter === "todos" ? [...pending, ...completed] : pending.filter(r => r._bucket === remStatusFilter);
+      if (remTypeFilter !== "todos") list = list.filter(r => r._tipo === remTypeFilter);
+      const q = normalizeText(remSearch);
+      if (q) list = list.filter(r => normalizeText(`${r.titulo || ""} ${r.cliente_nome || ""} ${r.descricao || ""} ${r.tipo || ""}`).includes(q));
+
+      if (list.length === 0) {
+        container.innerHTML = `<div class="empty-state">Nenhum lembrete encontrado neste filtro.<br/>Toque em <strong>＋ Novo</strong> para cadastrar uma cobrança ou visita futura.</div>`;
+        return;
+      }
+
+      const tipoMeta = { cobranca: { icon: "💰", label: "Cobrança" }, visita: { icon: "📍", label: "Visita" }, geral: { icon: "🔔", label: "Geral" } };
+      const statusMeta = { atrasados: ["Atrasado", "pill-overdue"], hoje: ["Hoje", "pill-today"], proximos: ["Agendado", "pill-indigo"], concluidos: ["Concluído", "pill-muted"] };
+
+      container.innerHTML = list.map(r => {
+        const tm = tipoMeta[r._tipo];
+        const [stLabel, stClass] = statusMeta[r._bucket];
+        const isDone = r._bucket === "concluidos";
+        const val = parseMoney(r.valor || 0);
+        const contact = resolveReminderContact(r);
+        const firstName = contact.clientName ? contact.clientName.split(/\s+/)[0] : "";
+        const saudacao = firstName ? `Olá ${firstName}, tudo bem?` : "Olá, tudo bem?";
+        const waMsg = r._tipo === "cobranca"
+          ? `${saudacao} Passando para lembrar sobre o pagamento pendente${val > 0 ? ` no valor de ${formatBRL(val)}` : ""}${r.titulo ? ` (${r.titulo})` : ""}. Qualquer dúvida estou à disposição!`
+          : r._tipo === "visita"
+            ? `${saudacao} Estou entrando em contato referente à visita técnica: ${r.titulo || "agendamento"}.`
+            : `${saudacao} ${r.titulo || ""}`;
+        const waData = buildWhatsAppData(contact.rawPhone, waMsg);
+
+        return `
+          <div class="rem-card ${isDone ? "done" : (r._bucket === "atrasados" ? "overdue" : r._tipo)}">
+            <div class="rem-top">
+              <div class="rem-left">
+                <div class="rem-type-icon ${r._tipo}">${tm.icon}</div>
+                <div style="min-width:0;flex:1;">
+                  <div class="rem-title">${escapeHTML(r.titulo || "Lembrete")}</div>
+                  <div class="rem-meta">
+                    <span>📅 ${formatDateBR(r.data_lembrete || r.data)}${r.hora_lembrete ? ` às ${escapeHTML(r.hora_lembrete)}` : ""}</span>
+                    ${contact.clientName ? `<span>• ${escapeHTML(contact.clientName)}</span>` : ""}
+                    <span>• ${tm.label}</span>
+                    ${val > 0 ? `<span class="rem-val-tag tabular">${formatBRL(val)}</span>` : ""}
+                  </div>
+                </div>
+              </div>
+              <span class="pill ${stClass}">${stLabel}</span>
+            </div>
+            ${r.descricao ? `<div class="rem-desc">${escapeHTML(r.descricao)}</div>` : ""}
+            <div class="rem-actions">
+              <button type="button" class="rem-action-btn done-btn" data-toggle-rem="${escapeHTML(r.id || "")}">${isDone ? "↩ Reabrir" : "✓ Concluir"}</button>
+              ${!isDone && r._tipo === "cobranca" ? `<button type="button" class="rem-action-btn pay-btn" data-pay-rem="${escapeHTML(r.id || "")}">＋ Receber</button>` : ""}
+              ${waData ? `<a class="rem-action-btn whats-btn" href="${waData.url}" target="_blank" rel="noopener noreferrer">WhatsApp</a>` : ""}
+              <button type="button" class="rem-action-btn" data-edit-rem="${escapeHTML(r.id || "")}">✏️ Editar</button>
+              <button type="button" class="rem-action-btn del-btn" data-del-rem="${escapeHTML(r.id || "")}" title="Excluir">🗑️</button>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    function renderFinance() {
+      const container = document.getElementById("financeList");
+      const now = new Date();
+      const prev = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+
+      const byPeriod = getConsolidatedFinance().filter(tx => {
+        if (finPeriod === "todos") return true;
+        const dt = parseLocalDate(getTxDateRaw(tx));
+        if (!dt) return false;
+        return finPeriod === "mes"
+          ? (dt.getMonth() === now.getMonth() && dt.getFullYear() === now.getFullYear())
+          : (dt.getMonth() === prev.getMonth() && dt.getFullYear() === prev.getFullYear());
+      });
+
+      let entradas = 0, saidas = 0;
+      byPeriod.forEach(tx => {
+        const val = Math.abs(parseMoney(tx.valor ?? tx.amount ?? 0));
+        if (getTxDirection(tx) === "entrada") entradas += val;
+        else saidas += val;
+      });
+      const saldo = entradas - saidas;
+      document.getElementById("finEntradas").textContent = formatBRL(entradas);
+      document.getElementById("finSaidas").textContent = formatBRL(saidas);
+      const elSaldo = document.getElementById("finSaldo");
+      elSaldo.textContent = formatBRL(saldo);
+      elSaldo.className = `tabular ${saldo >= 0 ? "text-emerald" : "text-rose"}`;
+
+      const q = normalizeText(finSearch);
+      const filtered = byPeriod
+        .filter(tx => {
+          if (finType !== "todos" && getTxDirection(tx) !== finType) return false;
+          if (!q) return true;
+          return normalizeText(`${tx.descricao || ""} ${tx.titulo || ""} ${tx.observacoes || ""} ${tx.categoria || ""} ${tx.cliente_nome || tx.cliente || ""} ${tx.os_num || ""}`).includes(q);
+        })
+        .sort((a, b) => {
+          const ta = getTxTimestamp(a), tb = getTxTimestamp(b);
+          return tb.base !== ta.base ? tb.base - ta.base : tb.sub - ta.sub;
+        });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="empty-state">Nenhum lançamento encontrado para este filtro.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(tx => {
+        const isIn = getTxDirection(tx) === "entrada";
+        const titulo = tx.descricao || tx.titulo || tx.categoria || (isIn ? "Receita" : "Despesa");
+        const cliente = tx.cliente_nome || tx.cliente || tx.clienteNome || "";
+        const categoria = tx.categoria && tx.descricao ? tx.categoria : "";
+        const pagamento = tx.forma_pagamento || tx.pagamento || "";
+        const obs = String(tx.observacoes || "").trim();
+        const subParts = [formatDateBR(getTxDateRaw(tx))];
+        if (cliente) subParts.push(escapeHTML(cliente));
+        if (categoria) subParts.push(escapeHTML(categoria));
+        if (pagamento) subParts.push(escapeHTML(pagamento));
+        const isAuto = Boolean(tx._fromOs || tx._fromVisita);
+
+        return `
+          <div class="tx-item">
+            <div class="tx-main">
+              <div class="tx-left">
+                <div class="tx-dir-badge ${isIn ? "in" : "out"}">${isIn ? "↗" : "↘"}</div>
+                <div class="tx-info">
+                  <div class="tx-title">${escapeHTML(titulo)}</div>
+                  <div class="tx-sub">
+                    <span>${subParts.join(" • ")}</span>
+                    ${tx.os_num ? `<span class="tx-tag-os">OS #${escapeHTML(tx.os_num)}</span>` : ""}
+                    ${isAuto ? `<span class="tx-tag-auto">${tx._fromOs ? "Auto OS" : "Auto Visita"}</span>` : ""}
+                  </div>
+                  ${obs ? `<div class="tx-notes">${escapeHTML(obs)}</div>` : ""}
+                </div>
+              </div>
+              <div class="tx-amount tabular ${isIn ? "text-emerald" : "text-rose"}">${isIn ? "+" : "−"} ${formatBRL(Math.abs(parseMoney(tx.valor ?? tx.amount ?? 0)))}</div>
+            </div>
+            ${!isAuto && tx.id ? `
+              <div class="tx-actions">
+                <button type="button" class="tx-action-btn" data-edit-tx="${escapeHTML(tx.id)}">✏️ Editar ${isIn ? "Entrada" : "Saída"}</button>
+                <button type="button" class="tx-action-btn del" data-del-tx="${escapeHTML(tx.id)}" title="Excluir">🗑️</button>
+              </div>` : ""}
+          </div>`;
+      }).join("");
+    }
+
+    function updateContextualFab() {
+      const fab = document.getElementById("fabContextual");
+      const label = document.getElementById("fabLabel");
+      if (activeTab === "reminders") {
+        fab.className = "fab-main mode-reminder";
+        label.textContent = "＋ Lembrete";
+      } else {
+        fab.className = "fab-main";
+        label.textContent = "± Caixa";
+      }
+    }
+
+    function renderAll() {
+      populateClientesDatalist();
+      populateOsSelect();
+      populateReminderQuickDates();
+      renderOverview();
+      renderVisits();
+      renderReminders();
+      renderFinance();
+      updateContextualFab();
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById(`sec-${tab}`).classList.add("active");
+      document.querySelector(`.nav-btn[data-tab="${tab}"]`).classList.add("active");
+      updateContextualFab();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function applyFinModeUI(mode, preserveCategory = "") {
+      const isEntrada = mode === "entrada";
+      const isEdit = Boolean(document.getElementById("finEditId").value.trim());
+      document.getElementById("finTipoInput").value = isEntrada ? "entrada" : "saida";
+      document.getElementById("modalFinSheet").classList.toggle("mode-entrada", isEntrada);
+      document.getElementById("switchBtnEntrada").className = `type-switch-btn${isEntrada ? " active-entrada" : ""}`;
+      document.getElementById("switchBtnSaida").className = `type-switch-btn${!isEntrada ? " active-saida" : ""}`;
+
+      const tag = document.getElementById("modalFinTag");
+      tag.textContent = isEdit ? (isEntrada ? "Editando Entrada" : "Editando Saída") : (isEntrada ? "Entrada de Caixa" : "Saída de Caixa");
+      tag.className = `sheet-tag${isEntrada ? " entrada" : ""}`;
+      document.getElementById("modalFinTitle").textContent = isEdit ? (isEntrada ? "Editar Entrada" : "Editar Saída") : (isEntrada ? "Nova Entrada de Dinheiro" : "Nova Saída de Dinheiro");
+      document.getElementById("btnSubmitFin").textContent = isEdit ? "Salvar Alterações" : (isEntrada ? "Registrar Entrada" : "Registrar Saída");
+      document.getElementById("finClienteLabel").textContent = isEntrada ? "Cliente / Pagador (Opcional)" : "Fornecedor / Cliente (Opcional)";
+      document.getElementById("finClienteInput").placeholder = isEntrada ? "Ex: Wanderson, Maria, Empresa X..." : "Ex: Distribuidora, Posto, Receita Federal...";
+      document.getElementById("finDescricaoLabel").textContent = isEntrada ? "Descrição / Discriminação da Entrada *" : "Descrição da Saída *";
+      document.getElementById("finDescricaoInput").placeholder = isEntrada ? "Ex: Pagamento recebido de Wanderson referente a serviço externo" : "Ex: SSD 480GB Kingston, Guia DAS MEI, Gasolina...";
+
+      const catSelect = document.getElementById("finCategoriaInput");
+      const prevCat = preserveCategory || catSelect.value;
+      const cats = isEntrada ? CATEGORIAS_ENTRADA : CATEGORIAS_SAIDA;
+      catSelect.innerHTML = cats.map(c => `<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`).join("");
+      if (prevCat && cats.includes(prevCat)) catSelect.value = prevCat;
+      else if (preserveCategory && prevCat) {
+        const opt = document.createElement("option");
+        opt.value = prevCat; opt.textContent = prevCat;
+        catSelect.appendChild(opt); catSelect.value = prevCat;
+      }
+    }
+
+    function openFinModal(mode = "saida", prefill = null) {
+      document.getElementById("finEditId").value = "";
+      document.getElementById("finLinkedReminderId").value = prefill?.reminderId || "";
+      document.getElementById("sheetFinEditActions").classList.remove("visible");
+      document.getElementById("finValorInput").value = prefill?.valor > 0 ? prefill.valor.toFixed(2) : "";
+      document.getElementById("finDataInput").value = todayLocalISO();
+      document.getElementById("finClienteInput").value = prefill?.cliente || "";
+      document.getElementById("finDescricaoInput").value = prefill?.descricao || "";
+      document.getElementById("finObsInput").value = prefill?.obs || "";
+      document.getElementById("finPagamentoInput").value = prefill?.pagamento || "PIX";
+      document.getElementById("finOsSelect").value = "";
+      const banner = document.getElementById("finCompleteReminderBanner");
+      banner.classList.toggle("visible", Boolean(prefill?.reminderId));
+      document.getElementById("finCompleteReminderCheck").checked = true;
+      applyFinModeUI(mode, prefill?.categoria || "");
+      document.getElementById("modalFinOverlay").classList.add("open");
+      if (!prefill?.valor) setTimeout(() => document.getElementById("finValorInput").focus(), 140);
+    }
+
+    function openFinEditModal(id) {
+      const item = appState.financeiro.find(x => x.id === id);
+      if (!item) return showToast("Lançamento não encontrado.", true);
+      document.getElementById("finEditId").value = item.id;
+      document.getElementById("finLinkedReminderId").value = "";
+      document.getElementById("finCompleteReminderBanner").classList.remove("visible");
+      document.getElementById("sheetFinEditActions").classList.add("visible");
+      const val = Math.abs(parseMoney(item.valor ?? item.amount ?? 0));
+      document.getElementById("finValorInput").value = val > 0 ? val.toFixed(2) : "";
+      document.getElementById("finDataInput").value = toInputDateISO(getTxDateRaw(item));
+      document.getElementById("finClienteInput").value = item.cliente_nome || item.cliente || "";
+      document.getElementById("finDescricaoInput").value = item.descricao || item.titulo || "";
+      document.getElementById("finObsInput").value = item.observacoes || "";
+      document.getElementById("finPagamentoInput").value = item.forma_pagamento || item.pagamento || "PIX";
+      document.getElementById("finOsSelect").value = item.os_id || item.referencia_id || "";
+      applyFinModeUI(getTxDirection(item), item.categoria || "");
+      document.getElementById("modalFinOverlay").classList.add("open");
+    }
+
+    function closeFinModal() { document.getElementById("modalFinOverlay").classList.remove("open"); }
+
+    async function deleteTxById(id) {
+      if (!id || !confirm("Deseja excluir este lançamento? O saldo será recalculado automaticamente.")) return;
+      try {
+        await deleteDoc(doc(db, "financeiro", id));
+        showToast("🗑️ Lançamento excluído.");
+        closeFinModal();
+      } catch (err) {
+        console.error(err);
+        showToast("Erro ao excluir no Firebase.", true);
+      }
+    }
+
+    document.getElementById("formFin").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const editId = document.getElementById("finEditId").value.trim();
+      const tipo = document.getElementById("finTipoInput").value === "entrada" ? "entrada" : "saida";
+      const valor = parseMoney(document.getElementById("finValorInput").value);
+      const dataStr = document.getElementById("finDataInput").value;
+      const categoria = document.getElementById("finCategoriaInput").value;
+      const clienteNome = document.getElementById("finClienteInput").value.trim();
+      const descricao = document.getElementById("finDescricaoInput").value.trim();
+      const observacoes = document.getElementById("finObsInput").value.trim();
+      const pagamento = document.getElementById("finPagamentoInput").value;
+      const osSelect = document.getElementById("finOsSelect");
+      const osId = osSelect.value;
+      const osNum = osId ? (osSelect.options[osSelect.selectedIndex]?.dataset?.num || "") : "";
+      const linkedReminderId = document.getElementById("finLinkedReminderId").value.trim();
+      const markDone = document.getElementById("finCompleteReminderCheck").checked;
+      if (valor <= 0) return showToast("Informe um valor maior que R$ 0,00.", true);
+
+      const btn = document.getElementById("btnSubmitFin");
+      btn.disabled = true; btn.textContent = "Salvando...";
+
+      const payload = {
+        tipo, categoria, cliente_nome: clienteNome, descricao, titulo: descricao, observacoes,
+        valor: Number(valor.toFixed(2)), data: dataStr, data_mov: dataStr, forma_pagamento: pagamento,
+        os_id: osId || "", os_num: osNum || "", origem: "mobile", atualizado_em: new Date().toISOString()
+      };
+      if (linkedReminderId) payload.lembrete_id = linkedReminderId;
+
+      try {
+        if (editId) {
+          await updateDoc(doc(db, "financeiro", editId), payload);
+          showToast(tipo === "entrada" ? "✅ Entrada atualizada!" : "✅ Saída atualizada!");
+        } else {
+          payload.criado_em = new Date().toISOString();
+          await addDoc(collection(db, "financeiro"), payload);
+          if (linkedReminderId && markDone) {
+            try {
+              await updateDoc(doc(db, "lembretes", linkedReminderId), { concluido: true, status: "concluido", atualizado_em: new Date().toISOString() });
+              showToast("✅ Entrada registrada e lembrete concluído!");
+            } catch {
+              showToast("✅ Entrada registrada!");
+            }
+          } else {
+            showToast(tipo === "entrada" ? "✅ Entrada registrada no caixa!" : "✅ Saída registrada no caixa!");
+          }
+        }
+        closeFinModal();
+      } catch (err) {
+        console.error(err);
+        showToast("Erro ao salvar no Firebase.", true);
+      } finally {
+        btn.disabled = false;
+        applyFinModeUI(tipo, categoria);
+      }
+    });
+
+    function openRemModal(id = "") {
+      populateReminderQuickDates();
+      if (id) {
+        const item = appState.lembretes.find(x => x.id === id);
+        if (!item) return showToast("Lembrete não encontrado.", true);
+        document.getElementById("remEditId").value = item.id;
+        document.getElementById("modalRemTag").textContent = "Editando Lembrete";
+        document.getElementById("modalRemTitle").textContent = "Editar Lembrete";
+        document.getElementById("btnSubmitRem").textContent = "Salvar Alterações";
+        document.getElementById("sheetRemEditActions").classList.add("visible");
+        document.getElementById("remTipoInput").value = ["cobranca", "visita", "geral"].includes(item.tipo) ? item.tipo : "geral";
+        document.getElementById("remTituloInput").value = item.titulo || "";
+        document.getElementById("remDataInput").value = toInputDateISO(item.data_lembrete || item.data);
+        document.getElementById("remHoraInput").value = item.hora_lembrete || "";
+        document.getElementById("remClienteInput").value = item.cliente_nome || "";
+        const v = parseMoney(item.valor || 0);
+        document.getElementById("remValorInput").value = v > 0 ? v.toFixed(2) : "";
+        document.getElementById("remTelefoneInput").value = item.telefone || "";
+        document.getElementById("remDescInput").value = item.descricao || "";
+      } else {
+        document.getElementById("remEditId").value = "";
+        document.getElementById("modalRemTag").textContent = "Novo Lembrete";
+        document.getElementById("modalRemTitle").textContent = "Adicionar Lembrete";
+        document.getElementById("btnSubmitRem").textContent = "Salvar Lembrete";
+        document.getElementById("sheetRemEditActions").classList.remove("visible");
+        document.getElementById("remTipoInput").value = "cobranca";
+        document.getElementById("remTituloInput").value = "";
+        document.getElementById("remDataInput").value = todayLocalISO();
+        document.getElementById("remHoraInput").value = "";
+        document.getElementById("remClienteInput").value = "";
+        document.getElementById("remValorInput").value = "";
+        document.getElementById("remTelefoneInput").value = "";
+        document.getElementById("remDescInput").value = "";
+      }
+      document.getElementById("modalRemOverlay").classList.add("open");
+      if (!id) setTimeout(() => document.getElementById("remTituloInput").focus(), 140);
+    }
+
+    function closeRemModal() { document.getElementById("modalRemOverlay").classList.remove("open"); }
+
+    async function toggleRemDone(id) {
+      const item = appState.lembretes.find(x => x.id === id);
+      if (!item) return;
+      const done = classifyReminderBucket(item) === "concluidos";
+      try {
+        await updateDoc(doc(db, "lembretes", id), { concluido: !done, status: !done ? "concluido" : "pendente", atualizado_em: new Date().toISOString() });
+        showToast(!done ? "✅ Lembrete concluído!" : "↩ Lembrete reaberto.");
+      } catch (err) {
+        console.error(err);
+        showToast("Erro ao atualizar lembrete no Firebase.", true);
+      }
+    }
+
+    async function deleteRemById(id) {
+      if (!id || !confirm("Deseja excluir este lembrete?")) return;
+      try {
+        await deleteDoc(doc(db, "lembretes", id));
+        showToast("🗑️ Lembrete excluído.");
+        closeRemModal();
+      } catch (err) {
+        console.error(err);
+        showToast("Erro ao excluir lembrete.", true);
+      }
+    }
+
+    function convertReminderToEntrada(id) {
+      const r = appState.lembretes.find(x => x.id === id);
+      if (!r) return;
+      const cli = String(r.cliente_nome || "").trim();
+      const titulo = String(r.titulo || "serviço").trim();
+      openFinModal("entrada", {
+        valor: parseMoney(r.valor || 0),
+        cliente: cli,
+        descricao: cli ? `Pagamento recebido de ${cli} referente a ${titulo}` : `Pagamento recebido referente a ${titulo}`,
+        obs: r.descricao || "",
+        categoria: "Pagamento de Pendência / Cobrança",
+        reminderId: r.id
+      });
+    }
+
+    document.getElementById("remClienteInput").addEventListener("change", (e) => {
+      const tel = document.getElementById("remTelefoneInput");
+      if (tel.value.trim()) return;
+      const found = findLinkedClient("", e.target.value.trim());
+      if (found) tel.value = found.telefone || found.whatsapp || found.celular || "";
+    });
+
+    document.getElementById("formRem").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const editId = document.getElementById("remEditId").value.trim();
+      const tipo = document.getElementById("remTipoInput").value;
+      const titulo = document.getElementById("remTituloInput").value.trim();
+      const dataLembrete = document.getElementById("remDataInput").value;
+      const horaLembrete = document.getElementById("remHoraInput").value;
+      const clienteNome = document.getElementById("remClienteInput").value.trim();
+      const valor = parseMoney(document.getElementById("remValorInput").value);
+      const telefone = document.getElementById("remTelefoneInput").value.trim();
+      const descricao = document.getElementById("remDescInput").value.trim();
+      if (!titulo || !dataLembrete) return showToast("Preencha o título e a data.", true);
+
+      const btn = document.getElementById("btnSubmitRem");
+      btn.disabled = true; btn.textContent = "Salvando...";
+      const linked = findLinkedClient("", clienteNome);
+
+      const payload = {
+        tipo, titulo, data_lembrete: dataLembrete, data: dataLembrete, hora_lembrete: horaLembrete || "",
+        cliente_nome: clienteNome, cliente_id: linked?.id || "", valor: valor > 0 ? Number(valor.toFixed(2)) : 0,
+        telefone: telefone || "", descricao, origem: "mobile", atualizado_em: new Date().toISOString()
+      };
+
+      try {
+        if (editId) {
+          await updateDoc(doc(db, "lembretes", editId), payload);
+          showToast("✅ Lembrete atualizado!");
+        } else {
+          payload.concluido = false; payload.status = "pendente"; payload.criado_em = new Date().toISOString();
+          await addDoc(collection(db, "lembretes"), payload);
+          showToast("✅ Lembrete salvo com sucesso!");
+        }
+        closeRemModal();
+      } catch (err) {
+        console.error(err);
+        showToast(err?.code === "permission-denied" ? "Libere a coleção 'lembretes' no Firestore." : "Erro ao salvar lembrete.", true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = editId ? "Salvar Alterações" : "Salvar Lembrete";
+      }
+    });
+
+    // EVENT LISTENERS
+    document.getElementById("switchBtnEntrada").addEventListener("click", () => applyFinModeUI("entrada"));
+    document.getElementById("switchBtnSaida").addEventListener("click", () => applyFinModeUI("saida"));
+    document.querySelectorAll("[data-add-val]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const input = document.getElementById("finValorInput");
+        input.value = (parseMoney(input.value) + (parseFloat(btn.dataset.addVal) || 0)).toFixed(2);
+      });
+    });
+    document.getElementById("remQuickDates").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-set-date]");
+      if (btn) document.getElementById("remDataInput").value = btn.dataset.setDate;
+    });
+    document.getElementById("btnHeroNovaEntrada").addEventListener("click", () => openFinModal("entrada"));
+    document.getElementById("btnHeroNovaSaida").addEventListener("click", () => openFinModal("saida"));
+    document.getElementById("btnFinNovaEntrada").addEventListener("click", () => openFinModal("entrada"));
+    document.getElementById("btnFinNovaSaida").addEventListener("click", () => openFinModal("saida"));
+    document.getElementById("btnNovoLembrete").addEventListener("click", () => openRemModal(""));
+    document.getElementById("fabContextual").addEventListener("click", () => {
+      if (activeTab === "reminders") openRemModal("");
+      else openFinModal(activeTab === "finance" && finType === "saida" ? "saida" : "entrada");
+    });
+
+    document.getElementById("btnCloseFin").addEventListener("click", closeFinModal);
+    document.getElementById("btnCancelFinModal").addEventListener("click", closeFinModal);
+    document.getElementById("btnDeleteFinModal").addEventListener("click", () => deleteTxById(document.getElementById("finEditId").value.trim()));
+    document.getElementById("modalFinOverlay").addEventListener("click", (e) => { if (e.target.id === "modalFinOverlay") closeFinModal(); });
+
+    document.getElementById("btnCloseRem").addEventListener("click", closeRemModal);
+    document.getElementById("btnCancelRemModal").addEventListener("click", closeRemModal);
+    document.getElementById("btnDeleteRemModal").addEventListener("click", () => deleteRemById(document.getElementById("remEditId").value.trim()));
+    document.getElementById("modalRemOverlay").addEventListener("click", (e) => { if (e.target.id === "modalRemOverlay") closeRemModal(); });
+
+    document.addEventListener("click", (e) => {
+      const goTab = e.target.closest("[data-go-tab]"); if (goTab) { switchTab(goTab.dataset.goTab); return; }
+      const openFinBtn = e.target.closest("[data-open-fin]"); if (openFinBtn) { openFinModal(openFinBtn.dataset.openFin); return; }
+      const openRemBtn = e.target.closest("[data-open-rem]"); if (openRemBtn) { openRemModal(""); return; }
+      const editTxBtn = e.target.closest("[data-edit-tx]"); if (editTxBtn) { openFinEditModal(editTxBtn.dataset.editTx); return; }
+      const delTxBtn = e.target.closest("[data-del-tx]"); if (delTxBtn) { deleteTxById(delTxBtn.dataset.delTx); return; }
+      const toggleRemBtn = e.target.closest("[data-toggle-rem]"); if (toggleRemBtn) { toggleRemDone(toggleRemBtn.dataset.toggleRem); return; }
+      const payRemBtn = e.target.closest("[data-pay-rem]"); if (payRemBtn) { convertReminderToEntrada(payRemBtn.dataset.payRem); return; }
+      const editRemBtn = e.target.closest("[data-edit-rem]"); if (editRemBtn) { openRemModal(editRemBtn.dataset.editRem); return; }
+      const delRemBtn = e.target.closest("[data-del-rem]"); if (delRemBtn) { deleteRemById(delRemBtn.dataset.delRem); return; }
+    });
+
+    document.querySelectorAll(".nav-btn[data-tab]").forEach(btn => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
+
+    document.getElementById("visitFilters").addEventListener("click", e => {
+      const btn = e.target.closest("[data-vfilter]"); if (!btn) return;
+      document.querySelectorAll("#visitFilters .chip-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active"); visitFilter = btn.dataset.vfilter; renderVisits();
+    });
+    document.getElementById("visitsList").addEventListener("click", e => {
+      if (e.target.closest("[data-stop-toggle]")) return;
+      const card = e.target.closest(".visit-card"); if (!card || !card.dataset.visitKey) return;
+      if (expandedVisits.has(card.dataset.visitKey)) { expandedVisits.delete(card.dataset.visitKey); card.classList.remove("expanded"); }
+      else { expandedVisits.add(card.dataset.visitKey); card.classList.add("expanded"); }
+    });
+    document.getElementById("remStatusFilters").addEventListener("click", e => {
+      const btn = e.target.closest("[data-rstatus]"); if (!btn) return;
+      document.querySelectorAll("#remStatusFilters .chip-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active"); remStatusFilter = btn.dataset.rstatus; renderReminders();
+    });
+    document.getElementById("remTypeFilters").addEventListener("click", e => {
+      const btn = e.target.closest("[data-rtype]"); if (!btn) return;
+      document.querySelectorAll("#remTypeFilters .chip-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active"); remTypeFilter = btn.dataset.rtype; renderReminders();
+    });
+    document.getElementById("remSearchInput").addEventListener("input", e => { remSearch = e.target.value; renderReminders(); });
+    document.getElementById("finPeriodFilters").addEventListener("click", e => {
+      const btn = e.target.closest("[data-period]"); if (!btn) return;
+      document.querySelectorAll("#finPeriodFilters .chip-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active"); finPeriod = btn.dataset.period; renderFinance();
+    });
+    document.getElementById("finTypeFilters").addEventListener("click", e => {
+      const btn = e.target.closest("[data-type]"); if (!btn) return;
+      document.querySelectorAll("#finTypeFilters .chip-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active"); finType = btn.dataset.type; renderFinance();
+    });
+    document.getElementById("finSearchInput").addEventListener("input", e => { finSearch = e.target.value; renderFinance(); });
+
+    loadInitialCache();
+    renderAll();
+
+    const collectionsToWatch = ["visitas", "lembretes", "financeiro", "contratos", "ordens_servico", "os", "ordens", "clientes"];
+    collectionsToWatch.forEach(colName => {
+      onSnapshot(
+        collection(db, colName),
+        snapshot => {
+          appState[colName] = snapshot.docs.map(docSnap => ({ id: docSnap.id, ...docSnap.data() }));
+          saveCache();
+          renderAll();
+          const hora = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+          setConnectionState("online", `Firebase conectado • ${hora}`);
+        },
+        error => {
+          console.error(`Erro no Firestore (${colName}):`, error);
+          if (colName === "lembretes" && error?.code === "permission-denied") {
+            showToast("Libere a coleção 'lembretes' nas regras do Firestore.", true);
+            return;
+          }
+          setConnectionState("offline", "Sem conexão com o Firebase");
+        }
+      );
+    });
+  </script>
+</body>
+</html>
