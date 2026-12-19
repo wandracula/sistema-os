@@ -1636,27 +1636,54 @@
         </div>
       </section>
 
-      <!-- ==================== LEMBRETES ==================== -->
-      <section id="tab-lembretes" class="tab-view">
-        <div class="toolbar">
-          <div class="search-box">
-            <i class="fa-solid fa-magnifying-glass"></i>
-            <input type="text" id="lemSearch" placeholder="Buscar lembrete..." oninput="renderLembretes()" />
-          </div>
-          <select id="lemStatusFilter" onchange="renderLembretes()">
-            <option value="pendentes">Somente pendentes</option>
-            <option value="todos">Todos</option>
-            <option value="concluidos">Concluídos</option>
-          </select>
-          <button class="btn btn-primary" onclick="openLembreteModal()"><i class="fa-solid fa-plus"></i> Novo Lembrete</button>
-        </div>
+     /* LEMBRETES */
+    .rem-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .rem-card {
+      background: var(--surface); backdrop-filter: blur(12px); border: 1px solid var(--border);
+      border-left: 4px solid var(--indigo); border-radius: var(--radius); padding: 13px 14px;
+      margin-bottom: 10px; box-shadow: var(--shadow-card);
+    }
+    .rem-card.cobranca { border-left-color: var(--amber); }
+    .rem-card.visita { border-left-color: var(--primary); }
+    .rem-card.geral { border-left-color: var(--indigo); }
+    .rem-card.overdue { border-left-color: var(--rose); }
+    .rem-card.done { border-left-color: rgba(148, 163, 184, 0.35); opacity: 0.72; }
+    .rem-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .rem-left { display: flex; align-items: flex-start; gap: 10px; min-width: 0; flex: 1; }
+    .rem-type-icon {
+      width: 34px; height: 34px; border-radius: 10px; display: flex; align-items: center;
+      justify-content: center; font-size: 16px; flex-shrink: 0; margin-top: 1px;
+    }
+    .rem-type-icon.cobranca { background: var(--amber-bg); border: 1px solid rgba(245, 158, 11, 0.28); color: var(--amber-bright); }
+    .rem-type-icon.visita { background: var(--primary-bg); border: 1px solid rgba(56, 189, 248, 0.28); color: var(--primary); }
+    .rem-type-icon.geral { background: var(--indigo-bg); border: 1px solid rgba(129, 140, 248, 0.28); color: var(--indigo-bright); }
+    .rem-title { font-size: 14px; font-weight: 700; color: #ffffff; line-height: 1.3; }
+    .rem-card.done .rem-title { text-decoration: line-through; color: var(--text-soft); }
+    .rem-meta { font-size: 11.5px; color: var(--muted); margin-top: 4px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .rem-val-tag {
+      color: var(--amber-bright); background: var(--amber-bg); border: 1px solid rgba(245, 158, 11, 0.25);
+      font-weight: 700; font-size: 10.5px; padding: 1px 7px; border-radius: 6px;
+    }
+    .rem-desc {
+      margin-top: 9px; font-size: 12.5px; color: var(--text-soft); background: rgba(6, 10, 20, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.04); padding: 8px 11px; border-radius: 10px; white-space: pre-wrap;
+    }
+    .rem-actions {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+      margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .rem-action-btn {
+      flex: 1 1 auto; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border);
+      color: var(--text-soft); padding: 7px 10px; border-radius: 10px; font-size: 11px; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      cursor: pointer; text-decoration: none; white-space: nowrap;
+    }
+    .rem-action-btn:active { transform: scale(0.97); }
+    .rem-action-btn.done-btn { background: var(--emerald-bg); border-color: rgba(16, 185, 129, 0.3); color: var(--emerald-bright); }
+    .rem-action-btn.pay-btn { background: rgba(16, 185, 129, 0.2); border-color: rgba(16, 185, 129, 0.45); color: #6ee7b7; }
+    .rem-action-btn.whats-btn { background: rgba(34, 197, 94, 0.14); border-color: rgba(34, 197, 94, 0.32); color: #86efac; }
+    .rem-action-btn.del-btn { flex: 0 0 auto; padding: 7px 10px; color: var(--rose-bright); border-color: rgba(244, 63, 94, 0.24); background: rgba(244, 63, 94, 0.08); }
 
-        <div class="panel">
-          <div class="panel-body">
-            <div class="mini-list" id="lembretesList"></div>
-          </div>
-        </div>
-      </section>
 
       <!-- ==================== CONFIGURAÇÕES ==================== -->
       <section id="tab-config" class="tab-view">
