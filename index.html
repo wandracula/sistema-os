@@ -943,99 +943,8 @@
       color: #334155;
     }
 
-   /* Lembretes (valores, descrições, pagamento e agrupamento por cliente) */
-.rem-done { opacity: 0.58; text-decoration: line-through; }
-.rem-groups-wrap { display: flex; flex-direction: column; gap: 14px; }
-.rem-client-group {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  overflow: hidden;
-  box-shadow: var(--shadow);
-}
-.rem-client-head {
-  padding: 13px 16px;
-  background: var(--surface-alt);
-  border-bottom: 1px solid var(--border);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-.rem-client-left { display: flex; align-items: center; gap: 11px; min-width: 0; }
-.rem-client-avatar {
-  width: 38px; height: 38px; border-radius: 11px;
-  background: var(--primary-soft); color: var(--primary);
-  display: grid; place-items: center;
-  font-size: 13px; font-weight: 800; flex-shrink: 0;
-}
-.rem-client-avatar.geral { background: var(--purple-soft); color: var(--purple); }
-.rem-client-name { font-size: 14.5px; font-weight: 700; color: var(--text); }
-.rem-client-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 1px; }
-.rem-client-right { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; }
-.rem-client-body { padding: 12px; display: flex; flex-direction: column; gap: 9px; }
-
-.rem-item-card {
-  background: var(--surface-alt);
-  border: 1px solid var(--border);
-  border-left: 4px solid var(--purple);
-  border-radius: 11px;
-  padding: 12px 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.rem-item-card.cobranca { border-left-color: var(--warning); }
-.rem-item-card.visita { border-left-color: var(--primary); }
-.rem-item-card.overdue { border-left-color: var(--danger); }
-.rem-item-card.done { border-left-color: var(--border); opacity: 0.72; }
-.rem-item-top {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-.rem-item-main { display: flex; align-items: flex-start; gap: 10px; flex: 1; min-width: 220px; }
-.rem-item-main input[type="checkbox"] {
-  width: 17px; height: 17px; margin-top: 3px;
-  accent-color: var(--primary); flex-shrink: 0; cursor: pointer;
-}
-.rem-type-badge {
-  width: 32px; height: 32px; border-radius: 9px;
-  display: grid; place-items: center; font-size: 14px; flex-shrink: 0;
-}
-.rem-type-badge.cobranca { background: var(--warning-soft); color: var(--warning); }
-.rem-type-badge.visita { background: var(--primary-soft); color: var(--primary); }
-.rem-type-badge.geral { background: var(--purple-soft); color: var(--purple); }
-.rem-item-title { font-size: 13.5px; font-weight: 700; color: var(--text); }
-.rem-item-meta {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
-  margin-top: 4px; font-size: 11.5px; color: var(--text-muted);
-}
-.rem-val-pill {
-  background: var(--warning-soft); color: var(--warning);
-  padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 800;
-}
-.rem-pay-pill {
-  background: var(--primary-soft); color: var(--primary);
-  padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
-}
-.rem-item-desc {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 8px 11px;
-  font-size: 12.5px;
-  color: var(--text);
-  white-space: pre-wrap;
-  word-break: break-word;
-}
-.rem-item-actions {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px;
-}
-.rem-quick-dates { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+    /* Reminder item */
+    .rem-done { opacity: 0.55; text-decoration: line-through; }
 
     /* Responsive */
     @media (max-width: 1060px) {
@@ -1727,78 +1636,27 @@
         </div>
       </section>
 
-     <!-- ==================== LEMBRETES ==================== -->
-<section id="tab-lembretes" class="tab-view">
-  <div class="kpi-grid">
-    <div class="kpi-card">
-      <div class="kpi-head">
-        <span class="kpi-label">Lembretes Pendentes</span>
-        <span class="kpi-icon bg-purple"><i class="fa-solid fa-bell"></i></span>
-      </div>
-      <div class="kpi-value mono" id="lemKpiPendentes">0</div>
-      <div class="kpi-foot" id="lemKpiPendentesFoot">0 para hoje</div>
-    </div>
-    <div class="kpi-card">
-      <div class="kpi-head">
-        <span class="kpi-label">Atrasados</span>
-        <span class="kpi-icon bg-red"><i class="fa-solid fa-triangle-exclamation"></i></span>
-      </div>
-      <div class="kpi-value mono text-danger" id="lemKpiAtrasados">0</div>
-      <div class="kpi-foot" id="lemKpiAtrasadosFoot">R$ 0,00 em atraso</div>
-    </div>
-    <div class="kpi-card">
-      <div class="kpi-head">
-        <span class="kpi-label">Total em Cobranças</span>
-        <span class="kpi-icon bg-amber"><i class="fa-solid fa-hand-holding-dollar"></i></span>
-      </div>
-      <div class="kpi-value mono text-warning" id="lemKpiACobrar">R$ 0,00</div>
-      <div class="kpi-foot" id="lemKpiACobrarFoot">Total geral c/ valor: R$ 0,00</div>
-    </div>
-    <div class="kpi-card">
-      <div class="kpi-head">
-        <span class="kpi-label">Clientes c/ Pendências</span>
-        <span class="kpi-icon bg-blue"><i class="fa-solid fa-users"></i></span>
-      </div>
-      <div class="kpi-value mono" id="lemKpiClientes">0</div>
-      <div class="kpi-foot" id="lemKpiClientesFoot">Separados por cliente</div>
-    </div>
-  </div>
+      <!-- ==================== LEMBRETES ==================== -->
+      <section id="tab-lembretes" class="tab-view">
+        <div class="toolbar">
+          <div class="search-box">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="lemSearch" placeholder="Buscar lembrete..." oninput="renderLembretes()" />
+          </div>
+          <select id="lemStatusFilter" onchange="renderLembretes()">
+            <option value="pendentes">Somente pendentes</option>
+            <option value="todos">Todos</option>
+            <option value="concluidos">Concluídos</option>
+          </select>
+          <button class="btn btn-primary" onclick="openLembreteModal()"><i class="fa-solid fa-plus"></i> Novo Lembrete</button>
+        </div>
 
-  <div class="toolbar">
-    <div class="search-box">
-      <i class="fa-solid fa-magnifying-glass"></i>
-      <input type="text" id="lemSearch" placeholder="Buscar título, cliente, descrição, telefone ou pagamento..." oninput="renderLembretes()" />
-    </div>
-    <select id="lemStatusFilter" onchange="renderLembretes()">
-      <option value="pendentes">Pendentes</option>
-      <option value="atrasados">Atrasados</option>
-      <option value="hoje">Hoje</option>
-      <option value="proximos">Próximos</option>
-      <option value="concluidos">Concluídos</option>
-      <option value="todos">Todos</option>
-    </select>
-    <select id="lemTypeFilter" onchange="renderLembretes()">
-      <option value="todos">Todos os tipos</option>
-      <option value="cobranca">Cobranças</option>
-      <option value="visita">Visitas</option>
-      <option value="geral">Gerais</option>
-    </select>
-    <select id="lemClienteFilter" onchange="renderLembretes()">
-      <option value="">Todos os clientes</option>
-    </select>
-    <select id="lemPagFilter" onchange="renderLembretes()">
-      <option value="">Todos pagamentos</option>
-    </select>
-    <select id="lemViewMode" onchange="renderLembretes()">
-      <option value="cliente">Agrupar por Cliente</option>
-      <option value="lista">Lista por Data</option>
-    </select>
-    <button class="btn btn-outline" onclick="exportCsv('lembretes')"><i class="fa-solid fa-file-csv"></i> CSV</button>
-    <button class="btn btn-primary" onclick="openLembreteModal()"><i class="fa-solid fa-plus"></i> Novo Lembrete</button>
-  </div>
-
-  <div id="lembretesList" class="rem-groups-wrap"></div>
-</section>
+        <div class="panel">
+          <div class="panel-body">
+            <div class="mini-list" id="lembretesList"></div>
+          </div>
+        </div>
+      </section>
 
       <!-- ==================== CONFIGURAÇÕES ==================== -->
       <section id="tab-config" class="tab-view">
@@ -2101,7 +1959,6 @@
       <div class="modal-body">
         <input type="hidden" id="finId" />
         <input type="hidden" id="finOsId" />
-        <input type="hidden" id="finLembreteId" />
         <div class="form-grid">
           <div class="field">
             <label>Tipo *</label>
@@ -2144,12 +2001,6 @@
           <div class="field col-span-2">
             <label>Observações / Comprovante</label>
             <textarea id="finObs" rows="2" placeholder="Nº do recibo, nota fiscal de compra ou detalhe extra"></textarea>
-            <div class="field col-span-2" id="finCompleteLembreteWrap" style="display:none;">
-  <label class="check-row" style="padding:10px 12px;background:var(--success-soft);border-radius:9px;">
-    <input type="checkbox" id="finCompleteLembreteCheck" checked />
-    <span>Marcar este lembrete como <strong>concluído</strong> ao salvar o pagamento no caixa</span>
-  </label>
-</div>
           </div>
         </div>
       </div>
@@ -2370,22 +2221,22 @@
 
 <!-- MODAL: LEMBRETE -->
 <div class="modal-backdrop" id="modalLembrete">
-  <div class="modal">
+  <div class="modal modal-sm">
     <div class="modal-header">
-      <h3 id="modalLembreteTitle"><i class="fa-solid fa-bell text-warning"></i> Novo Lembrete</h3>
+      <h3 id="modalLembreteTitle"><i class="fa-solid fa-bell text-warning"></i> Lembrete</h3>
       <button class="btn btn-ghost btn-icon" onclick="closeModal('modalLembrete')"><i class="fa-solid fa-xmark"></i></button>
     </div>
     <form id="lembreteForm" onsubmit="saveLembrete(event)" style="display:flex;flex-direction:column;overflow:hidden;flex:1;">
       <div class="modal-body">
         <input type="hidden" id="lemId" />
         <div class="form-grid">
+          <div class="field col-span-2">
+            <label>Título *</label>
+            <input type="text" id="lemTitulo" required placeholder="Ex: Pagar DAS MEI, Cobrar cliente X..." />
+          </div>
           <div class="field">
-            <label>Tipo do Lembrete *</label>
-            <select id="lemTipo" required>
-              <option value="cobranca">Cobrança / Pagamento Pendente</option>
-              <option value="visita">Solicitação de Visita / Agendar</option>
-              <option value="geral">Lembrete Geral</option>
-            </select>
+            <label>Data</label>
+            <input type="date" id="lemData" />
           </div>
           <div class="field">
             <label>Prioridade</label>
@@ -2396,43 +2247,14 @@
             </select>
           </div>
           <div class="field col-span-2">
-            <label>Título / Assunto *</label>
-            <input type="text" id="lemTitulo" required placeholder="Ex: Cobrar formatação do PC, Visita técnica em janeiro, Pagar DAS MEI..." />
-          </div>
-          <div class="field">
-            <label>Data *</label>
-            <input type="date" id="lemData" required />
-            <div class="rem-quick-dates" id="lemQuickDates"></div>
-          </div>
-          <div class="field">
-            <label>Hora (Opcional)</label>
-            <input type="time" id="lemHora" />
-          </div>
-          <div class="field">
-            <label>Cliente (Opcional)</label>
-            <input type="text" id="lemClienteNome" list="clientesDatalist" placeholder="Digite ou selecione o cliente" oninput="fillClienteDataForLembrete()" />
-          </div>
-          <div class="field">
-            <label>WhatsApp / Telefone (Opcional)</label>
-            <input type="text" id="lemTelefone" placeholder="(84) 99999-0000" />
-          </div>
-          <div class="field">
-            <label>Valor (R$)</label>
-            <input type="number" step="0.01" min="0" id="lemValor" placeholder="0,00" />
-          </div>
-          <div class="field">
-            <label>Forma de Pagamento</label>
-            <select id="lemPagamento"></select>
-          </div>
-          <div class="field col-span-2">
-            <label>Descrição / Observações</label>
-            <textarea id="lemDesc" rows="3" placeholder="Ex: Serviço do notebook + SSD 480GB. Combinou pagar via PIX dia 20..."></textarea>
+            <label>Descrição</label>
+            <textarea id="lemDesc" rows="2"></textarea>
           </div>
         </div>
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-outline" onclick="closeModal('modalLembrete')">Cancelar</button>
-        <button type="submit" class="btn btn-primary" id="lemSaveBtn"><i class="fa-solid fa-floppy-disk"></i> Salvar Lembrete</button>
+        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Salvar</button>
       </div>
     </form>
   </div>
@@ -2486,7 +2308,6 @@ const SAIDA_CATEGORIES = [
 const ENTRADA_CATEGORIES = [
   "Ordem de Serviço",
   "Visita Técnica",
-  "Pagamento de Pendência / Cobrança",
   "Contrato Mensal",
   "Venda de Peças",
   "Consultoria",
@@ -2759,29 +2580,13 @@ function normalizeProduto(id, d) {
 }
 
 function normalizeLembrete(id, d) {
-  const rawTipo = String(d.tipo || '').toLowerCase();
-  const tipo = ['cobranca', 'visita', 'geral'].includes(rawTipo) ? rawTipo : 'geral';
-  const dataIso = normalizeDate(d.data_lembrete ?? d.data_vencimento ?? d.data ?? d.date ?? '');
-  const concluido = Boolean(d.concluido === true || String(d.status || '').toLowerCase() === 'concluido');
   return {
     id,
-    tipo,
     titulo: d.titulo ?? d.texto ?? '',
     descricao: d.descricao ?? d.obs ?? '',
-    data_lembrete: dataIso,
-    data_vencimento: dataIso,
-    hora_lembrete: d.hora_lembrete ?? d.hora ?? '',
-    cliente_id: d.cliente_id ?? d.clienteId ?? '',
-    cliente_nome: String(d.cliente_nome ?? d.clienteNome ?? d.cliente ?? '').trim(),
-    telefone: String(d.telefone ?? d.whatsapp ?? d.celular ?? '').trim(),
-    valor: num(d.valor ?? d.amount ?? 0),
-    forma_pagamento: String(d.forma_pagamento ?? d.formaPagamento ?? d.pagamento ?? '').trim(),
+    data_vencimento: normalizeDate(d.data_vencimento ?? d.data ?? ''),
     prioridade: d.prioridade ?? 'Média',
-    concluido,
-    status: concluido ? 'concluido' : 'pendente',
-    origem: d.origem ?? '',
-    criado_em: d.criado_em ?? d.created_at ?? '',
-    atualizado_em: d.atualizado_em ?? d.updated_at ?? ''
+    concluido: Boolean(d.concluido ?? false)
   };
 }
 
@@ -2917,14 +2722,10 @@ function subscribeAll() {
     renderAll();
   }, onErr('produtos')));
 
- // Lembretes
+  // Lembretes
   unsubscribers.push(db.collection('lembretes').onSnapshot(snap => {
     state.lembretes = snap.docs.map(doc => normalizeLembrete(doc.id, doc.data()))
-      .sort((a, b) =>
-        (a.concluido - b.concluido) ||
-        String(a.data_vencimento || '9999').localeCompare(String(b.data_vencimento || '9999')) ||
-        String(a.hora_lembrete || '').localeCompare(String(b.hora_lembrete || ''))
-      );
+      .sort((a, b) => (a.concluido - b.concluido) || String(a.data_vencimento || '9999').localeCompare(String(b.data_vencimento || '9999')));
     saveLocalCache();
     renderAll();
   }, onErr('lembretes')));
@@ -3043,8 +2844,6 @@ function populateStaticSelects() {
   fillOpts('osPagamento', PAYMENT_METHODS);
   fillOpts('visPagamento', PAYMENT_METHODS);
   fillOpts('finPagamento', PAYMENT_METHODS);
-  fillOpts('lemPagamento', PAYMENT_METHODS);
-  fillOpts('lemPagFilter', PAYMENT_METHODS, 'Todos pagamentos');
 
   document.getElementById('qsData').value = todayISO();
   document.getElementById('saidaMonthFilter').value = currentMonthISO();
@@ -3877,41 +3676,13 @@ function updateFinCatOptions(selected = '') {
   const list = tipo === 'saida' ? SAIDA_CATEGORIES : ENTRADA_CATEGORIES;
   const el = document.getElementById('finCategoria');
   el.innerHTML = list.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
-  if (selected) {
-    if (!list.includes(selected)) {
-      const opt = document.createElement('option');
-      opt.value = selected;
-      opt.textContent = selected;
-      el.appendChild(opt);
-    }
-    el.value = selected;
-  }
+  if (selected && list.includes(selected)) el.value = selected;
   document.getElementById('finFornecedorLabel').textContent = tipo === 'saida' ? 'Fornecedor / Beneficiário' : 'Cliente / Origem';
   document.getElementById('finSaveBtn').className = tipo === 'saida' ? 'btn btn-danger' : 'btn btn-success';
 }
 
-function setSelectWithFallback(elId, value, fallback = 'PIX') {
-  const el = document.getElementById(elId);
-  if (!el) return;
-  const v = value || fallback;
-  if (!Array.from(el.options).some(o => o.value === v)) {
-    const opt = document.createElement('option');
-    opt.value = v;
-    opt.textContent = v;
-    el.appendChild(opt);
-  }
-  el.value = v;
-}
-
-function openFinModal(tipo = 'entrada', id = null, prefill = null) {
+function openFinModal(tipo = 'entrada', id = null) {
   document.getElementById('finForm').reset();
-  document.getElementById('finLembreteId').value = prefill?.lembreteId || '';
-  const lemWrap = document.getElementById('finCompleteLembreteWrap');
-  if (lemWrap) lemWrap.style.display = prefill?.lembreteId ? 'block' : 'none';
-  if (document.getElementById('finCompleteLembreteCheck')) {
-    document.getElementById('finCompleteLembreteCheck').checked = true;
-  }
-
   if (id) {
     const f = state.financeiro.find(x => x.id === id);
     if (!f) return;
@@ -3924,7 +3695,7 @@ function openFinModal(tipo = 'entrada', id = null, prefill = null) {
     document.getElementById('finDescricao').value = f.descricao;
     document.getElementById('finValor').value = f.valor;
     document.getElementById('finData').value = f.data_mov;
-    setSelectWithFallback('finPagamento', f.forma_pagamento, 'PIX');
+    document.getElementById('finPagamento').value = f.forma_pagamento || 'PIX';
     document.getElementById('finFornecedor').value = f.fornecedor || '';
     document.getElementById('finObs').value = f.observacoes || '';
   } else {
@@ -3932,16 +3703,9 @@ function openFinModal(tipo = 'entrada', id = null, prefill = null) {
     document.getElementById('finId').value = '';
     document.getElementById('finOsId').value = '';
     document.getElementById('finTipo').value = tipo;
-    updateFinCatOptions(prefill?.categoria || '');
+    updateFinCatOptions();
     document.getElementById('finStatus').value = 'Pago';
     document.getElementById('finData').value = todayISO();
-    if (prefill) {
-      if (prefill.descricao) document.getElementById('finDescricao').value = prefill.descricao;
-      if (prefill.valor > 0) document.getElementById('finValor').value = Number(prefill.valor).toFixed(2);
-      if (prefill.fornecedor) document.getElementById('finFornecedor').value = prefill.fornecedor;
-      if (prefill.obs) document.getElementById('finObs').value = prefill.obs;
-      setSelectWithFallback('finPagamento', prefill.pagamento, 'PIX');
-    }
   }
   openModal('modalFin');
 }
@@ -3949,9 +3713,6 @@ function openFinModal(tipo = 'entrada', id = null, prefill = null) {
 async function saveFinanceiro(e) {
   e.preventDefault();
   const id = document.getElementById('finId').value || genId('fin');
-  const lemId = document.getElementById('finLembreteId').value || '';
-  const marcarConcluido = Boolean(document.getElementById('finCompleteLembreteCheck')?.checked);
-  const nowIso = new Date().toISOString();
   const data = {
     tipo: document.getElementById('finTipo').value,
     status: document.getElementById('finStatus').value,
@@ -3963,27 +3724,16 @@ async function saveFinanceiro(e) {
     fornecedor: document.getElementById('finFornecedor').value.trim(),
     os_id: document.getElementById('finOsId').value || '',
     observacoes: document.getElementById('finObs').value.trim(),
-    updated_at: nowIso,
-    atualizado_em: nowIso
+    updated_at: new Date().toISOString()
   };
-  if (lemId) data.lembrete_id = lemId;
 
   try {
     await dbSet('financeiro', id, data);
-    if (lemId && marcarConcluido) {
-      await dbSet('lembretes', lemId, {
-        concluido: true,
-        status: 'concluido',
-        atualizado_em: nowIso,
-        updated_at: nowIso
-      });
-    }
     closeModal('modalFin');
-    toast(lemId && marcarConcluido ? 'Pagamento lançado e lembrete concluído!' : `${data.tipo === 'saida' ? 'Saída' : 'Entrada'} salva com sucesso!`, 'success');
+    toast(`${data.tipo === 'saida' ? 'Saída' : 'Entrada'} salva com sucesso!`, 'success');
   } catch (err) {
     toast('Erro ao salvar lançamento.', 'error');
   }
-}
 }
 
 async function marcarFinPago(id) {
@@ -4441,423 +4191,73 @@ async function deleteNfse(id) {
 }
 
 /* =========================================================
-   LEMBRETES (Valores, Descrições, Pagamento, Por Cliente & Sync Mobile)
+   LEMBRETES
    ========================================================= */
-function classifyLembreteBucket(l) {
-  if (l.concluido || String(l.status || '').toLowerCase() === 'concluido') return 'concluidos';
-  const dt = l.data_lembrete || l.data_vencimento || '';
-  if (!dt) return 'proximos';
-  const hoje = todayISO();
-  if (dt === hoje) return 'hoje';
-  return dt < hoje ? 'atrasados' : 'proximos';
-}
-
-function findClienteForLembrete(clienteId, clienteNome) {
-  if (clienteId) {
-    const byId = state.clientes.find(c => c.id === clienteId);
-    if (byId) return byId;
-  }
-  const n = String(clienteNome || '').trim().toLowerCase();
-  if (n) {
-    return state.clientes.find(c => c.nome.trim().toLowerCase() === n) || null;
-  }
-  return null;
-}
-
-function resolveLembreteContact(l) {
-  const linked = findClienteForLembrete(l.cliente_id, l.cliente_nome);
-  const nome = l.cliente_nome || linked?.nome || '';
-  const telefone = l.telefone || linked?.telefone || '';
-  return { nome, telefone };
-}
-
-function getClientInitials(name) {
-  const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
-  if (!parts.length) return 'GN';
-  return (parts[0][0] + (parts[1]?.[0] || '')).toUpperCase();
-}
-
-function populateLembreteQuickDates() {
-  const wrap = document.getElementById('lemQuickDates');
-  if (!wrap) return;
-  const now = new Date();
-  now.setHours(0, 0, 0, 0);
-  const iso = d => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-  const amanha = new Date(now); amanha.setDate(now.getDate() + 1);
-  const dia20 = new Date(now.getFullYear(), now.getMonth(), 20);
-  if (now.getDate() > 20) dia20.setMonth(dia20.getMonth() + 1);
-  const proxMes = new Date(now.getFullYear(), now.getMonth() + 1, 1);
-
-  const opts = [
-    ['Hoje', iso(now)],
-    ['Amanhã', iso(amanha)],
-    [`Dia 20/${String(dia20.getMonth() + 1).padStart(2, '0')}`, iso(dia20)],
-    [`01/${String(proxMes.getMonth() + 1).padStart(2, '0')}`, iso(proxMes)]
-  ];
-  wrap.innerHTML = opts.map(([label, val]) =>
-    `<button type="button" class="btn btn-outline btn-sm" style="padding:3px 8px;font-size:11px;" onclick="document.getElementById('lemData').value='${val}'">${label}</button>`
-  ).join('');
-}
-
-function populateLembreteFilters() {
-  const cliEl = document.getElementById('lemClienteFilter');
-  if (cliEl) {
-    const prev = cliEl.value;
-    const names = Array.from(new Set(
-      state.lembretes.map(l => resolveLembreteContact(l).nome).filter(Boolean)
-    )).sort((a, b) => a.localeCompare(b, 'pt-BR'));
-    const hasSemCliente = state.lembretes.some(l => !resolveLembreteContact(l).nome);
-    cliEl.innerHTML = `<option value="">Todos os clientes</option>` +
-      names.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('') +
-      (hasSemCliente ? `<option value="__sem_cliente__">Sem cliente vinculado / Gerais</option>` : '');
-    if (prev && Array.from(cliEl.options).some(o => o.value === prev)) cliEl.value = prev;
-  }
-
-  const pagEl = document.getElementById('lemPagFilter');
-  if (pagEl) {
-    const prev = pagEl.value;
-    const extras = state.lembretes.map(l => l.forma_pagamento).filter(p => p && !PAYMENT_METHODS.includes(p));
-    const allPags = Array.from(new Set([...PAYMENT_METHODS, ...extras]));
-    pagEl.innerHTML = `<option value="">Todos pagamentos</option>` +
-      allPags.map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join('');
-    if (prev && Array.from(pagEl.options).some(o => o.value === prev)) pagEl.value = prev;
-  }
-}
-
-function getLembretesFiltered() {
+function renderLembretes() {
   const q = (document.getElementById('lemSearch')?.value || '').toLowerCase();
   const mode = document.getElementById('lemStatusFilter')?.value || 'pendentes';
-  const tipo = document.getElementById('lemTypeFilter')?.value || 'todos';
-  const cliFilter = document.getElementById('lemClienteFilter')?.value || '';
-  const pagFilter = document.getElementById('lemPagFilter')?.value || '';
+  const list = state.lembretes.filter(l => {
+    if (mode === 'pendentes' && l.concluido) return false;
+    if (mode === 'concluidos' && !l.concluido) return false;
+    return !q || [l.titulo, l.descricao].join(' ').toLowerCase().includes(q);
+  });
 
-  return state.lembretes
-    .map(l => ({ ...l, _bucket: classifyLembreteBucket(l), _contact: resolveLembreteContact(l) }))
-    .filter(l => {
-      if (mode === 'pendentes' && l._bucket === 'concluidos') return false;
-      if (mode === 'atrasados' && l._bucket !== 'atrasados') return false;
-      if (mode === 'hoje' && l._bucket !== 'hoje') return false;
-      if (mode === 'proximos' && l._bucket !== 'proximos') return false;
-      if (mode === 'concluidos' && l._bucket !== 'concluidos') return false;
-      if (tipo !== 'todos' && l.tipo !== tipo) return false;
-      if (cliFilter === '__sem_cliente__' && l._contact.nome) return false;
-      if (cliFilter && cliFilter !== '__sem_cliente__' && l._contact.nome.toLowerCase() !== cliFilter.toLowerCase()) return false;
-      if (pagFilter && l.forma_pagamento !== pagFilter) return false;
-      if (!q) return true;
-      return [l.titulo, l.descricao, l._contact.nome, l._contact.telefone, l.forma_pagamento, l.tipo]
-        .join(' ').toLowerCase().includes(q);
-    });
-}
-
-function buildLembreteItemHTML(l, showClientTag = false) {
-  const isDone = l._bucket === 'concluidos';
-  const tipoMeta = {
-    cobranca: { icon: 'fa-hand-holding-dollar', label: 'Cobrança' },
-    visita: { icon: 'fa-location-dot', label: 'Visita' },
-    geral: { icon: 'fa-bell', label: 'Geral' }
-  }[l.tipo] || { icon: 'fa-bell', label: 'Geral' };
-  const stMeta = {
-    atrasados: ['Atrasado', 'badge-danger'],
-    hoje: ['Hoje', 'badge-success'],
-    proximos: ['Agendado', 'badge-purple'],
-    concluidos: ['Concluído', 'badge-neutral']
-  }[l._bucket];
-  const pBadge = l.prioridade === 'Alta' ? 'badge-danger' : l.prioridade === 'Baixa' ? 'badge-neutral' : 'badge-warning';
-
-  const firstName = l._contact.nome ? l._contact.nome.split(/\s+/)[0] : '';
-  const pixInfo = (l.forma_pagamento === 'PIX' && state.empresa.pix) ? ` Chave PIX: ${state.empresa.pix}.` : '';
-  const pagInfo = l.forma_pagamento ? ` (Forma de pagamento: ${l.forma_pagamento})` : '';
-  const waMsg = l.tipo === 'cobranca'
-    ? `Olá${firstName ? ' ' + firstName : ''}, tudo bem? Passando para lembrar do pagamento pendente${l.valor > 0 ? ` no valor de ${fmtBRL(l.valor)}` : ''}${pagInfo} referente a ${l.titulo}.${pixInfo} — ${state.empresa.nome}`
-    : l.tipo === 'visita'
-      ? `Olá${firstName ? ' ' + firstName : ''}, tudo bem? Sobre a visita técnica: ${l.titulo}. — ${state.empresa.nome}`
-      : `Olá${firstName ? ' ' + firstName : ''}! ${l.titulo}. — ${state.empresa.nome}`;
-  const wa = buildWaLink(l._contact.telefone, waMsg);
-
-  const cardCls = isDone ? 'done' : (l._bucket === 'atrasados' ? 'overdue' : l.tipo);
-
-  return `
-    <div class="rem-item-card ${cardCls}">
-      <div class="rem-item-top">
-        <div class="rem-item-main">
-          <input type="checkbox" ${isDone ? 'checked' : ''} data-id="${esc(l.id)}" onchange="toggleLembrete(this.dataset.id, this.checked)" title="Marcar concluído/pendente" />
-          <div class="rem-type-badge ${l.tipo}"><i class="fa-solid ${tipoMeta.icon}"></i></div>
-          <div style="min-width:0;flex:1;">
-            <div class="rem-item-title ${isDone ? 'rem-done' : ''}">${esc(l.titulo || 'Lembrete')}</div>
-            <div class="rem-item-meta">
-              <span><i class="fa-regular fa-calendar"></i> ${l.data_vencimento ? fmtDate(l.data_vencimento) : 'Sem data'}${l.hora_lembrete ? ' às ' + esc(l.hora_lembrete) : ''}</span>
-              ${showClientTag && l._contact.nome ? `<span>• <i class="fa-solid fa-user"></i> ${esc(l._contact.nome)}</span>` : ''}
-              <span>• ${tipoMeta.label}</span>
-              ${l.origem ? `<span class="badge badge-neutral" style="font-size:10px;padding:1px 6px;">${esc(l.origem)}</span>` : ''}
-              ${l.valor > 0 ? `<span class="rem-val-pill mono">${fmtBRL(l.valor)}</span>` : ''}
-              ${l.forma_pagamento ? `<span class="rem-pay-pill"><i class="fa-solid fa-credit-card"></i> ${esc(l.forma_pagamento)}</span>` : ''}
-            </div>
-          </div>
-        </div>
-        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-          <span class="badge ${pBadge}">${esc(l.prioridade)}</span>
-          <span class="badge ${stMeta[1]}">${stMeta[0]}</span>
-        </div>
-      </div>
-
-      ${l.descricao ? `<div class="rem-item-desc">${esc(l.descricao)}</div>` : ''}
-
-      <div class="rem-item-actions">
-        ${!isDone && (l.tipo === 'cobranca' || l.valor > 0) ? `
-          <button type="button" class="btn btn-success btn-sm" data-id="${esc(l.id)}" onclick="receberLembrete(this.dataset.id)">
-            <i class="fa-solid fa-hand-holding-dollar"></i> Receber no Caixa
-          </button>` : ''}
-        ${wa ? `
-          <a href="${wa}" target="_blank" rel="noopener" class="btn btn-whatsapp btn-sm" title="Enviar no WhatsApp">
-            <i class="fa-brands fa-whatsapp"></i> WhatsApp
-          </a>` : ''}
-        <button type="button" class="btn btn-outline btn-sm" data-id="${esc(l.id)}" onclick="openLembreteModal(this.dataset.id)">
-          <i class="fa-solid fa-pen"></i> Editar
-        </button>
-        <button type="button" class="btn btn-ghost btn-icon text-danger" data-id="${esc(l.id)}" onclick="deleteLembrete(this.dataset.id)" title="Excluir">
-          <i class="fa-solid fa-trash"></i>
-        </button>
-      </div>
-    </div>`;
-}
-
-function renderLembretes() {
-  populateLembreteFilters();
-
-  // KPIs globais de pendências
-  const allEnriched = state.lembretes.map(l => ({ ...l, _bucket: classifyLembreteBucket(l), _contact: resolveLembreteContact(l) }));
-  const pendentes = allEnriched.filter(l => l._bucket !== 'concluidos');
-  const atrasados = pendentes.filter(l => l._bucket === 'atrasados');
-  const hojeCount = pendentes.filter(l => l._bucket === 'hoje').length;
-  const valAtrasado = atrasados.reduce((s, l) => s + l.valor, 0);
-  const valCobrancas = pendentes.filter(l => l.tipo === 'cobranca').reduce((s, l) => s + l.valor, 0);
-  const valTotalPend = pendentes.reduce((s, l) => s + l.valor, 0);
-  const clientesUnicos = new Set(pendentes.map(l => l._contact.nome.toLowerCase()).filter(Boolean)).size;
-
-  const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
-  setTxt('lemKpiPendentes', pendentes.length);
-  setTxt('lemKpiPendentesFoot', `${hojeCount} para hoje`);
-  setTxt('lemKpiAtrasados', atrasados.length);
-  setTxt('lemKpiAtrasadosFoot', `${fmtBRL(valAtrasado)} em atraso`);
-  setTxt('lemKpiACobrar', fmtBRL(valCobrancas));
-  setTxt('lemKpiACobrarFoot', `Total geral c/ valor: ${fmtBRL(valTotalPend)}`);
-  setTxt('lemKpiClientes', clientesUnicos);
-  setTxt('lemKpiClientesFoot', clientesUnicos === 1 ? '1 cliente pendente' : `${clientesUnicos} clientes pendentes`);
-
-  const list = getLembretesFiltered();
   const wrap = document.getElementById('lembretesList');
-  if (!wrap) return;
-
   if (!list.length) {
-    wrap.innerHTML = `<div class="panel"><div class="empty-state"><i class="fa-regular fa-bell"></i><div>Nenhum lembrete encontrado neste filtro.</div></div></div>`;
+    wrap.innerHTML = `<div class="empty-state"><i class="fa-regular fa-bell"></i><div>Nenhum lembrete nesta visualização.</div></div>`;
     return;
   }
 
-  const viewMode = document.getElementById('lemViewMode')?.value || 'cliente';
-  if (viewMode === 'lista') {
-    wrap.innerHTML = `<div class="panel"><div class="panel-body" style="display:flex;flex-direction:column;gap:9px;">
-      ${list.map(l => buildLembreteItemHTML(l, true)).join('')}
-    </div></div>`;
-    return;
-  }
-
-  // Agrupamento por cliente
-  const groupsMap = new Map();
-  list.forEach(l => {
-    const key = l._contact.nome ? l._contact.nome.toLowerCase() : '__sem_cliente__';
-    if (!groupsMap.has(key)) {
-      groupsMap.set(key, {
-        key,
-        nome: l._contact.nome || 'Sem cliente vinculado / Gerais',
-        rawNome: l._contact.nome || '',
-        telefone: l._contact.telefone || '',
-        items: []
-      });
-    }
-    const g = groupsMap.get(key);
-    if (!g.telefone && l._contact.telefone) g.telefone = l._contact.telefone;
-    g.items.push(l);
-  });
-
-  const groups = Array.from(groupsMap.values()).sort((a, b) => {
-    if (a.key === '__sem_cliente__') return 1;
-    if (b.key === '__sem_cliente__') return -1;
-    const atA = a.items.filter(x => x._bucket === 'atrasados').length;
-    const atB = b.items.filter(x => x._bucket === 'atrasados').length;
-    if (atB !== atA) return atB - atA;
-    const totA = a.items.filter(x => x._bucket !== 'concluidos').reduce((s, x) => s + x.valor, 0);
-    const totB = b.items.filter(x => x._bucket !== 'concluidos').reduce((s, x) => s + x.valor, 0);
-    if (totB !== totA) return totB - totA;
-    return a.nome.localeCompare(b.nome, 'pt-BR');
-  });
-
-  wrap.innerHTML = groups.map(g => {
-    const isGeral = g.key === '__sem_cliente__';
-    const pends = g.items.filter(x => x._bucket !== 'concluidos');
-    const atras = g.items.filter(x => x._bucket === 'atrasados').length;
-    const totalPendente = pends.reduce((s, x) => s + x.valor, 0);
-    const linhasWa = pends.filter(x => x.tipo === 'cobranca' || x.valor > 0)
-      .map(x => `• ${x.titulo}${x.valor > 0 ? ' - ' + fmtBRL(x.valor) : ''}${x.forma_pagamento ? ' (' + x.forma_pagamento + ')' : ''}`)
-      .join('\n');
-    const waResumo = (!isGeral && g.telefone && linhasWa)
-      ? buildWaLink(g.telefone, `Olá ${g.rawNome.split(/\s+/)[0]}, tudo bem? Segue resumo dos itens pendentes:\n${linhasWa}\nTotal: ${fmtBRL(totalPendente)}.${state.empresa.pix ? '\nChave PIX: ' + state.empresa.pix : ''}\n— ${state.empresa.nome}`)
-      : '';
-
+  wrap.innerHTML = list.map(l => {
+    const pBadge = l.prioridade === 'Alta' ? 'badge-danger' : l.prioridade === 'Baixa' ? 'badge-neutral' : 'badge-warning';
     return `
-      <div class="rem-client-group">
-        <div class="rem-client-head">
-          <div class="rem-client-left">
-            <div class="rem-client-avatar ${isGeral ? 'geral' : ''}">${isGeral ? '<i class="fa-solid fa-bell"></i>' : esc(getClientInitials(g.rawNome))}</div>
-            <div style="min-width:0;">
-              <div class="rem-client-name">${esc(g.nome)}</div>
-              <div class="rem-client-sub">
-                ${g.items.length} lembrete(s)${g.telefone ? ` • ${esc(g.telefone)}` : ''}
-              </div>
-            </div>
+      <div class="mini-item">
+        <label class="check-row" style="flex:1;min-width:0;">
+          <input type="checkbox" ${l.concluido ? 'checked' : ''} onchange="toggleLembrete('${esc(l.id)}', this.checked)" />
+          <div class="mini-item-info ${l.concluido ? 'rem-done' : ''}">
+            <div class="mini-item-title">${esc(l.titulo)}</div>
+            <div class="mini-item-sub">${l.data_vencimento ? `Venc: ${fmtDate(l.data_vencimento)} • ` : ''}${esc(l.descricao || '')}</div>
           </div>
-          <div class="rem-client-right">
-            ${atras > 0 ? `<span class="badge badge-danger">${atras} atrasado(s)</span>` : ''}
-            ${totalPendente > 0 ? `<span class="badge badge-warning mono">Total: ${fmtBRL(totalPendente)}</span>` : ''}
-            ${waResumo ? `<a href="${waResumo}" target="_blank" rel="noopener" class="btn btn-whatsapp btn-sm" title="Cobrar resumo no WhatsApp"><i class="fa-brands fa-whatsapp"></i> Cobrar tudo</a>` : ''}
-            <button type="button" class="btn btn-outline btn-sm" data-cliente="${esc(g.rawNome)}" onclick="openLembreteModal('', this.dataset.cliente)">
-              <i class="fa-solid fa-plus"></i> Lembrete
-            </button>
-          </div>
-        </div>
-        <div class="rem-client-body">
-          ${g.items.map(l => buildLembreteItemHTML(l, false)).join('')}
-        </div>
+        </label>
+        <span class="badge ${pBadge}">${esc(l.prioridade)}</span>
+        <button class="btn btn-ghost btn-icon text-danger" onclick="deleteLembrete('${esc(l.id)}')" title="Excluir"><i class="fa-solid fa-trash"></i></button>
       </div>`;
   }).join('');
 }
 
-function openLembreteModal(id = '', prefillCliente = '') {
-  populateLembreteQuickDates();
+function openLembreteModal() {
   document.getElementById('lembreteForm').reset();
-
-  if (id) {
-    const l = state.lembretes.find(x => x.id === id);
-    if (!l) return;
-    document.getElementById('modalLembreteTitle').innerHTML = `<i class="fa-solid fa-pen text-warning"></i> Editar Lembrete`;
-    document.getElementById('lemSaveBtn').innerHTML = `<i class="fa-solid fa-floppy-disk"></i> Salvar Alterações`;
-    document.getElementById('lemId').value = l.id;
-    document.getElementById('lemTipo').value = l.tipo || 'geral';
-    document.getElementById('lemPrioridade').value = l.prioridade || 'Média';
-    document.getElementById('lemTitulo').value = l.titulo || '';
-    document.getElementById('lemData').value = l.data_lembrete || l.data_vencimento || todayISO();
-    document.getElementById('lemHora').value = l.hora_lembrete || '';
-    document.getElementById('lemClienteNome').value = l.cliente_nome || '';
-    document.getElementById('lemTelefone').value = l.telefone || '';
-    document.getElementById('lemValor').value = l.valor > 0 ? l.valor.toFixed(2) : '';
-    setSelectWithFallback('lemPagamento', l.forma_pagamento, 'PIX');
-    document.getElementById('lemDesc').value = l.descricao || '';
-  } else {
-    document.getElementById('modalLembreteTitle').innerHTML = `<i class="fa-solid fa-bell text-warning"></i> Novo Lembrete`;
-    document.getElementById('lemSaveBtn').innerHTML = `<i class="fa-solid fa-floppy-disk"></i> Salvar Lembrete`;
-    document.getElementById('lemId').value = '';
-    document.getElementById('lemTipo').value = 'cobranca';
-    document.getElementById('lemPrioridade').value = 'Média';
-    document.getElementById('lemData').value = todayISO();
-    document.getElementById('lemHora').value = '';
-    document.getElementById('lemClienteNome').value = prefillCliente || '';
-    document.getElementById('lemTelefone').value = '';
-    document.getElementById('lemValor').value = '';
-    setSelectWithFallback('lemPagamento', 'PIX', 'PIX');
-    if (prefillCliente) fillClienteDataForLembrete();
-  }
+  document.getElementById('lemId').value = '';
+  document.getElementById('lemData').value = todayISO();
   openModal('modalLembrete');
-}
-
-function fillClienteDataForLembrete() {
-  const nome = document.getElementById('lemClienteNome').value.trim().toLowerCase();
-  const c = state.clientes.find(x => x.nome.trim().toLowerCase() === nome);
-  if (c && !document.getElementById('lemTelefone').value.trim()) {
-    document.getElementById('lemTelefone').value = c.telefone || '';
-  }
 }
 
 async function saveLembrete(e) {
   e.preventDefault();
-  const editId = document.getElementById('lemId').value.trim();
-  const existing = editId ? state.lembretes.find(x => x.id === editId) : null;
-  const id = editId || genId('lem');
-  const dataVal = document.getElementById('lemData').value || '';
-  const clienteNome = document.getElementById('lemClienteNome').value.trim();
-  const linked = findClienteForLembrete('', clienteNome);
-  const valor = Math.max(0, num(document.getElementById('lemValor').value));
-  const nowIso = new Date().toISOString();
-
+  const id = genId('lem');
   const data = {
-    tipo: document.getElementById('lemTipo').value,
     titulo: document.getElementById('lemTitulo').value.trim(),
-    data_lembrete: dataVal,
-    data_vencimento: dataVal,
-    data: dataVal,
-    hora_lembrete: document.getElementById('lemHora').value || '',
-    cliente_nome: clienteNome,
-    cliente_id: linked?.id || '',
-    telefone: document.getElementById('lemTelefone').value.trim(),
-    valor: Number(valor.toFixed(2)),
-    forma_pagamento: document.getElementById('lemPagamento').value || 'PIX',
+    data_vencimento: document.getElementById('lemData').value || '',
     prioridade: document.getElementById('lemPrioridade').value,
     descricao: document.getElementById('lemDesc').value.trim(),
-    concluido: existing ? Boolean(existing.concluido) : false,
-    status: existing ? (existing.concluido ? 'concluido' : 'pendente') : 'pendente',
-    origem: existing?.origem || 'desktop',
-    criado_em: existing?.criado_em || nowIso,
-    atualizado_em: nowIso,
-    updated_at: nowIso
+    concluido: false,
+    updated_at: new Date().toISOString()
   };
-
   try {
     await dbSet('lembretes', id, data);
     closeModal('modalLembrete');
-    toast(editId ? 'Lembrete atualizado e sincronizado!' : 'Lembrete criado e sincronizado!', 'success');
-  } catch (err) {
-    toast('Erro ao salvar lembrete: ' + err.message, 'error');
-  }
+    toast('Lembrete criado!', 'success');
+  } catch (err) { toast('Erro ao salvar lembrete.', 'error'); }
 }
 
 async function toggleLembrete(id, done) {
-  const nowIso = new Date().toISOString();
-  try {
-    await dbSet('lembretes', id, {
-      concluido: Boolean(done),
-      status: done ? 'concluido' : 'pendente',
-      atualizado_em: nowIso,
-      updated_at: nowIso
-    });
-    toast(done ? 'Lembrete concluído!' : 'Lembrete reaberto!', 'success');
-  } catch (err) {
-    toast('Erro ao atualizar lembrete.', 'error');
-  }
-}
-
-function receberLembrete(id) {
-  const l = state.lembretes.find(x => x.id === id);
-  if (!l) return;
-  const contact = resolveLembreteContact(l);
-  openFinModal('entrada', null, {
-    valor: l.valor,
-    fornecedor: contact.nome,
-    descricao: contact.nome
-      ? `Pagamento recebido de ${contact.nome} referente a ${l.titulo}`
-      : `Pagamento recebido referente a ${l.titulo}`,
-    obs: l.descricao || '',
-    categoria: 'Pagamento de Pendência / Cobrança',
-    pagamento: l.forma_pagamento || 'PIX',
-    lembreteId: l.id
-  });
+  try { await dbSet('lembretes', id, { concluido: done, updated_at: new Date().toISOString() }); }
+  catch (err) { toast('Erro ao atualizar lembrete.', 'error'); }
 }
 
 async function deleteLembrete(id) {
-  if (!confirm('Excluir este lembrete?')) return;
-  try {
-    await dbDelete('lembretes', id);
-    toast('Lembrete excluído.', 'success');
-  } catch (err) {
-    toast('Erro ao excluir lembrete.', 'error');
-  }
+  try { await dbDelete('lembretes', id); toast('Lembrete excluído.', 'success'); }
+  catch (err) { toast('Erro ao excluir lembrete.', 'error'); }
 }
 
 /* =========================================================
@@ -4921,12 +4321,7 @@ function exportCsv(type) {
   } else if (type === 'clientes') {
     headers = ['Nome', 'CPF/CNPJ', 'Telefone', 'Email', 'Endereco'];
     rows = state.clientes.map(c => [c.nome, c.documento, c.telefone, c.email, c.endereco]);
-  } else if (type === 'nfse') } else if (type === 'lembretes') {
-    headers = ['Data', 'Hora', 'Tipo', 'Cliente', 'Telefone', 'Titulo', 'Descricao', 'Valor', 'Forma Pagamento', 'Prioridade', 'Status'];
-    rows = state.lembretes.map(l => {
-      const c = resolveLembreteContact(l);
-      return [l.data_vencimento, l.hora_lembrete, l.tipo, c.nome, c.telefone, l.titulo, l.descricao, l.valor.toFixed(2).replace('.', ','), l.forma_pagamento, l.prioridade, l.concluido ? 'Concluído' : 'Pendente'];
-    }); {
+  } else if (type === 'nfse') {
     headers = ['Numero', 'Data Emissao', 'Tomador', 'Documento', 'Status', 'Valor', 'Servico'];
     rows = state.nfse.map(n => [n.numero_nfse, n.data_emissao, n.cliente_nome, n.cliente_documento, n.status, n.valor.toFixed(2).replace('.', ','), n.servico_descricao]);
   }
