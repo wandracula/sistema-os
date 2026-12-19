@@ -4551,6 +4551,122 @@ function renderLembretes() {
   const completed = all
     .filter(r => r._bucket === 'concluidos')
     .sort((a, b) => String(b.data_lembrete || '').localeCompare(String(a.data_lembrete || '')));
+
+  const atrasadosCount = pending.filter(r => r._bucket === 'atrasados').length;
+  const totalACobrar = pending
+    .filter(r => r.tipo === 'cobranca')
+    .reduce((acc, r) => acc + num(r.valor), 0);
+
+  document.getElementById('remStatPendentes').textContent = pending.length;
+  document.getElementById('remStatAtrasados').textContent = atrasadosCount;
+  document.getElementById('remStatACobrar').textContent = fmtBRL(totalACobrar);
+
+  let list = remStatusFilter === 'pendentes'
+    ? pending
+    : remStatusFilter === 'concluidos'
+      ? completed
+      : remStatusFilter === 'todos'
+        ? [...pending, ...completed]
+        : pending.filter(r => r._bucket === remStatusFilter);
+
+  if (remTypeFilter !== 'todos') {
+    list = list.filter(r => r.tipo === remTypeFilter);
+  }
+
+  const q = (document.getElementById('lemSearch')?.value || '').trim().toLowerCase();
+  if (q) {
+    list = list.filter(r =>
+      [r.titulo, r.cliente_nome, r.descricao, r.tipo].join(' ').toLowerCase().includes(q)
+    );
+  }
+
+  if (!list.length) {
+    wrap.innerHTML = `
+      <div class="empty-state">
+        <i class="fa-regular fa-bell"></i>
+        <div>Nenhum lembrete encontrado neste filtro.<br/>Clique em <strong>Novo Lembrete</strong> para cadastrar uma cobrança ou visita futura.</div>
+      </div>`;
+    return;
+  }
+
+  const tipoMeta = {
+    cobranca: { icon: '💰', label: 'Cobrança' },
+    visita: { icon: '📍', label: 'Visita' },
+    geral: { icon: '🔔', label: 'Geral' }
+  };
+
+  const statusMeta = {
+    atrasados: ['Atrasado', 'badge-danger'],
+    hoje: ['Hoje', 'badge-success'],
+    proximos: ['Agendado', 'badge-purple'],
+    concluidos: ['Concluído', 'badge-neutral']
+  };
+
+  wrap.innerHTML = list.map(r => {
+    const tm = tipoMeta[r.tipo] || tipoMeta.geral;
+    const [stLabel, stBadge] = statusMeta[r._bucket] || statusMeta.proximos;
+    const isDone = r._bucket === 'concluidos';
+    const val = num(r.valor);
+    const contact = resolveReminderContact(r);
+
+    const firstName = contact.clientName ? contact.clientName.split(/\s+/)[0] : '';
+    const saudacao = firstName ? `Olá ${firstName}, tudo bem?` : 'Olá, tudo bem?';
+    const waMsg = r.tipo === 'cobranca'
+      ? `${saudacao} Passando para lembrar sobre o pagamento pendente${val > 0 ? ` no valor de ${fmtBRL(val)}` : ''}${r.titulo ? ` (${r.titulo})` : ''}. Qualquer dúvida estou à disposição!`
+      : r.tipo === 'visita'
+        ? `${saudacao} Estou entrando em contato referente à visita técnica: ${r.titulo || 'agendamento'}.`
+        : `${saudacao} ${r.titulo || ''}`;
+    const waUrl = buildWaLink(contact.rawPhone, waMsg);
+
+    const cardStateClass = isDone ? 'done' : (r._bucket === 'atrasados' ? 'overdue' : r.tipo);
+
+    return `
+      <div class="rem-item-card ${cardStateClass}">
+        <div class="rem-item-top">
+          <div class="rem-item-left">
+            <div class="rem-type-badge-icon ${r.tipo}">${tm.icon}</div>
+            <div style="min-width:0;flex:1;">
+              <div class="rem-item-title">${esc(r.titulo || 'Lembrete')}</div>
+              <div class="rem-item-meta">
+                <span><i class="fa-regular fa-calendar"></i> ${fmtDate(r.data_lembrete)}${r.hora_lembrete ? ` às ${esc(r.hora_lembrete)}` : ''}</span>
+                ${contact.clientName ? `<span>• <strong>${esc(contact.clientName)}</strong></span>` : ''}
+                <span>• ${tm.label}</span>
+                ${val > 0 ? `<span class="rem-val-pill mono">${fmtBRL(val)}</span>` : ''}
+              </div>
+            </div>
+          </div>
+          <span class="badge ${stBadge}">${stLabel}</span>
+        </div>
+
+        ${r.descricao ? `<div class="rem-item-desc">${esc(r.descricao)}</div>` : ''}
+
+        <div class="rem-item-actions">
+          <button type="button" class="btn btn-outline btn-sm" onclick="toggleLembrete('${esc(r.id)}')">
+            ${isDone ? '<i class="fa-solid fa-rotate-left"></i> Reabrir' : '<i class="fa-solid fa-check text-success"></i> Concluir'}
+          </button>
+
+          ${!isDone && r.tipo === 'cobranca' ? `
+            <button type="button" class="btn btn-success btn-sm" onclick="convertReminderToEntrada('${esc(r.id)}')">
+              <i class="fa-solid fa-hand-holding-dollar"></i> + Receber
+            </button>` : ''}
+
+          ${waUrl ? `
+            <a class="btn btn-whatsapp btn-sm" href="${waUrl}" target="_blank" rel="noopener">
+              <i class="fa-brands fa-whatsapp"></i> WhatsApp
+            </a>` : ''}
+
+          <button type="button" class="btn btn-outline btn-sm" onclick="openLembreteModal('${esc(r.id)}')">
+            <i class="fa-solid fa-pen"></i> Editar
+          </button>
+
+          <button type="button" class="btn btn-ghost btn-icon text-danger" onclick="deleteLembrete('${esc(r.id)}')" title="Excluir">
+            <i class="fa-solid fa-trash"></i>
+          </button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
 function populateReminderQuickDatesDesktop() {
   const container = document.getElementById('remQuickDatesDesktop');
   if (!container) return;
@@ -4723,122 +4839,7 @@ function convertReminderToEntrada(id) {
   });
 }
 
-  // Atualiza os 3 cards de resumo no topo
-  const atrasadosCount = pending.filter(r => r._bucket === 'atrasados').length;
-  const totalACobrar = pending
-    .filter(r => r.tipo === 'cobranca')
-    .reduce((acc, r) => acc + num(r.valor), 0);
-
-  document.getElementById('remStatPendentes').textContent = pending.length;
-  document.getElementById('remStatAtrasados').textContent = atrasadosCount;
-  document.getElementById('remStatACobrar').textContent = fmtBRL(totalACobrar);
-
-  // Aplica filtros
-  let list = remStatusFilter === 'pendentes'
-    ? pending
-    : remStatusFilter === 'concluidos'
-      ? completed
-      : remStatusFilter === 'todos'
-        ? [...pending, ...completed]
-        : pending.filter(r => r._bucket === remStatusFilter);
-
-  if (remTypeFilter !== 'todos') {
-    list = list.filter(r => r.tipo === remTypeFilter);
-  }
-
-  const q = (document.getElementById('lemSearch')?.value || '').trim().toLowerCase();
-  if (q) {
-    list = list.filter(r =>
-      [r.titulo, r.cliente_nome, r.descricao, r.tipo].join(' ').toLowerCase().includes(q)
-    );
-  }
-
-  if (!list.length) {
-    wrap.innerHTML = `
-      <div class="empty-state">
-        <i class="fa-regular fa-bell"></i>
-        <div>Nenhum lembrete encontrado neste filtro.<br/>Clique em <strong>Novo Lembrete</strong> para cadastrar uma cobrança ou visita futura.</div>
-      </div>`;
-    return;
-  }
-
-  const tipoMeta = {
-    cobranca: { icon: '💰', label: 'Cobrança' },
-    visita: { icon: '📍', label: 'Visita' },
-    geral: { icon: '🔔', label: 'Geral' }
-  };
-
-  const statusMeta = {
-    atrasados: ['Atrasado', 'badge-danger'],
-    hoje: ['Hoje', 'badge-success'],
-    proximos: ['Agendado', 'badge-purple'],
-    concluidos: ['Concluído', 'badge-neutral']
-  };
-
-  wrap.innerHTML = list.map(r => {
-    const tm = tipoMeta[r.tipo] || tipoMeta.geral;
-    const [stLabel, stBadge] = statusMeta[r._bucket] || statusMeta.proximos;
-    const isDone = r._bucket === 'concluidos';
-    const val = num(r.valor);
-    const contact = resolveReminderContact(r);
-
-    const firstName = contact.clientName ? contact.clientName.split(/\s+/)[0] : '';
-    const saudacao = firstName ? `Olá ${firstName}, tudo bem?` : 'Olá, tudo bem?';
-    const waMsg = r.tipo === 'cobranca'
-      ? `${saudacao} Passando para lembrar sobre o pagamento pendente${val > 0 ? ` no valor de ${fmtBRL(val)}` : ''}${r.titulo ? ` (${r.titulo})` : ''}. Qualquer dúvida estou à disposição!`
-      : r.tipo === 'visita'
-        ? `${saudacao} Estou entrando em contato referente à visita técnica: ${r.titulo || 'agendamento'}.`
-        : `${saudacao} ${r.titulo || ''}`;
-    const waUrl = buildWaLink(contact.rawPhone, waMsg);
-
-    const cardStateClass = isDone ? 'done' : (r._bucket === 'atrasados' ? 'overdue' : r.tipo);
-
-    return `
-      <div class="rem-item-card ${cardStateClass}">
-        <div class="rem-item-top">
-          <div class="rem-item-left">
-            <div class="rem-type-badge-icon ${r.tipo}">${tm.icon}</div>
-            <div style="min-width:0;flex:1;">
-              <div class="rem-item-title">${esc(r.titulo || 'Lembrete')}</div>
-              <div class="rem-item-meta">
-                <span><i class="fa-regular fa-calendar"></i> ${fmtDate(r.data_lembrete)}${r.hora_lembrete ? ` às ${esc(r.hora_lembrete)}` : ''}</span>
-                ${contact.clientName ? `<span>• <strong>${esc(contact.clientName)}</strong></span>` : ''}
-                <span>• ${tm.label}</span>
-                ${val > 0 ? `<span class="rem-val-pill mono">${fmtBRL(val)}</span>` : ''}
-              </div>
-            </div>
-          </div>
-          <span class="badge ${stBadge}">${stLabel}</span>
-        </div>
-
-        ${r.descricao ? `<div class="rem-item-desc">${esc(r.descricao)}</div>` : ''}
-
-        <div class="rem-item-actions">
-          <button type="button" class="btn btn-outline btn-sm" onclick="toggleLembrete('${esc(r.id)}')">
-            ${isDone ? '<i class="fa-solid fa-rotate-left"></i> Reabrir' : '<i class="fa-solid fa-check text-success"></i> Concluir'}
-          </button>
-
-          ${!isDone && r.tipo === 'cobranca' ? `
-            <button type="button" class="btn btn-success btn-sm" onclick="convertReminderToEntrada('${esc(r.id)}')">
-              <i class="fa-solid fa-hand-holding-dollar"></i> + Receber
-            </button>` : ''}
-
-          ${waUrl ? `
-            <a class="btn btn-whatsapp btn-sm" href="${waUrl}" target="_blank" rel="noopener">
-              <i class="fa-brands fa-whatsapp"></i> WhatsApp
-            </a>` : ''}
-
-          <button type="button" class="btn btn-outline btn-sm" onclick="openLembreteModal('${esc(r.id)}')">
-            <i class="fa-solid fa-pen"></i> Editar
-          </button>
-
-          <button type="button" class="btn btn-ghost btn-icon text-danger" onclick="deleteLembrete('${esc(r.id)}')" title="Excluir">
-            <i class="fa-solid fa-trash"></i>
-          </button>
-        </div>
-      </div>`;
-  }).join('');
-}
+  
 /* =========================================================
    CONFIGURAÇÕES, BACKUP & CSV
    ========================================================= */
